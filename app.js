@@ -391,7 +391,7 @@ function stopAllPlayback() {
   if ('speechSynthesis' in window) {
     window.speechSynthesis.cancel();
   }
-  document.querySelectorAll('.action-btn.is-playing, .icon-btn.is-playing').forEach((btn) => {
+  document.querySelectorAll('.action-btn.is-playing, .icon-btn.is-playing, .btn.is-playing').forEach((btn) => {
     btn.classList.remove('is-playing');
   });
 }
@@ -1312,6 +1312,93 @@ function closeVideoModal() {
   el.videoModal.classList.add('hidden');
 }
 
+function cleanEnglishForSpeech(text) {
+  return String(text || '')
+    .replace(/"/g, '')
+    .replace(/\s*\/\s*/g, ', ')
+    .replace(/[()]/g, ', ')
+    .replace(/\s*•\s*/g, '. ')
+    .replace(/\s+/g, ' ')
+    .replace(/,\s*,/g, ',')
+    .trim();
+}
+
+function cleanArabicForSpeech(text) {
+  return String(text || '')
+    .replace(/\s*\/\s*/g, ' أو ')
+    .replace(/[()]/g, ' ')
+    .replace(/←/g, ' تصبح ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function pickArabicVoice() {
+  if (!('speechSynthesis' in window)) return null;
+  const voices = window.speechSynthesis.getVoices() || [];
+  return (
+    voices.find((v) => /^ar-SA/i.test(v.lang) && /Google|Natural|Microsoft|Maged|Tarik/i.test(v.name)) ||
+    voices.find((v) => /^ar-SA/i.test(v.lang)) ||
+    voices.find((v) => /^ar/i.test(v.lang)) ||
+    null
+  );
+}
+
+function speakUtterancePromise(text, lang, rate, voice, token) {
+  return new Promise((resolve) => {
+    if (token !== state.playbackToken || !('speechSynthesis' in window) || !text) {
+      resolve();
+      return;
+    }
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = lang;
+    u.rate = rate;
+    u.pitch = 1.0;
+    if (voice) u.voice = voice;
+    u.onend = () => resolve();
+    u.onerror = () => resolve();
+    window.speechSynthesis.speak(u);
+  });
+}
+
+async function playGrammarLesson(grammarItem, triggerBtn = null) {
+  stopListening();
+  stopAllPlayback();
+
+  if (!('speechSynthesis' in window)) {
+    showToast('متصفحك لا يدعم النطق الصوتي التلقائي.');
+    return;
+  }
+
+  const token = state.playbackToken;
+  if (triggerBtn) triggerBtn.classList.add('is-playing');
+
+  const enLang = state.accent === 'uk' ? 'en-GB' : 'en-US';
+  const enVoice = pickEnglishVoice(state.accent);
+  const arVoice = pickArabicVoice();
+
+  // 1) نطق عنوان القاعدة بالإنجليزية بوضوح (مثل: Simple Present of the Verb Be, am, is, are)
+  await speakUtterancePromise(cleanEnglishForSpeech(grammarItem.titleEn), enLang, 0.88, enVoice, token);
+  if (token !== state.playbackToken) return;
+  await waitMs(380);
+
+  // 2) قراءة الشرح بالعربية إن وُجد
+  if (grammarItem.explanationAr) {
+    await speakUtterancePromise(cleanArabicForSpeech(grammarItem.explanationAr), 'ar-SA', 0.96, arVoice, token);
+    if (token !== state.playbackToken) return;
+    await waitMs(320);
+  }
+
+  // 3) قراءة الأمثلة الإنجليزية بوضوح
+  for (const ex of grammarItem.examples || []) {
+    if (token !== state.playbackToken) break;
+    await speakUtterancePromise(cleanEnglishForSpeech(ex.en), enLang, 0.9, enVoice, token);
+    if (token !== state.playbackToken) break;
+    await waitMs(280);
+  }
+
+  if (triggerBtn) triggerBtn.classList.remove('is-playing');
+}
+
 function renderGrammarList() {
   const unit = getCurrentUnit();
   if (!unit) return;
@@ -1398,9 +1485,22 @@ function renderGrammarList() {
       return `
         <article class="grammar-card">
           <div class="grammar-head">
-            <div>
+            <div style="flex:1;min-width:0;">
               <h3 class="grammar-title-ar">${escapeHtml(g.titleAr)}</h3>
-              <p class="grammar-title-en ltr" dir="ltr">${escapeHtml(g.titleEn)}</p>
+              <div class="grammar-title-en-row">
+                <p class="grammar-title-en ltr" dir="ltr">${escapeHtml(g.titleEn)}</p>
+                <button
+                  type="button"
+                  class="icon-btn"
+                  data-speak-rule-title="${gIdx}"
+                  aria-label="استماع لنطق عنوان القاعدة بالإنجليزية"
+                  title="استماع لعنوان القاعدة"
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                  </svg>
+                </button>
+              </div>
             </div>
             <div class="grammar-page-bar">
               <span class="page-chip">صفحة الكتاب: ص ${escapeHtml(g.bookPage)}</span>
@@ -1412,6 +1512,12 @@ function renderGrammarList() {
 
           ${g.formula ? `<div class="grammar-formula ltr" dir="ltr">${escapeHtml(g.formula)}</div>` : ''}
 
+          <div class="grammar-explain-head">
+            <span class="grammar-explain-label">شرح قاعدة <span class="ltr" dir="ltr">${escapeHtml(g.titleEn)}</span>:</span>
+            <button type="button" class="btn btn-outline btn-sm" data-play-grammar-lesson="${gIdx}">
+              🔊 استماع للقاعدة والشرح
+            </button>
+          </div>
           <p class="grammar-explanation">${escapeHtml(g.explanationAr)}</p>
 
           <div class="grammar-examples">${examplesHtml}</div>
@@ -1444,6 +1550,28 @@ function renderGrammarList() {
   el.grammarList.querySelectorAll('[data-open-book-page]').forEach((btn) => {
     btn.addEventListener('click', () => {
       openBookAtPage(btn.dataset.openBookPage);
+    });
+  });
+
+  el.grammarList.querySelectorAll('[data-speak-rule-title]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const g = grammarItems[Number(btn.dataset.speakRuleTitle)];
+      if (!g) return;
+      stopListening();
+      stopAllPlayback();
+      speakWithTTS(cleanEnglishForSpeech(g.titleEn), 0.9, btn);
+    });
+  });
+
+  el.grammarList.querySelectorAll('[data-play-grammar-lesson]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const g = grammarItems[Number(btn.dataset.playGrammarLesson)];
+      if (!g) return;
+      if (btn.classList.contains('is-playing')) {
+        stopAllPlayback();
+        return;
+      }
+      playGrammarLesson(g, btn);
     });
   });
 
