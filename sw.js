@@ -1,4 +1,4 @@
-const CACHE_NAME = 'en-review-g8-v1';
+const CACHE_NAME = 'en-review-g8-v2';
 const CORE_ASSETS = [
   './',
   './index.html',

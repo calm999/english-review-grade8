@@ -16,6 +16,10 @@ const state = {
   currentUnitId: null,
   currentTab: 'vocab',
   vocabFilter: 'all',
+  vocabPosFilter: 'all',
+  vocabSearch: '',
+  localBookMeta: null, // { name, size }
+  localBookBlobUrl: null,
   activeAudio: null,
   activeRecognition: null,
   listeningWordId: null,
@@ -56,6 +60,7 @@ const el = {
   unitTitleAr: document.getElementById('unitTitleAr'),
   unitSummaryAr: document.getElementById('unitSummaryAr'),
   unitOpenBookBtn: document.getElementById('unitOpenBookBtn'),
+  unitGuidePdfBtn: document.getElementById('unitGuidePdfBtn'),
   unitAudioBtn: document.getElementById('unitAudioBtn'),
 
   tabBtns: document.querySelectorAll('.tab-btn'),
@@ -68,6 +73,8 @@ const el = {
 
   speechUnsupportedBanner: document.getElementById('speechUnsupportedBanner'),
   vocabToolbar: document.getElementById('vocabToolbar'),
+  vocabSearchInput: document.getElementById('vocabSearchInput'),
+  posFilterGroup: document.getElementById('posFilterGroup'),
   vocabMiniStats: document.getElementById('vocabMiniStats'),
   vocabList: document.getElementById('vocabList'),
   grammarList: document.getElementById('grammarList'),
@@ -76,6 +83,10 @@ const el = {
   resourcesModal: document.getElementById('resourcesModal'),
   modalBookTitle: document.getElementById('modalBookTitle'),
   bookStatusBadge: document.getElementById('bookStatusBadge'),
+  localBookFileInput: document.getElementById('localBookFileInput'),
+  pickLocalBookBtn: document.getElementById('pickLocalBookBtn'),
+  localBookFileMeta: document.getElementById('localBookFileMeta'),
+  removeLocalBookBtn: document.getElementById('removeLocalBookBtn'),
   customBookUrlInput: document.getElementById('customBookUrlInput'),
   saveCustomBookUrlBtn: document.getElementById('saveCustomBookUrlBtn'),
   openBookPdfNowBtn: document.getElementById('openBookPdfNowBtn'),
@@ -150,35 +161,146 @@ function showToast(message) {
   }, 3000);
 }
 
+const LOCAL_BOOK_DB_NAME = 'en_review_g8_files_db';
+const LOCAL_BOOK_STORE = 'files';
+const LOCAL_BOOK_KEY = 'student_book_pdf';
+
+function openLocalBookDb() {
+  return new Promise((resolve, reject) => {
+    if (!('indexedDB' in window)) {
+      reject(new Error('IndexedDB unavailable'));
+      return;
+    }
+    const req = indexedDB.open(LOCAL_BOOK_DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(LOCAL_BOOK_STORE)) {
+        db.createObjectStore(LOCAL_BOOK_STORE);
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function saveLocalBookPdf(file) {
+  const db = await openLocalBookDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(LOCAL_BOOK_STORE, 'readwrite');
+    tx.objectStore(LOCAL_BOOK_STORE).put(
+      { blob: file, name: file.name, size: file.size, savedAt: Date.now() },
+      LOCAL_BOOK_KEY
+    );
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+async function loadLocalBookPdf() {
+  try {
+    const db = await openLocalBookDb();
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(LOCAL_BOOK_STORE, 'readonly');
+      const req = tx.objectStore(LOCAL_BOOK_STORE).get(LOCAL_BOOK_KEY);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error);
+    });
+  } catch {
+    return null;
+  }
+}
+
+async function removeLocalBookPdf() {
+  try {
+    const db = await openLocalBookDb();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(LOCAL_BOOK_STORE, 'readwrite');
+      tx.objectStore(LOCAL_BOOK_STORE).delete(LOCAL_BOOK_KEY);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch {
+    // ignore
+  }
+  if (state.localBookBlobUrl) {
+    URL.revokeObjectURL(state.localBookBlobUrl);
+    state.localBookBlobUrl = null;
+  }
+  state.localBookMeta = null;
+}
+
+function formatFileSizeMb(bytes) {
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
 function getEffectiveBookUrl() {
   return (state.progress.customBookUrl || state.data?.bookUrl || '').trim();
 }
 
-function openBookAtPage(pageNumber = null) {
-  const url = getEffectiveBookUrl();
-  if (!url) {
-    openResourcesModal();
-    showToast('لم يتم ربط ملف الكتاب بعد — يمكنك لصق الرابط هنا أو إضافته في units_data.json');
+async function openBookAtPage(pageNumber = null) {
+  // 1) إذا حفظ الطالب ملف الكتاب محلياً من جهازه (يدعم +100 ميجا بدون إنترنت)
+  const localRecord = await loadLocalBookPdf();
+  if (localRecord && localRecord.blob) {
+    if (!state.localBookBlobUrl) {
+      state.localBookBlobUrl = URL.createObjectURL(localRecord.blob);
+    }
+    const targetUrl = pageNumber
+      ? `${state.localBookBlobUrl}#page=${pageNumber}`
+      : state.localBookBlobUrl;
+    window.open(targetUrl, '_blank', 'noopener,noreferrer');
     return;
   }
-  const finalUrl = pageNumber ? `${url.split('#')[0]}#page=${pageNumber}` : url;
+
+  // 2) رابط مخصص للوحدة الحالية أو رابط الكتاب العام (Google Drive / GitHub Releases / PDF مباشر)
+  const unit = getCurrentUnit();
+  const url = (unit?.unitBookUrl || getEffectiveBookUrl()).trim();
+  if (!url) {
+    openResourcesModal();
+    showToast('اختر ملف الكتاب PDF من جهازك أو الصق رابط Google Drive / PDF هنا.');
+    return;
+  }
+
+  const isDirectPdf = /\.pdf(\?|$)/i.test(url);
+  const finalUrl = pageNumber && isDirectPdf ? `${url.split('#')[0]}#page=${pageNumber}` : url;
   window.open(finalUrl, '_blank', 'noopener,noreferrer');
 }
 
-function renderSyllablePills(syllablesStr, stressedIndex = -1) {
-  const parts = String(syllablesStr || '')
-    .split('-')
+function countSyllables(syllablesStr) {
+  return String(syllablesStr || '')
+    .split('/')
+    .flatMap((w) => w.split('-'))
     .map((s) => s.trim())
+    .filter(Boolean).length;
+}
+
+function renderSyllablePills(syllablesStr, stressedIndex = -1) {
+  const words = String(syllablesStr || '')
+    .split('/')
+    .map((w) => w.trim())
     .filter(Boolean);
 
-  if (!parts.length) return '';
+  if (!words.length) return '';
 
-  return parts
-    .map((seg, idx) => {
-      const isStressed = idx === stressedIndex;
-      const pill = `<span class="syllable-seg${isStressed ? ' stressed' : ''}">${escapeHtml(seg)}</span>`;
-      const sep = idx < parts.length - 1 ? '<span class="syllable-dash" aria-hidden="true">-</span>' : '';
-      return pill + sep;
+  let globalIdx = 0;
+  return words
+    .map((wordChunk, wIdx) => {
+      const parts = wordChunk
+        .split('-')
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      const chunkHtml = parts
+        .map((seg, idx) => {
+          const isStressed = globalIdx === stressedIndex;
+          globalIdx += 1;
+          const pill = `<span class="syllable-seg${isStressed ? ' stressed' : ''}">${escapeHtml(seg)}</span>`;
+          const sep = idx < parts.length - 1 ? '<span class="syllable-dash" aria-hidden="true">-</span>' : '';
+          return pill + sep;
+        })
+        .join('');
+
+      const wordSep = wIdx < words.length - 1 ? '<span class="syllable-word-sep" aria-hidden="true">/</span>' : '';
+      return chunkHtml + wordSep;
     })
     .join('');
 }
@@ -584,6 +706,17 @@ function getCurrentUnit() {
   return (state.data?.units || []).find((u) => u.id === state.currentUnitId) || null;
 }
 
+function getPosLabelAr(pos) {
+  const map = {
+    Noun: 'الأسماء',
+    Technology: 'التكنولوجيا',
+    Verb: 'الأفعال',
+    Adjective: 'الصفات',
+    Expression: 'التعبيرات'
+  };
+  return map[pos] || pos;
+}
+
 function openUnit(unitId, tab = 'vocab') {
   const unit = (state.data?.units || []).find((u) => u.id === unitId);
   if (!unit) return;
@@ -594,6 +727,8 @@ function openUnit(unitId, tab = 'vocab') {
   state.currentUnitId = unitId;
   state.currentTab = tab;
   state.vocabFilter = 'all';
+  state.vocabPosFilter = 'all';
+  state.vocabSearch = '';
   state.quizState = null;
 
   el.backHomeBtn.classList.remove('hidden');
@@ -607,6 +742,15 @@ function openUnit(unitId, tab = 'vocab') {
   el.unitTitleAr.textContent = unit.titleAr;
   el.unitSummaryAr.textContent = unit.summaryAr || '';
 
+  if (unit.guidePdfUrl) {
+    el.unitGuidePdfBtn.href = unit.guidePdfUrl;
+    el.unitGuidePdfBtn.classList.remove('hidden');
+  } else {
+    el.unitGuidePdfBtn.classList.add('hidden');
+  }
+
+  if (el.vocabSearchInput) el.vocabSearchInput.value = '';
+
   el.tabCountVocab.textContent = String((unit.vocabulary || []).length);
   el.tabCountGrammar.textContent = String((unit.grammar || []).length);
   el.tabCountQuiz.textContent = String((unit.quiz || []).length);
@@ -618,7 +762,7 @@ function openUnit(unitId, tab = 'vocab') {
   }
 
   // تحديث أزرار الفلترة
-  document.querySelectorAll('.filter-pill').forEach((pill) => {
+  document.querySelectorAll('[data-filter]').forEach((pill) => {
     pill.classList.toggle('active', pill.dataset.filter === 'all');
   });
 
@@ -650,6 +794,32 @@ function switchUnitTab(tabName) {
    أ) عرض قسم المفردات ومدرب النطق
    ========================================================================== */
 
+function renderPosFilters(vocab) {
+  if (!el.posFilterGroup) return;
+  const distinctPos = [...new Set(vocab.map((v) => v.partOfSpeech).filter(Boolean))];
+  if (distinctPos.length <= 1) {
+    el.posFilterGroup.classList.add('hidden');
+    return;
+  }
+
+  el.posFilterGroup.classList.remove('hidden');
+  const buttons = [
+    `<button type="button" class="filter-pill${state.vocabPosFilter === 'all' ? ' active' : ''}" data-pos-filter="all">جميع الأنواع</button>`,
+    ...distinctPos.map(
+      (pos) =>
+        `<button type="button" class="filter-pill${state.vocabPosFilter === pos ? ' active' : ''}" data-pos-filter="${escapeHtml(pos)}">${escapeHtml(getPosLabelAr(pos))}</button>`
+    )
+  ];
+  el.posFilterGroup.innerHTML = buttons.join('');
+
+  el.posFilterGroup.querySelectorAll('[data-pos-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.vocabPosFilter = btn.dataset.posFilter;
+      renderVocabList();
+    });
+  });
+}
+
 function renderVocabList() {
   const unit = getCurrentUnit();
   if (!unit) return;
@@ -661,33 +831,44 @@ function renderVocabList() {
       <div class="empty-template-card">
         <h3>هيكل المفردات جاهز لـ ${escapeHtml(unit.number)}</h3>
         <p>لا توجد كلمات مضافة في هذه الوحدة بعد. يمكنك إضافة الكلمات والمقاطع الصوتية وروابط الصوت مباشرة في ملف <code>units_data.json</code> داخل مصفوفة <code>vocabulary</code> للوحدة رقم ${unit.id} دون تعديل أي كود.</p>
-        <button type="button" class="btn btn-secondary btn-sm" id="jumpToUnit1Btn">استعرض الوحدة الأولى المكتملة (Unit 1)</button>
+        <div class="feedback-actions" style="justify-content: center;">
+          <button type="button" class="btn btn-secondary btn-sm" id="jumpToUnit1Btn">الوحدة الأولى (Unit 1)</button>
+          <button type="button" class="btn btn-primary btn-sm" id="jumpToUnit6Btn">الوحدة السادسة (Unit 6)</button>
+        </div>
       </div>
     `;
     document.getElementById('jumpToUnit1Btn')?.addEventListener('click', () => openUnit(1));
+    document.getElementById('jumpToUnit6Btn')?.addEventListener('click', () => openUnit(6));
     return;
   }
 
   el.vocabToolbar.classList.remove('hidden');
+  renderPosFilters(vocab);
 
   const savedCount = vocab.filter((v) => state.progress.savedWords[v.id]).length;
   const pronouncedCount = vocab.filter((v) => state.progress.pronouncedWords[v.id]).length;
   el.vocabMiniStats.textContent = `المحفوظة: ${savedCount}/${vocab.length} • المتقن نطقها: ${pronouncedCount}/${vocab.length}`;
 
+  const query = state.vocabSearch.trim().toLowerCase();
   const filtered = vocab.filter((item) => {
     const isSaved = Boolean(state.progress.savedWords[item.id]);
     const isPronounced = Boolean(state.progress.pronouncedWords[item.id]);
-    if (state.vocabFilter === 'saved') return isSaved;
-    if (state.vocabFilter === 'pronounced') return isPronounced;
-    if (state.vocabFilter === 'unlearned') return !isSaved || !isPronounced;
+    if (state.vocabFilter === 'saved' && !isSaved) return false;
+    if (state.vocabFilter === 'pronounced' && !isPronounced) return false;
+    if (state.vocabFilter === 'unlearned' && isSaved && isPronounced) return false;
+    if (state.vocabPosFilter !== 'all' && item.partOfSpeech !== state.vocabPosFilter) return false;
+    if (query) {
+      const hay = `${item.word} ${item.syllables} ${item.arabic}`.toLowerCase();
+      if (!hay.includes(query)) return false;
+    }
     return true;
   });
 
   if (!filtered.length) {
     el.vocabList.innerHTML = `
       <div class="empty-template-card">
-        <h3>لا توجد كلمات مطابقة لهذا التصنيف</h3>
-        <p>جرّب اختيار "الكل" لعرض جميع مفردات الوحدة.</p>
+        <h3>لا توجد كلمات مطابقة للبحث أو التصنيف</h3>
+        <p>جرّب مسح نص البحث أو اختيار "الكل" لعرض جميع مفردات الوحدة.</p>
       </div>
     `;
     return;
@@ -782,6 +963,10 @@ function renderVocabList() {
             <div class="syllables-pills ltr" dir="ltr">
               ${renderSyllablePills(item.syllables, item.stressedIndex)}
             </div>
+            <span class="syllable-count-chip">${(() => {
+              const n = countSyllables(item.syllables);
+              return n === 1 ? 'مقطع واحد' : n === 2 ? 'مقطعان' : `${n} مقاطع`;
+            })()}</span>
           </div>
 
           <p class="word-meaning-ar">${escapeHtml(item.arabic)}</p>
@@ -1321,30 +1506,55 @@ function advanceQuiz() {
    نافذة الكتاب والملفات الصوتية
    ========================================================================== */
 
-function openResourcesModal() {
+async function openResourcesModal() {
   if (!state.data) return;
   el.modalBookTitle.textContent = state.data.bookTitle || 'كتاب اللغة الإنجليزية - الصف الثاني المتوسط';
 
+  const localRecord = await loadLocalBookPdf();
+  state.localBookMeta = localRecord ? { name: localRecord.name, size: localRecord.size } : null;
+
   const effectiveUrl = getEffectiveBookUrl();
+  const hasBook = Boolean(state.localBookMeta || effectiveUrl);
+
   el.customBookUrlInput.value = state.progress.customBookUrl || state.data.bookUrl || '';
-  el.bookStatusBadge.textContent = effectiveUrl ? 'الكتاب مرتبط وجاهز' : 'غير مرتبط بعد';
-  el.bookStatusBadge.classList.toggle('ready', Boolean(effectiveUrl));
+  el.bookStatusBadge.textContent = state.localBookMeta
+    ? 'ملف محلي جاهز ✓'
+    : effectiveUrl
+      ? 'الكتاب مرتبط وجاهز'
+      : 'غير مرتبط بعد';
+  el.bookStatusBadge.classList.toggle('ready', hasBook);
   el.clearCustomBookUrlBtn.classList.toggle('hidden', !state.progress.customBookUrl);
+
+  if (state.localBookMeta) {
+    el.localBookFileMeta.textContent = `✓ ${state.localBookMeta.name} (${formatFileSizeMb(state.localBookMeta.size)}) — محفوظ على جهازك`;
+    el.removeLocalBookBtn.classList.remove('hidden');
+  } else {
+    el.localBookFileMeta.textContent = 'لم يتم اختيار ملف محلي بعد (يعمل مع الملفات الأكبر من 90 ميجا)';
+    el.removeLocalBookBtn.classList.add('hidden');
+  }
 
   el.modalUnitAudioList.innerHTML = (state.data.units || [])
     .map((u) => {
       const hasTrack = Boolean((u.audioTrackUrl || '').trim());
+      const hasGuide = Boolean((u.guidePdfUrl || '').trim());
       return `
         <div class="unit-audio-row">
           <div class="unit-audio-info">
             <div class="unit-audio-title"><span class="ltr" dir="ltr">${escapeHtml(u.number)}</span> — ${escapeHtml(u.titleAr)}</div>
             <div class="unit-audio-sub">صفحات الكتاب: ${escapeHtml(u.bookPageRange)} • ${hasTrack ? 'ملف صوتي جاهز' : 'صوتيات الكلمات عبر المتصفح'}</div>
           </div>
-          ${
-            hasTrack
-              ? `<a class="btn btn-secondary btn-sm" href="${escapeHtml(u.audioTrackUrl)}" target="_blank" rel="noopener noreferrer">تشغيل الصوت</a>`
-              : `<button type="button" class="btn btn-outline btn-sm" data-modal-go-unit="${u.id}">فتح الوحدة</button>`
-          }
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            ${
+              hasGuide
+                ? `<a class="btn btn-secondary btn-sm" href="${escapeHtml(u.guidePdfUrl)}" target="_blank" rel="noopener noreferrer">دليل PDF</a>`
+                : ''
+            }
+            ${
+              hasTrack
+                ? `<a class="btn btn-secondary btn-sm" href="${escapeHtml(u.audioTrackUrl)}" target="_blank" rel="noopener noreferrer">تشغيل الصوت</a>`
+                : `<button type="button" class="btn btn-outline btn-sm" data-modal-go-unit="${u.id}">فتح الوحدة</button>`
+            }
+          </div>
         </div>
       `;
     })
@@ -1412,6 +1622,35 @@ function bindGlobalEvents() {
     }
   });
 
+  el.pickLocalBookBtn?.addEventListener('click', () => {
+    el.localBookFileInput?.click();
+  });
+
+  el.localBookFileInput?.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      showToast('جاري حفظ ملف الكتاب محلياً على جهازك...');
+      await saveLocalBookPdf(file);
+      if (state.localBookBlobUrl) {
+        URL.revokeObjectURL(state.localBookBlobUrl);
+        state.localBookBlobUrl = null;
+      }
+      await openResourcesModal();
+      showToast(`تم حفظ "${file.name}" (${formatFileSizeMb(file.size)}) بنجاح ✓`);
+    } catch {
+      showToast('تعذر حفظ الملف في المتصفح. جرّب استخدام رابط Google Drive أو GitHub Releases.');
+    } finally {
+      el.localBookFileInput.value = '';
+    }
+  });
+
+  el.removeLocalBookBtn?.addEventListener('click', async () => {
+    await removeLocalBookPdf();
+    await openResourcesModal();
+    showToast('تم حذف ملف الكتاب المحلي من المتصفح.');
+  });
+
   el.saveCustomBookUrlBtn.addEventListener('click', () => {
     const val = el.customBookUrlInput.value.trim();
     if (val && !/^https?:\/\/|^\.\/|^\//i.test(val)) {
@@ -1428,7 +1667,7 @@ function bindGlobalEvents() {
     state.progress.customBookUrl = '';
     saveProgress();
     openResourcesModal();
-    showToast('تم مسح الرابط المحلي.');
+    showToast('تم مسح الرابط.');
   });
 
   el.openBookPdfNowBtn.addEventListener('click', () => openBookAtPage());
@@ -1466,14 +1705,19 @@ function bindGlobalEvents() {
     btn.addEventListener('click', () => switchUnitTab(btn.dataset.tab));
   });
 
-  document.querySelectorAll('.filter-pill').forEach((pill) => {
+  document.querySelectorAll('[data-filter]').forEach((pill) => {
     pill.addEventListener('click', () => {
       state.vocabFilter = pill.dataset.filter;
-      document.querySelectorAll('.filter-pill').forEach((p) => {
+      document.querySelectorAll('[data-filter]').forEach((p) => {
         p.classList.toggle('active', p === pill);
       });
       renderVocabList();
     });
+  });
+
+  el.vocabSearchInput?.addEventListener('input', (e) => {
+    state.vocabSearch = e.target.value;
+    renderVocabList();
   });
 
   // تحميل أصوات المتصفح مسبقاً عند توفرها

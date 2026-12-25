@@ -735,11 +735,66 @@ code {
 
 .vocab-toolbar {
   display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.vocab-search-row {
+  display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 14px;
+}
+
+.vocab-search-row .text-input {
+  max-width: 360px;
+}
+
+.vocab-filters-stack {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.syllable-count-chip {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  background: var(--bg-page);
+  border: 1px solid var(--border);
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+}
+
+.syllable-word-sep {
+  color: var(--brand);
+  font-weight: 800;
+  padding-inline: 4px;
+  user-select: none;
+}
+
+.local-pdf-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  border: 1px dashed var(--border-strong);
+  margin-bottom: 10px;
+}
+
+.local-pdf-meta {
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+  font-weight: 600;
+  flex: 1;
+  min-width: 140px;
 }
 
 .filter-group {

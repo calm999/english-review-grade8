@@ -134,6 +134,12 @@
             </svg>
             <span>كتاب الوحدة</span>
           </button>
+          <a class="btn btn-secondary btn-sm hidden" id="unitGuidePdfBtn" target="_blank" rel="noopener noreferrer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+            </svg>
+            <span>دليل المفردات (PDF)</span>
+          </a>
           <button type="button" class="btn btn-outline btn-sm" id="unitAudioBtn">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
@@ -168,13 +174,19 @@
         </div>
 
         <div class="vocab-toolbar" id="vocabToolbar">
-          <div class="filter-group" role="group" aria-label="تصفية الكلمات">
-            <button type="button" class="filter-pill active" data-filter="all">الكل</button>
-            <button type="button" class="filter-pill" data-filter="unlearned">تحتاج مراجعة</button>
-            <button type="button" class="filter-pill" data-filter="saved">المحفوظة</button>
-            <button type="button" class="filter-pill" data-filter="pronounced">المتقن نطقها</button>
+          <div class="vocab-search-row">
+            <input type="search" id="vocabSearchInput" class="text-input" placeholder="ابحث عن كلمة بالإنجليزية أو معناها بالعربية..." aria-label="بحث في مفردات الوحدة" />
+            <div class="vocab-mini-stats" id="vocabMiniStats"></div>
           </div>
-          <div class="vocab-mini-stats" id="vocabMiniStats"></div>
+          <div class="vocab-filters-stack">
+            <div class="filter-group" role="group" aria-label="تصفية حسب التقدم">
+              <button type="button" class="filter-pill active" data-filter="all">الكل</button>
+              <button type="button" class="filter-pill" data-filter="unlearned">تحتاج مراجعة</button>
+              <button type="button" class="filter-pill" data-filter="saved">المحفوظة</button>
+              <button type="button" class="filter-pill" data-filter="pronounced">المتقن نطقها</button>
+            </div>
+            <div class="filter-group hidden" id="posFilterGroup" role="group" aria-label="تصفية حسب نوع الكلمة"></div>
+          </div>
         </div>
 
         <div class="vocab-list" id="vocabList"></div>
@@ -213,14 +225,24 @@
             <h3>ملف الكتاب المدرسي (PDF)</h3>
             <span class="status-pill" id="bookStatusBadge">غير مرتبط بعد</span>
           </div>
-          <p class="resource-desc">يمكنك إضافة رابط ملف الكتاب في <code>units_data.json</code> داخل الحقل <code>bookUrl</code>، أو لصق رابط مباشر مؤقت هنا لحفظه في جهازك:</p>
+          <p class="resource-desc">للكتب كبيرة الحجم (+90 ميجا): يمكنك إما <strong>اختيار ملف PDF مباشرة من جهازك</strong> (يُحفظ محلياً في المتصفح بدون حد للحجم ويعمل بدون إنترنت)، أو لصق رابط مباشر من <strong>Google Drive</strong> أو <strong>GitHub Releases</strong>:</p>
+
+          <div class="local-pdf-picker">
+            <input type="file" id="localBookFileInput" accept="application/pdf,.pdf" class="hidden" />
+            <button type="button" class="btn btn-secondary btn-sm" id="pickLocalBookBtn">
+              اختيار ملف PDF من جهازك (+100 ميجا)
+            </button>
+            <span class="local-pdf-meta" id="localBookFileMeta">لم يتم اختيار ملف محلي بعد</span>
+            <button type="button" class="btn btn-ghost btn-sm hidden" id="removeLocalBookBtn">حذف الملف المحلي</button>
+          </div>
+
           <div class="book-link-form">
-            <input type="url" id="customBookUrlInput" class="text-input ltr" dir="ltr" placeholder="https://example.com/super-goal-2.pdf" aria-label="رابط ملف الكتاب PDF" />
+            <input type="url" id="customBookUrlInput" class="text-input ltr" dir="ltr" placeholder="https://drive.google.com/file/d/... أو رابط PDF مباشر" aria-label="رابط ملف الكتاب PDF" />
             <button type="button" class="btn btn-primary btn-sm" id="saveCustomBookUrlBtn">حفظ الرابط</button>
           </div>
           <div class="book-open-row">
-            <button type="button" class="btn btn-secondary" id="openBookPdfNowBtn">فتح ملف الكتاب الآن</button>
-            <button type="button" class="btn btn-ghost btn-sm hidden" id="clearCustomBookUrlBtn">مسح الرابط المحلي</button>
+            <button type="button" class="btn btn-primary" id="openBookPdfNowBtn">فتح ملف الكتاب الآن</button>
+            <button type="button" class="btn btn-ghost btn-sm hidden" id="clearCustomBookUrlBtn">مسح الرابط</button>
           </div>
         </div>
 

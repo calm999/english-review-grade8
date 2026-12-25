@@ -259,10 +259,22 @@
           "category": "vocabulary",
           "questionAr": "صِل كل كلمة إنجليزية بمعناها العربي الصحيح:",
           "pairs": [
-            { "en": "souvenir", "ar": "هدية تذكارية" },
-            { "en": "luggage", "ar": "أمتعة السفر" },
-            { "en": "festival", "ar": "مهرجان" },
-            { "en": "schedule", "ar": "جدول مواعيد" }
+            {
+              "en": "souvenir",
+              "ar": "هدية تذكارية"
+            },
+            {
+              "en": "luggage",
+              "ar": "أمتعة السفر"
+            },
+            {
+              "en": "festival",
+              "ar": "مهرجان"
+            },
+            {
+              "en": "schedule",
+              "ar": "جدول مواعيد"
+            }
           ],
           "explanationAr": "أحسنت! مراجعة هذه الكلمات الأربع تساعدك في مواقف السفر والسياحة بالوحدة الأولى."
         },
@@ -365,13 +377,824 @@
       "id": 6,
       "number": "Unit 6",
       "titleEn": "What Was It Like?",
-      "titleAr": "كيف كانت التجربة؟",
-      "summaryAr": "التحدث عن الماضي، الماضي البسيط (was / were و الأفعال المنتظمة)، ووصف الفعاليات والأماكن.",
+      "titleAr": "كيف كان الأمر؟",
+      "summaryAr": "السؤال والوصف عن الأنشطة الماضية، التعبير عن الرأي، الماضي البسيط (was/were والأفعال)، وكلمات التوكيد (51 مفردة + التقطيع الصوتي).",
       "bookPageRange": "52 - 61",
       "audioTrackUrl": "",
-      "vocabulary": [],
-      "grammar": [],
-      "quiz": []
+      "vocabulary": [
+        {
+          "id": "u6_v1",
+          "word": "Admission",
+          "syllables": "ad-mis-sion",
+          "stressedIndex": 1,
+          "partOfSpeech": "Noun",
+          "arabic": "تذكرة دخول",
+          "exampleEn": "Admission to the history museum is free on Fridays.",
+          "exampleAr": "الدخول إلى متحف التاريخ مجاني أيام الجمعة.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v2",
+          "word": "Artist",
+          "syllables": "ar-tist",
+          "stressedIndex": 0,
+          "partOfSpeech": "Noun",
+          "arabic": "فنان",
+          "exampleEn": "A famous local artist painted these calligraphy works.",
+          "exampleAr": "رسم فنان محلي مشهور أعمال الخط هذه.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v3",
+          "word": "Astronaut",
+          "syllables": "as-tro-naut",
+          "stressedIndex": 0,
+          "partOfSpeech": "Noun",
+          "arabic": "رائد فضاء",
+          "exampleEn": "The astronaut talked about living in space.",
+          "exampleAr": "تحدث رائد الفضاء عن العيش في الفضاء.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v4",
+          "word": "Calligraphy",
+          "syllables": "cal-lig-ra-phy",
+          "stressedIndex": 1,
+          "partOfSpeech": "Noun",
+          "arabic": "فن الخط",
+          "exampleEn": "We admired the Arabic calligraphy in the gallery.",
+          "exampleAr": "أُعجبنا بفن الخط العربي في صالة العرض.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v5",
+          "word": "Collection",
+          "syllables": "col-lec-tion",
+          "stressedIndex": 1,
+          "partOfSpeech": "Noun",
+          "arabic": "مجموعة / تشكيلة",
+          "exampleEn": "The museum has an amazing collection of vintage cars.",
+          "exampleAr": "يضم المتحف مجموعة مذهلة من السيارات الكلاسيكية.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v6",
+          "word": "Dinosaur",
+          "syllables": "di-no-saur",
+          "stressedIndex": 0,
+          "partOfSpeech": "Noun",
+          "arabic": "ديناصور",
+          "exampleEn": "The giant dinosaur skeleton was awesome.",
+          "exampleAr": "كان هيكل الديناصور العملاق رائعاً.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v7",
+          "word": "Discount",
+          "syllables": "dis-count",
+          "stressedIndex": 0,
+          "partOfSpeech": "Noun",
+          "arabic": "خصم",
+          "exampleEn": "Students get a 50 percent discount on tickets.",
+          "exampleAr": "يحصل الطلاب على خصم 50% على التذاكر.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v8",
+          "word": "Exhibit",
+          "syllables": "ex-hib-it",
+          "stressedIndex": 1,
+          "partOfSpeech": "Noun",
+          "arabic": "معرض / معروضات",
+          "exampleEn": "The new space exhibit opened yesterday.",
+          "exampleAr": "افتُتح معرض الفضاء الجديد أمس.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v9",
+          "word": "Experience",
+          "syllables": "ex-pe-ri-ence",
+          "stressedIndex": 1,
+          "partOfSpeech": "Noun",
+          "arabic": "تجربة / خبرة",
+          "exampleEn": "Visiting the planetarium was a fantastic experience.",
+          "exampleAr": "كانت زيارة القبة الفلكية تجربة رائعة جداً.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v10",
+          "word": "Gallery",
+          "syllables": "gal-ler-y",
+          "stressedIndex": 0,
+          "partOfSpeech": "Noun",
+          "arabic": "صالة عرض",
+          "exampleEn": "We walked through the contemporary art gallery.",
+          "exampleAr": "تجولنا في صالة عرض الفن المعاصر.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v11",
+          "word": "Guide",
+          "syllables": "guide",
+          "stressedIndex": 0,
+          "partOfSpeech": "Noun",
+          "arabic": "مرشد",
+          "exampleEn": "Our tour guide explained the history of the castle.",
+          "exampleAr": "شرح لنا المرشد السياحي تاريخ القلعة.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v12",
+          "word": "Heritage",
+          "syllables": "her-i-tage",
+          "stressedIndex": 0,
+          "partOfSpeech": "Noun",
+          "arabic": "تراث",
+          "exampleEn": "Diriyah is an important part of Saudi heritage.",
+          "exampleAr": "الدرعية جزء مهم من التراث السعودي.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v13",
+          "word": "History",
+          "syllables": "his-to-ry",
+          "stressedIndex": 0,
+          "partOfSpeech": "Noun",
+          "arabic": "تاريخ",
+          "exampleEn": "I love learning about ancient history.",
+          "exampleAr": "أحب التعلم عن التاريخ القديم.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v14",
+          "word": "Message",
+          "syllables": "mes-sage",
+          "stressedIndex": 0,
+          "partOfSpeech": "Noun",
+          "arabic": "رسالة",
+          "exampleEn": "She left a message about the museum trip.",
+          "exampleAr": "تركت رسالة بخصوص رحلة المتحف.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v15",
+          "word": "Museum",
+          "syllables": "mu-se-um",
+          "stressedIndex": 1,
+          "partOfSpeech": "Noun",
+          "arabic": "متحف",
+          "exampleEn": "We visited the national museum last weekend.",
+          "exampleAr": "زرنا المتحف الوطني في عطلة نهاية الأسبوع الماضية.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v16",
+          "word": "Navigator",
+          "syllables": "nav-i-ga-tor",
+          "stressedIndex": 0,
+          "partOfSpeech": "Noun",
+          "arabic": "ملاح",
+          "exampleEn": "A skilled navigator uses stars and maps to find the way.",
+          "exampleAr": "يستخدم الملاح الماهر النجوم والخرائط لمعرفة الطريق.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v17",
+          "word": "Planetarium",
+          "syllables": "plan-e-tar-i-um",
+          "stressedIndex": 2,
+          "partOfSpeech": "Noun",
+          "arabic": "قبة فلكية",
+          "exampleEn": "We watched a show about stars at the planetarium.",
+          "exampleAr": "شاهدنا عرضاً عن النجوم في القبة الفلكية.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v18",
+          "word": "Safari",
+          "syllables": "sa-fa-ri",
+          "stressedIndex": 1,
+          "partOfSpeech": "Noun",
+          "arabic": "رحلة سفاري",
+          "exampleEn": "They went on a desert safari during the holiday.",
+          "exampleAr": "ذهبوا في رحلة سفاري صحراوية خلال العطلة.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v19",
+          "word": "Sight",
+          "syllables": "sight",
+          "stressedIndex": 0,
+          "partOfSpeech": "Noun",
+          "arabic": "معلم / مشهد",
+          "exampleEn": "The old fort is a famous historical sight.",
+          "exampleAr": "القلعة القديمة معلم تاريخي مشهور.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v20",
+          "word": "Space shuttle",
+          "syllables": "space / shut-tle",
+          "stressedIndex": 1,
+          "partOfSpeech": "Noun",
+          "arabic": "مكوك فضاء",
+          "exampleEn": "We saw a real model of a space shuttle.",
+          "exampleAr": "شاهدنا نموذجاً حقيقياً لمكوك فضاء.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v21",
+          "word": "Technology",
+          "syllables": "tech-nol-o-gy",
+          "stressedIndex": 1,
+          "partOfSpeech": "Noun",
+          "arabic": "تقنية / تكنولوجيا",
+          "exampleEn": "Modern technology changes how we travel and learn.",
+          "exampleAr": "تغير التكنولوجيا الحديثة طريقة سفرنا وتعلمنا.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v22",
+          "word": "Ticket",
+          "syllables": "tick-et",
+          "stressedIndex": 0,
+          "partOfSpeech": "Noun",
+          "arabic": "تذكرة",
+          "exampleEn": "I bought my ticket at the museum entrance.",
+          "exampleAr": "اشتريت تذكرتي من مدخل المتحف.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v23",
+          "word": "Aeronautics",
+          "syllables": "aer-o-nau-tics",
+          "stressedIndex": 2,
+          "partOfSpeech": "Technology",
+          "arabic": "ملاحة جوية",
+          "exampleEn": "The hall of aeronautics displays early airplanes.",
+          "exampleAr": "تعرض قاعة الملاحة الجوية الطائرات القديمة.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v24",
+          "word": "Astronomy",
+          "syllables": "as-tron-o-my",
+          "stressedIndex": 1,
+          "partOfSpeech": "Technology",
+          "arabic": "علم الفلك",
+          "exampleEn": "Astronomy is the study of stars and planets.",
+          "exampleAr": "علم الفلك هو دراسة النجوم والكواكب.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v25",
+          "word": "Electricity",
+          "syllables": "e-lec-tric-i-ty",
+          "stressedIndex": 2,
+          "partOfSpeech": "Technology",
+          "arabic": "كهرباء",
+          "exampleEn": "The science exhibit showed how electricity works.",
+          "exampleAr": "أوضح المعرض العلمي كيف تعمل الكهرباء.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v26",
+          "word": "Navigation",
+          "syllables": "nav-i-ga-tion",
+          "stressedIndex": 2,
+          "partOfSpeech": "Technology",
+          "arabic": "ملاحة",
+          "exampleEn": "Early sailors developed smart navigation tools.",
+          "exampleAr": "طوّر البحارة الأوائل أدوات ملاحة ذكية.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v27",
+          "word": "Robotics",
+          "syllables": "ro-bot-ics",
+          "stressedIndex": 1,
+          "partOfSpeech": "Technology",
+          "arabic": "علم الروبوتات",
+          "exampleEn": "Our school has a new club for robotics.",
+          "exampleAr": "في مدرستنا نادٍ جديد لعلم الروبوتات.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v28",
+          "word": "Transportation",
+          "syllables": "trans-por-ta-tion",
+          "stressedIndex": 2,
+          "partOfSpeech": "Technology",
+          "arabic": "وسائل النقل",
+          "exampleEn": "Trains and planes are fast forms of transportation.",
+          "exampleAr": "القطارات والطائرات من وسائل النقل السريعة.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v29",
+          "word": "Admire",
+          "syllables": "ad-mire",
+          "stressedIndex": 1,
+          "partOfSpeech": "Verb",
+          "arabic": "يعجب بـ",
+          "exampleEn": "Visitors admire the traditional architecture.",
+          "exampleAr": "يُعجب الزوار بالعمارة التقليدية.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v30",
+          "word": "Call",
+          "syllables": "call",
+          "stressedIndex": 0,
+          "partOfSpeech": "Verb",
+          "arabic": "يتصل / يسمي",
+          "exampleEn": "I will call you after the museum tour.",
+          "exampleAr": "سأتصل بك بعد جولة المتحف.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v31",
+          "word": "Discover",
+          "syllables": "dis-cov-er",
+          "stressedIndex": 1,
+          "partOfSpeech": "Verb",
+          "arabic": "يكتشف",
+          "exampleEn": "Scientists discover new facts about space every year.",
+          "exampleAr": "يكتشف العلماء حقائق جديدة عن الفضاء كل عام.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v32",
+          "word": "Explore",
+          "syllables": "ex-plore",
+          "stressedIndex": 1,
+          "partOfSpeech": "Verb",
+          "arabic": "يستكشف",
+          "exampleEn": "We love to explore old cities and markets.",
+          "exampleAr": "نحب استكشاف المدن والأسواق القديمة.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v33",
+          "word": "Invite",
+          "syllables": "in-vite",
+          "stressedIndex": 1,
+          "partOfSpeech": "Verb",
+          "arabic": "يدعو",
+          "exampleEn": "Did you invite your cousin to the festival?",
+          "exampleAr": "هل دعوت ابن عمك إلى المهرجان؟",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v34",
+          "word": "Journey",
+          "syllables": "jour-ney",
+          "stressedIndex": 0,
+          "partOfSpeech": "Verb",
+          "arabic": "يسافر / يرتحل",
+          "exampleEn": "Ancient travelers used to journey across the desert.",
+          "exampleAr": "اعتاد المسافرون القدماء أن يرتحلوا عبر الصحراء.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v35",
+          "word": "Miss",
+          "syllables": "miss",
+          "stressedIndex": 0,
+          "partOfSpeech": "Verb",
+          "arabic": "يفوت (شيئاً)",
+          "exampleEn": "Hurry up, or we will miss the planetarium show!",
+          "exampleAr": "أسرع وإلا سيفوتنا عرض القبة الفلكية!",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v36",
+          "word": "Prefer",
+          "syllables": "pre-fer",
+          "stressedIndex": 1,
+          "partOfSpeech": "Verb",
+          "arabic": "يفضل",
+          "exampleEn": "I prefer science museums to art galleries.",
+          "exampleAr": "أفضّل المتاحف العلمية على صالات الفن.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v37",
+          "word": "Shake hands",
+          "syllables": "shake / hands",
+          "stressedIndex": 1,
+          "partOfSpeech": "Verb",
+          "arabic": "يصافح",
+          "exampleEn": "People shake hands when they meet for the first time.",
+          "exampleAr": "يتصافح الناس عندما يلتقون لأول مرة.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v38",
+          "word": "Turn off",
+          "syllables": "turn / off",
+          "stressedIndex": 1,
+          "partOfSpeech": "Verb",
+          "arabic": "يطفئ",
+          "exampleEn": "Please turn off your phone inside the theater.",
+          "exampleAr": "يرجى إطفاء هاتفك داخل القاعة.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v39",
+          "word": "Win",
+          "syllables": "win",
+          "stressedIndex": 0,
+          "partOfSpeech": "Verb",
+          "arabic": "يفوز",
+          "exampleEn": "Our team worked hard to win the robotics contest.",
+          "exampleAr": "عمل فريقنا بجد ليفوز بمسابقة الروبوتات.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v40",
+          "word": "Amazing",
+          "syllables": "a-maz-ing",
+          "stressedIndex": 1,
+          "partOfSpeech": "Adjective",
+          "arabic": "مذهل",
+          "exampleEn": "The view from the tower was amazing!",
+          "exampleAr": "كان المنظر من البرج مذهلاً!",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v41",
+          "word": "Awesome",
+          "syllables": "awe-some",
+          "stressedIndex": 0,
+          "partOfSpeech": "Adjective",
+          "arabic": "رائع",
+          "exampleEn": "We had an awesome time at the science center.",
+          "exampleAr": "قضينا وقتاً رائعاً في المركز العلمي.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v42",
+          "word": "Closed",
+          "syllables": "closed",
+          "stressedIndex": 0,
+          "partOfSpeech": "Adjective",
+          "arabic": "مغلق",
+          "exampleEn": "The gallery was closed on Monday morning.",
+          "exampleAr": "كانت صالة العرض مغلقة صباح الإثنين.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v43",
+          "word": "Contemporary",
+          "syllables": "con-tem-po-rar-y",
+          "stressedIndex": 1,
+          "partOfSpeech": "Adjective",
+          "arabic": "معاصر",
+          "exampleEn": "She enjoys contemporary art and design.",
+          "exampleAr": "تستمتع بالفن والتصميم المعاصر.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v44",
+          "word": "Daily",
+          "syllables": "dai-ly",
+          "stressedIndex": 0,
+          "partOfSpeech": "Adjective",
+          "arabic": "يومي",
+          "exampleEn": "The museum holds daily tours at ten o'clock.",
+          "exampleAr": "ينظم المتحف جولات يومية في الساعة العاشرة.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v45",
+          "word": "Delicious",
+          "syllables": "de-li-cious",
+          "stressedIndex": 1,
+          "partOfSpeech": "Adjective",
+          "arabic": "لذيذ",
+          "exampleEn": "The traditional food at the festival was delicious.",
+          "exampleAr": "كان الطعام التقليدي في المهرجان لذيذاً.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v46",
+          "word": "Fantastic",
+          "syllables": "fan-tas-tic",
+          "stressedIndex": 1,
+          "partOfSpeech": "Adjective",
+          "arabic": "رائع جداً",
+          "exampleEn": "It was a fantastic trip for the whole class.",
+          "exampleAr": "كانت رحلة رائعة جداً للصف بأكمله.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v47",
+          "word": "Free",
+          "syllables": "free",
+          "stressedIndex": 0,
+          "partOfSpeech": "Adjective",
+          "arabic": "مجاني",
+          "exampleEn": "Entry to the heritage village is free for children.",
+          "exampleAr": "الدخول إلى القرية التراثية مجاني للأطفال.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v48",
+          "word": "Natural",
+          "syllables": "nat-u-ral",
+          "stressedIndex": 0,
+          "partOfSpeech": "Adjective",
+          "arabic": "طبيعي",
+          "exampleEn": "We visited the Museum of Natural History.",
+          "exampleAr": "زرنا متحف التاريخ الطبيعي.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v49",
+          "word": "Original",
+          "syllables": "o-rig-i-nal",
+          "stressedIndex": 1,
+          "partOfSpeech": "Adjective",
+          "arabic": "أصلي",
+          "exampleEn": "This is the original manuscript from centuries ago.",
+          "exampleAr": "هذه هي المخطوطة الأصلية من قرون مضت.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v50",
+          "word": "Temporary",
+          "syllables": "tem-po-rar-y",
+          "stressedIndex": 0,
+          "partOfSpeech": "Adjective",
+          "arabic": "مؤقت",
+          "exampleEn": "The dinosaur exhibit is temporary and ends next month.",
+          "exampleAr": "معرض الديناصورات مؤقت وينتهي الشهر القادم.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u6_v51",
+          "word": "Vintage",
+          "syllables": "vin-tage",
+          "stressedIndex": 0,
+          "partOfSpeech": "Adjective",
+          "arabic": "عتيق / كلاسيكي",
+          "exampleEn": "My grandfather loves vintage watches and cars.",
+          "exampleAr": "يحب جدي الساعات والسيارات العتيقة.",
+          "audioUrl": ""
+        }
+      ],
+      "grammar": [
+        {
+          "id": "u6_g1",
+          "titleEn": "Simple Past Tense of \"be\" (was / were)",
+          "titleAr": "الماضي البسيط لفعل الكينونة (was / were)",
+          "bookPage": 54,
+          "formula": "I / He / She / It was (wasn't)  •  You / We / They were (weren't)",
+          "explanationAr": "نستخدم (was) مع الضمائر المفردة (I, he, she, it) و (were) مع الجمع والمخاطب (you, we, they) لوصف حالة أو مكان في الماضي. للسؤال نبدأ بـ Was / Were قبل الفاعل.",
+          "examples": [
+            {
+              "en": "How was the museum exhibit? — It was amazing!",
+              "ar": "كيف كان معرض المتحف؟ — كان مذهلاً!"
+            },
+            {
+              "en": "Were you at the planetarium yesterday? — Yes, we were.",
+              "ar": "هل كنتم في القبة الفلكية أمس؟ — نعم، كنا هناك."
+            },
+            {
+              "en": "The art gallery wasn't closed on Friday.",
+              "ar": "لم تكن صالة الفن مغلقة يوم الجمعة."
+            }
+          ],
+          "searchLinks": {
+            "youtube": "https://www.youtube.com/results?search_query=شرح+قاعدة+was+were+للصف+الثاني+المتوسط+Super+Goal+2+Unit+6",
+            "googleAr": "https://www.google.com/search?q=شرح+الماضي+البسيط+was+were+بالعربي+مع+أمثلة",
+            "googleEn": "https://www.google.com/search?q=simple+past+tense+of+be+was+were+grammar+examples"
+          }
+        },
+        {
+          "id": "u6_g2",
+          "titleEn": "Simple Past: Regular and Irregular Verbs",
+          "titleAr": "الماضي البسيط: الأفعال المنتظمة وغير المنتظمة",
+          "bookPage": 55,
+          "formula": "Regular: verb + -ed (explored, admired)  •  Irregular: went, saw, won  •  Question: Did + Subject + base verb?",
+          "explanationAr": "للتعبير عن حدث انتهى في الماضي نضيف (-ed) للفعل المنتظم (مثل explore ← explored)، بينما تتغير صيغة الأفعال غير المنتظمة (مثل win ← won, see ← saw). وعند النفي (didn't) أو السؤال (Did) يعود الفعل إلى صورته الأساسية بدون إضافات.",
+          "examples": [
+            {
+              "en": "We explored the heritage village and admired the calligraphy.",
+              "ar": "استكشفنا القرية التراثية وأُعجبنا بفن الخط."
+            },
+            {
+              "en": "Did you win a ticket to the robotics exhibit? — Yes, I did.",
+              "ar": "هل فزت بتذكرة لمعرض الروبوتات؟ — نعم، فعلت."
+            },
+            {
+              "en": "He didn't miss the planetarium show.",
+              "ar": "لم يفوّت عرض القبة الفلكية."
+            }
+          ],
+          "searchLinks": {
+            "youtube": "https://www.youtube.com/results?search_query=شرح+Simple+Past+regular+and+irregular+verbs+ثاني+متوسط+Unit+6",
+            "googleAr": "https://www.google.com/search?q=شرح+الماضي+البسيط+الأفعال+المنتظمة+وغير+المنتظمة+بالعربي",
+            "googleEn": "https://www.google.com/search?q=simple+past+regular+and+irregular+verbs+rules+examples"
+          }
+        },
+        {
+          "id": "u6_g3",
+          "titleEn": "Intensifiers with Adjectives (very, really, quite)",
+          "titleAr": "كلمات التوكيد مع الصفات (very, really, quite)",
+          "bookPage": 55,
+          "formula": "very / really / quite + Adjective (e.g., really awesome, very delicious, quite natural)",
+          "explanationAr": "تأتي كلمات التوكيد (very / really / quite) قبل الصفة لتقوية معناها أو توضيح درجتها عند التعبير عن الرأي ووصف الأحداث والأماكن.",
+          "examples": [
+            {
+              "en": "The dinosaur exhibit was really awesome!",
+              "ar": "كان معرض الديناصورات رائعاً حقاً!"
+            },
+            {
+              "en": "The food at the heritage festival was very delicious.",
+              "ar": "كان الطعام في مهرجان التراث لذيذاً جداً."
+            },
+            {
+              "en": "The vintage museum was quite interesting.",
+              "ar": "كان المتحف الكلاسيكي ممتعاً إلى حدٍ كبير."
+            }
+          ],
+          "searchLinks": {
+            "youtube": "https://www.youtube.com/results?search_query=شرح+intensifiers+very+really+quite+ثاني+متوسط+Super+Goal+2",
+            "googleAr": "https://www.google.com/search?q=شرح+كلمات+التوكيد+very+really+quite+في+اللغة+الإنجليزية",
+            "googleEn": "https://www.google.com/search?q=intensifiers+with+adjectives+very+really+quite+examples"
+          }
+        },
+        {
+          "id": "u6_g4",
+          "titleEn": "Unit 6 Expressions & Real Talk",
+          "titleAr": "التعبيرات الشائعة والوظائف اللغوية للوحدة",
+          "bookPage": 56,
+          "formula": "Asking for an opinion  •  Expression of regret  •  Real Talk",
+          "explanationAr": "أهم التعبيرات الواردة في منهج الوحدة السادسة لطلب الرأي عن تجربة ماضية، أو التعبير عن الأسف لفوات حدث، والتعبيرات اليومية الشائعة (Real Talk):",
+          "examples": [
+            {
+              "en": "How was it? / What was it like?",
+              "ar": "طلب الرأي: كيف كان؟ / كيف كان شكله؟"
+            },
+            {
+              "en": "I'm so sorry (I missed it).",
+              "ar": "التعبير عن الأسف: أنا آسف جداً (فاتني ذلك)."
+            },
+            {
+              "en": "out of this world",
+              "ar": "تعبير شائع: رائع للغاية / خيالي"
+            },
+            {
+              "en": "That's too bad.",
+              "ar": "تعبير شائع: هذا مؤسف للغاية."
+            },
+            {
+              "en": "You did?",
+              "ar": "تعبير شائع: حقاً فعلت؟"
+            }
+          ],
+          "searchLinks": {
+            "youtube": "https://www.youtube.com/results?search_query=Super+Goal+2+Unit+6+What+Was+It+Like+Real+Talk",
+            "googleAr": "https://www.google.com/search?q=شرح+Super+Goal+2+Unit+6+What+Was+It+Like+بالعربي",
+            "googleEn": "https://www.google.com/search?q=what+was+it+like+asking+for+opinion+english+expressions"
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "id": "u6_q1",
+          "type": "mcq",
+          "category": "vocabulary",
+          "questionAr": "ما معنى كلمة (Planetarium) باللغة العربية؟",
+          "promptEn": "We watched a show about stars at the planetarium.",
+          "options": [
+            "قبة فلكية",
+            "رحلة سفاري",
+            "صالة عرض",
+            "تذكرة دخول"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "كلمة Planetarium تعني (قبة فلكية) وتتكون من 5 مقاطع صوتية: plan-e-tar-i-um."
+        },
+        {
+          "id": "u6_q2",
+          "type": "mcq",
+          "category": "syllables",
+          "questionAr": "كم عدد المقاطع الصوتية في كلمة (Electricity) وما هو تقطيعها الصحيح؟",
+          "promptEn": "Electricity",
+          "options": [
+            "3 مقاطع: e-lec-tricity",
+            "4 مقاطع: e-lec-tri-city",
+            "5 مقاطع: e-lec-tric-i-ty",
+            "2 مقطعان: elec-tricity"
+          ],
+          "correctIndex": 2,
+          "explanationAr": "تتكون كلمة Electricity (كهرباء) من 5 مقاطع صوتية: e • lec • tric • i • ty."
+        },
+        {
+          "id": "u6_q3",
+          "type": "mcq",
+          "category": "grammar",
+          "questionAr": "أكمل السؤال بفعل الكينونة الصحيح في الماضي البسيط:",
+          "promptEn": "______ the dinosaur exhibit crowded yesterday?",
+          "options": [
+            "Were",
+            "Was",
+            "Are",
+            "Did"
+          ],
+          "correctIndex": 1,
+          "explanationAr": "الموضوع (the dinosaur exhibit) مفرد وفي زمن الماضي (yesterday)، لذلك نستخدم Was."
+        },
+        {
+          "id": "u6_q4",
+          "type": "matching",
+          "category": "vocabulary",
+          "questionAr": "صِل كل كلمة من مفردات الوحدة السادسة بمعناها العربي الصحيح:",
+          "pairs": [
+            {
+              "en": "Calligraphy",
+              "ar": "فن الخط"
+            },
+            {
+              "en": "Aeronautics",
+              "ar": "ملاحة جوية"
+            },
+            {
+              "en": "Heritage",
+              "ar": "تراث"
+            },
+            {
+              "en": "Vintage",
+              "ar": "عتيق / كلاسيكي"
+            }
+          ],
+          "explanationAr": "أحسنت! هذه من أهم مفردات الوحدة السادسة (الأسماء وأنواع التكنولوجيا والصفات)."
+        },
+        {
+          "id": "u6_q5",
+          "type": "mcq",
+          "category": "grammar",
+          "questionAr": "اختر الصيغة الصحيحة للفعل بعد أداة السؤال (Did):",
+          "promptEn": "Did you ______ the space shuttle at the museum?",
+          "options": [
+            "saw",
+            "seen",
+            "see",
+            "seeing"
+          ],
+          "correctIndex": 2,
+          "explanationAr": "بعد Did في السؤال أو didn't في النفي يعود الفعل دائماً إلى المصدر (see)."
+        },
+        {
+          "id": "u6_q6",
+          "type": "mcq",
+          "category": "syllables",
+          "questionAr": "اختر التقطيع الصوتي الصحيح لكلمة (Contemporary):",
+          "promptEn": "Contemporary (5 syllables)",
+          "options": [
+            "con-tem-po-rar-y",
+            "con-temp-or-ary",
+            "cont-em-po-rary",
+            "con-tem-porar-y"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "كلمة Contemporary (معاصر) تتكون من 5 مقاطع: con • tem • po • rar • y."
+        },
+        {
+          "id": "u6_q7",
+          "type": "mcq",
+          "category": "vocabulary",
+          "questionAr": "ما معنى التعبير الشائع (out of this world) في قسم Real Talk؟",
+          "promptEn": "The planetarium show was out of this world!",
+          "options": [
+            "هذا مؤسف للغاية",
+            "رائع للغاية / خيالي",
+            "حقاً فعلت؟",
+            "فاتني ذلك"
+          ],
+          "correctIndex": 1,
+          "explanationAr": "التعبير out of this world يُستخدم لوصف شيء مذهل ورائع للغاية / خيالي."
+        },
+        {
+          "id": "u6_q8",
+          "type": "mcq",
+          "category": "grammar",
+          "questionAr": "أكمل الجملة بكلمة توكيد (Intensifier) مناسبة قبل الصفة:",
+          "promptEn": "The traditional food at the festival was ______ delicious.",
+          "options": [
+            "did",
+            "were",
+            "really",
+            "miss"
+          ],
+          "correctIndex": 2,
+          "explanationAr": "نستخدم كلمات التوكيد (very / really / quite) قبل الصفة لتقوية المعنى: really delicious."
+        }
+      ],
+      "guidePdfUrl": "./assets/unit6_syllables_vocabulary.pdf"
     }
   ]
 }
