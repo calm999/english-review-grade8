@@ -14,7 +14,7 @@
       "titleEn": "Are You Here on Vacation?",
       "titleAr": "هل أنت هنا في إجازة؟",
       "summaryAr": "التحيات والتعارف، مفردات السفر والفنادق والمتاحف، فعل الكينونة والمضارع البسيط.",
-      "bookPageRange": "2 - 11",
+      "bookPageRange": "2 - 9",
       "audioTrackUrl": "",
       "vocabulary": [
         {
@@ -176,7 +176,7 @@
           "id": "u1_g2",
           "titleEn": "Information Questions (What / Where / Who / How)",
           "titleAr": "أسئلة الاستفهام المعلوماتية",
-          "bookPage": 5,
+          "bookPage": 4,
           "formula": "Wh-word + is / are + Subject + ... ?",
           "explanationAr": "نستخدم أدوات الاستفهام للسؤال عن معلومة محددة بدلاً من (نعم/لا): What للأشياء والأسماء، Where للمكان، Who للأشخاص، و How للحال أو الطريقة.",
           "examples": [
@@ -219,7 +219,7 @@
           "id": "u1_g3",
           "titleEn": "Possessive Adjectives (my, your, his, her, our, their)",
           "titleAr": "صفات الملكية",
-          "bookPage": 5,
+          "bookPage": 9,
           "formula": "Possessive Adjective + Noun (e.g., my luggage, her reservation)",
           "explanationAr": "تأتي صفات الملكية قبل الاسم مباشرة لتوضيح لمن يعود هذا الشيء. لاحظ الفرق بين (your) للملكية و (you're = you are) للاختصار.",
           "examples": [
@@ -430,7 +430,8 @@
             "youtubeId": "dtk5c6j8oq0",
             "url": "https://www.youtube.com/watch?v=dtk5c6j8oq0"
           }
-        ]
+        ],
+        "bookPage": 6
       }
     },
     {
@@ -439,7 +440,7 @@
       "titleEn": "What Are They Making?",
       "titleAr": "ماذا يصنعون؟",
       "summaryAr": "الأنشطة الجارية الآن، المضارع المستمر (Present Progressive)، ومفردات التصوير والعمل الجماعي.",
-      "bookPageRange": "12 - 21",
+      "bookPageRange": "10 - 17",
       "audioTrackUrl": "",
       "vocabulary": [
         {
@@ -712,7 +713,7 @@
           "id": "u2_g1",
           "titleEn": "Present Progressive Tense (am / is / are + verb-ing)",
           "titleAr": "زمن المضارع المستمر للأحداث الجارية الآن",
-          "bookPage": 14,
+          "bookPage": 12,
           "formula": "Subject + am / is / are + verb-ing  •  Question: Is / Are + Subject + verb-ing?",
           "explanationAr": "نستخدم المضارع المستمر للتحدث عن فعل يحدث في هذه اللحظة (now / right now / at the moment). نضع am أو is أو are قبل الفعل ثم نضيف (-ing). وللنفي نضع not بعد الفعل المساعد.",
           "examples": [
@@ -754,7 +755,7 @@
           "id": "u2_g2",
           "titleEn": "Simple Present vs. Present Progressive",
           "titleAr": "الفرق بين المضارع البسيط والمضارع المستمر",
-          "bookPage": 15,
+          "bookPage": 12,
           "formula": "Habit / Routine → Simple Present (every day)  •  Happening Now → Present Progressive (right now)",
           "explanationAr": "نستخدم المضارع البسيط للعادات والروتين والحقائق العامة (مع كلمات مثل every day / usually)، بينما نستخدم المضارع المستمر لما يحدث الآن مؤقتاً (مع now / right now / Look!).",
           "examples": [
@@ -792,7 +793,7 @@
           "id": "u2_g3",
           "titleEn": "Imperatives & Real Talk on Set",
           "titleAr": "صيغة الأمر والتعبيرات الشائعة أثناء التصوير",
-          "bookPage": 16,
+          "bookPage": 17,
           "formula": "Positive: Base Verb (Look! / Quiet, please!)  •  Negative: Don't + Base Verb (Don't move!)",
           "explanationAr": "نستخدم صيغة الأمر لإعطاء تعليمات مباشرة أثناء العمل والتصوير، فتبدأ الجملة بالفعل في المصدر مباشرة بدون فاعل، وللنهي نبدأ بـ (Don't).",
           "examples": [
@@ -1004,7 +1005,8 @@
             "youtubeId": "C7DzVTM4o6Q",
             "url": "https://www.youtube.com/watch?v=C7DzVTM4o6Q"
           }
-        ]
+        ],
+        "bookPage": 14
       }
     },
     {
@@ -1013,7 +1015,7 @@
       "titleEn": "Who's Who",
       "titleAr": "من يكون؟",
       "summaryAr": "وصف الأشخاص والوظائف، المضارع البسيط (Simple Present)، والأسئلة باستخدام do / does.",
-      "bookPageRange": "22 - 31",
+      "bookPageRange": "18 - 25",
       "audioTrackUrl": "",
       "vocabulary": [
         {
@@ -1286,7 +1288,7 @@
           "id": "u3_g1",
           "titleEn": "Simple Present Tense (Jobs, Routines & Do / Does)",
           "titleAr": "المضارع البسيط للحديث عن الوظائف (do / does)",
-          "bookPage": 24,
+          "bookPage": 20,
           "formula": "He / She / It + verb-s/es  •  Question: What do you do? / What does he do?",
           "explanationAr": "نستخدم المضارع البسيط لوصف الوظائف وما يفعله كل شخص في عمله. نضيف (-s / -es) للفعل مع المفرد الغائب (he / she / it)، وفي السؤال نستخدم (does) للمفرد و(do) للجمع والمخاطب مع إعادة الفعل للمصدر.",
           "examples": [
@@ -1370,7 +1372,7 @@
           "id": "u3_g3",
           "titleEn": "Want to + Base Verb (Talking About Future Careers)",
           "titleAr": "التعبير عن الوظيفة المستقبلية (want to + المصدر)",
-          "bookPage": 26,
+          "bookPage": 21,
           "formula": "Subject + want(s) + to + Base Verb (e.g., I want to be a dentist / She wants to work...)",
           "explanationAr": "للتحدث عن المهنة التي نرغب بها مستقبلاً نستخدم (want to) متبوعة بالفعل في المصدر (مثل be / work / design). لاحظ إضافة (-s) مع المفرد: He wants to be a pilot.",
           "examples": [
@@ -1585,7 +1587,8 @@
             "youtubeId": "BNq17ed4Bc8",
             "url": "https://www.youtube.com/watch?v=BNq17ed4Bc8"
           }
-        ]
+        ],
+        "bookPage": 22
       }
     },
     {
@@ -1594,7 +1597,7 @@
       "titleEn": "Favorite Pastimes",
       "titleAr": "الهوايات المفضلة",
       "summaryAr": "أوقات الفراغ والهوايات، ظروف التكرار (always / usually / sometimes)، والفعل know how to.",
-      "bookPageRange": "32 - 41",
+      "bookPageRange": "26 - 33",
       "audioTrackUrl": "",
       "vocabulary": [
         {
@@ -1867,9 +1870,9 @@
           "id": "u4_g1",
           "titleEn": "Adverbs of Frequency (always, usually, often, sometimes, seldom, never)",
           "titleAr": "ظروف التكرار وموقعها الصحيح في الجملة",
-          "bookPage": 34,
+          "bookPage": 28,
           "formula": "Subject + Adverb + Main Verb (I always read)  •  Subject + am/is/are + Adverb (He is always late)",
-          "explanationAr": "توضح ظروف التكرار مدى تكرار الهواية أو العادة (من always 100% حتى never 0%). القاعدة الذهبية للموقع: تأتي **قبل** الفعل الأساسي، لكنها تأتي **بعد** فعل الكينونة (am / is / are).",
+          "explanationAr": "توضح ظروف التكرار مدى تكرار الهواية أو العادة (من always 100% حتى never 0%). القاعدة الذهبية للموقع: تأتي قبل الفعل الأساسي، لكنها تأتي بعد فعل الكينونة (am / is / are).",
           "examples": [
             {
               "en": "I usually play chess with my brother on Fridays.",
@@ -1909,7 +1912,7 @@
           "id": "u4_g2",
           "titleEn": "How Often...? & Frequency Expressions (once / twice / three times)",
           "titleAr": "السؤال بـ (كم مرة) وتعبيرات التكرار",
-          "bookPage": 35,
+          "bookPage": 28,
           "formula": "How often do / does + Subject + verb?  •  Answer: once a day / twice a week / three times a month",
           "explanationAr": "للسؤال عن عدد مرات ممارسة نشاط نبدأ بـ (How often). وتأتي تعبيرات التكرار (every day, once a week, twice a month) في نهاية الجملة عادةً.",
           "examples": [
@@ -1947,7 +1950,7 @@
           "id": "u4_g3",
           "titleEn": "Know how to & Verbs + Infinitive (like / love / prefer + to)",
           "titleAr": "التعبير عن المهارات والهوايات (know how to / like to)",
-          "bookPage": 36,
+          "bookPage": 33,
           "formula": "know how to + Base Verb  •  like / love / prefer / hate + to + Base Verb (or verb-ing)",
           "explanationAr": "نستخدم (know how to + المصدر) لبيان معرفة مهارة معينة (مثل السباحة أو الشطرنج)، كما نستخدم أفعال التفضيل (like / love / prefer / hate) متبوعة بـ (to + المصدر) للحديث عن الهوايات.",
           "examples": [
@@ -2162,7 +2165,8 @@
             "youtubeId": "-z4AplnZbL4",
             "url": "https://www.youtube.com/watch?v=-z4AplnZbL4"
           }
-        ]
+        ],
+        "bookPage": 30
       }
     },
     {
@@ -2171,7 +2175,7 @@
       "titleEn": "Is There Any Ice Cream?",
       "titleAr": "هل يوجد أي آيس كريم؟",
       "summaryAr": "الأطعمة والمشروبات، الأسماء المعدودة وغير المعدودة (Count / Noncount Nouns)، و some / any.",
-      "bookPageRange": "42 - 51",
+      "bookPageRange": "40 - 47",
       "audioTrackUrl": "",
       "vocabulary": [
         {
@@ -2466,7 +2470,7 @@
           "id": "u5_g1",
           "titleEn": "Count and Noncount Nouns (a / an vs. Uncountable)",
           "titleAr": "الأسماء المعدودة وغير المعدودة",
-          "bookPage": 44,
+          "bookPage": 42,
           "formula": "Count: a sandwich / two cookies  •  Noncount (always singular): water, rice, honey, ice cream",
           "explanationAr": "الأسماء المعدودة يمكن عدّها ولها مفرد وجمع ونستخدم مع مفردها (a / an) مثل an apple أو two eggs. أما الأسماء غير المعدودة (مثل milk, sugar, rice, flour, ice cream) فلا تُجمع بـ (s) وتعامل دائماً معاملة المفرد (is).",
           "examples": [
@@ -2508,7 +2512,7 @@
           "id": "u5_g2",
           "titleEn": "Some and Any (Affirmative, Negative & Questions)",
           "titleAr": "استخدام (some) و (any)",
-          "bookPage": 45,
+          "bookPage": 42,
           "formula": "Positive / Offer: some (There is some juice / Would you like some tea?)  •  Negative / Question: any",
           "explanationAr": "نستخدم (some) في الجمل المثبتة وكذلك عند العرض أو الطلب المهذب (Would you like some...?). ونستخدم (any) في الجمل المنفية (isn't / aren't) وفي الأسئلة العادية (Is there any...? / Are there any...?).",
           "examples": [
@@ -2550,7 +2554,7 @@
           "id": "u5_g3",
           "titleEn": "Too Much, Too Many & Enough + Would Like",
           "titleAr": "التعبير عن الزيادة والكفاية (too much / too many / enough)",
-          "bookPage": 46,
+          "bookPage": 47,
           "formula": "too much + Noncount (too much salt)  •  too many + Plural Count (too many cookies)  •  enough + Noun / Adj + enough",
           "explanationAr": "نستخدم (too much) مع غير المعدود و(too many) مع المعدود الجمع للدلالة على الزيادة عن الحد. أما (enough) فتعني (كافٍ) وتأتي قبل الاسم (enough time) أو بعد الصفة (hot enough).",
           "examples": [
@@ -2769,7 +2773,8 @@
             "youtubeId": "bVRIpmjTSxM",
             "url": "https://www.youtube.com/watch?v=bVRIpmjTSxM"
           }
-        ]
+        ],
+        "bookPage": 44
       }
     },
     {
@@ -2778,7 +2783,7 @@
       "titleEn": "What Was It Like?",
       "titleAr": "كيف كان الأمر؟",
       "summaryAr": "السؤال والوصف عن الأنشطة الماضية، التعبير عن الرأي، الماضي البسيط (was/were والأفعال)، وكلمات التوكيد (51 مفردة + التقطيع الصوتي).",
-      "bookPageRange": "52 - 61",
+      "bookPageRange": "48 - 55",
       "audioTrackUrl": "",
       "vocabulary": [
         {
@@ -3348,7 +3353,7 @@
           "id": "u6_g1",
           "titleEn": "Simple Past Tense of \"be\" (was / were)",
           "titleAr": "الماضي البسيط لفعل الكينونة (was / were)",
-          "bookPage": 54,
+          "bookPage": 50,
           "formula": "I / He / She / It was (wasn't)  •  You / We / They were (weren't)",
           "explanationAr": "نستخدم (was) مع الضمائر المفردة (I, he, she, it) و (were) مع الجمع والمخاطب (you, we, they) لوصف حالة أو مكان في الماضي. للسؤال نبدأ بـ Was / Were قبل الفاعل.",
           "examples": [
@@ -3391,7 +3396,7 @@
           "id": "u6_g2",
           "titleEn": "Simple Past: Regular and Irregular Verbs",
           "titleAr": "الماضي البسيط: الأفعال المنتظمة وغير المنتظمة",
-          "bookPage": 55,
+          "bookPage": 51,
           "formula": "Regular: verb + -ed (explored, admired)  •  Irregular: went, saw, won  •  Question: Did + Subject + base verb?",
           "explanationAr": "للتعبير عن حدث انتهى في الماضي نضيف (-ed) للفعل المنتظم (مثل explore ← explored)، بينما تتغير صيغة الأفعال غير المنتظمة (مثل win ← won, see ← saw). وعند النفي (didn't) أو السؤال (Did) يعود الفعل إلى صورته الأساسية بدون إضافات.",
           "examples": [
@@ -3477,7 +3482,7 @@
           "id": "u6_g4",
           "titleEn": "Unit 6 Expressions & Real Talk",
           "titleAr": "التعبيرات الشائعة والوظائف اللغوية للوحدة",
-          "bookPage": 56,
+          "bookPage": 52,
           "formula": "Asking for an opinion  •  Expression of regret  •  Real Talk",
           "explanationAr": "أهم التعبيرات الواردة في منهج الوحدة السادسة لطلب الرأي عن تجربة ماضية، أو التعبير عن الأسف لفوات حدث، والتعبيرات اليومية الشائعة (Real Talk):",
           "examples": [
@@ -3728,8 +3733,10 @@
             "youtubeId": "r6wRWsbgtQQ",
             "url": "https://www.youtube.com/watch?v=r6wRWsbgtQQ"
           }
-        ]
+        ],
+        "bookPage": 52
       }
     }
-  ]
+  ],
+  "defaultPdfPageOffset": 6
 }

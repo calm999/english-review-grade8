@@ -21,6 +21,7 @@ const state = {
   vocabPosFilter: 'all',
   vocabSearch: '',
   accent: loadSavedAccent(),
+  dialogueRate: loadSavedDialogueRate(),
   humanAudioCache: loadHumanAudioCache(),
   playbackToken: 0,
   localBookMeta: null, // { name, size }
@@ -98,6 +99,9 @@ const el = {
   removeLocalBookBtn: document.getElementById('removeLocalBookBtn'),
   customBookUrlInput: document.getElementById('customBookUrlInput'),
   saveCustomBookUrlBtn: document.getElementById('saveCustomBookUrlBtn'),
+  pdfPageOffsetInput: document.getElementById('pdfPageOffsetInput'),
+  savePdfOffsetBtn: document.getElementById('savePdfOffsetBtn'),
+  pdfOffsetHint: document.getElementById('pdfOffsetHint'),
   openBookPdfNowBtn: document.getElementById('openBookPdfNowBtn'),
   clearCustomBookUrlBtn: document.getElementById('clearCustomBookUrlBtn'),
   modalUnitAudioList: document.getElementById('modalUnitAudioList'),
@@ -119,6 +123,15 @@ function loadSavedAccent() {
     return a === 'uk' ? 'uk' : 'us';
   } catch {
     return 'us';
+  }
+}
+
+function loadSavedDialogueRate() {
+  try {
+    const r = Number(localStorage.getItem('en_review_g8_dialogue_rate_v1'));
+    return [1, 0.75, 0.6].includes(r) ? r : 0.75;
+  } catch {
+    return 0.75;
   }
 }
 
@@ -161,7 +174,8 @@ function loadProgress() {
       savedWords: parsed.savedWords || {},
       pronouncedWords: parsed.pronouncedWords || {},
       quizScores: parsed.quizScores || {},
-      customBookUrl: typeof parsed.customBookUrl === 'string' ? parsed.customBookUrl : ''
+      customBookUrl: typeof parsed.customBookUrl === 'string' ? parsed.customBookUrl : '',
+      pdfPageOffset: typeof parsed.pdfPageOffset === 'number' ? parsed.pdfPageOffset : undefined
     };
   } catch {
     return getDefaultProgress();
@@ -279,15 +293,31 @@ function getEffectiveBookUrl() {
   return (state.progress.customBookUrl || state.data?.bookUrl || '').trim();
 }
 
+function getPdfPageOffset() {
+  if (typeof state.progress.pdfPageOffset === 'number' && Number.isFinite(state.progress.pdfPageOffset)) {
+    return state.progress.pdfPageOffset;
+  }
+  const fallback = Number(state.data?.defaultPdfPageOffset);
+  return Number.isFinite(fallback) ? fallback : 6;
+}
+
+function toPdfPageNumber(bookPage) {
+  const num = parseInt(bookPage, 10);
+  if (!Number.isFinite(num)) return null;
+  return Math.max(1, num + getPdfPageOffset());
+}
+
 async function openBookAtPage(pageNumber = null) {
+  const pdfPage = pageNumber ? toPdfPageNumber(pageNumber) : null;
+
   // 1) إذا حفظ الطالب ملف الكتاب محلياً من جهازه (يدعم +100 ميجا بدون إنترنت)
   const localRecord = await loadLocalBookPdf();
   if (localRecord && localRecord.blob) {
     if (!state.localBookBlobUrl) {
       state.localBookBlobUrl = URL.createObjectURL(localRecord.blob);
     }
-    const targetUrl = pageNumber
-      ? `${state.localBookBlobUrl}#page=${pageNumber}`
+    const targetUrl = pdfPage
+      ? `${state.localBookBlobUrl}#page=${pdfPage}`
       : state.localBookBlobUrl;
     window.open(targetUrl, '_blank', 'noopener,noreferrer');
     return;
@@ -303,7 +333,7 @@ async function openBookAtPage(pageNumber = null) {
   }
 
   const isDirectPdf = /\.pdf(\?|$)/i.test(url);
-  const finalUrl = pageNumber && isDirectPdf ? `${url.split('#')[0]}#page=${pageNumber}` : url;
+  const finalUrl = pdfPage && isDirectPdf ? `${url.split('#')[0]}#page=${pdfPage}` : url;
   window.open(finalUrl, '_blank', 'noopener,noreferrer');
 }
 
@@ -1438,24 +1468,94 @@ function renderGrammarList() {
    ب-2) قسم المحادثة التفاعلي وفيديوهات الناطقين الأصليين
    ========================================================================== */
 
-function speakLinePromise(text, rate, token) {
+function pickDialogueVoices(accent = state.accent) {
+  if (!('speechSynthesis' in window)) {
+    return [
+      { voice: null, pitch: 1.05 },
+      { voice: null, pitch: 0.85 }
+    ];
+  }
+  const voices = (window.speechSynthesis.getVoices() || [])
+    .filter((v) => /^en/i.test(v.lang))
+    .map((v) => ({ v, score: scoreEnglishVoice(v, accent) }))
+    .filter((x) => x.score > -50)
+    .sort((a, b) => b.score - a.score)
+    .map((x) => x.v);
+
+  if (!voices.length) {
+    return [
+      { voice: null, pitch: 1.06 },
+      { voice: null, pitch: 0.84 }
+    ];
+  }
+
+  const isMaleName = (name) =>
+    /\b(male|guy|ryan|daniel|alex|david|mark|george|andrew|brian|christopher|eric|roger|steffan|oliver|thomas|aaron|fred|gordon|rishi)\b/i.test(
+      name || ''
+    );
+  const isFemaleName = (name) =>
+    /\b(female|jenny|aria|sonia|samantha|ava|zoe|allison|karen|moira|serena|kate|libby|maisie|michelle|emma|ana|victoria|tessa|fiona|susan|zira)\b/i.test(
+      name || ''
+    );
+
+  const first = voices[0];
+  let second = null;
+
+  if (isFemaleName(first.name)) {
+    second = voices.find((v) => v.name !== first.name && isMaleName(v.name));
+  } else if (isMaleName(first.name)) {
+    second = voices.find((v) => v.name !== first.name && isFemaleName(v.name));
+  }
+  if (!second) {
+    second = voices.find((v) => v.name !== first.name) || first;
+  }
+
+  const sameVoice = second.name === first.name;
+  return [
+    { voice: first, pitch: sameVoice ? 1.08 : 1.02 },
+    { voice: second, pitch: sameVoice ? 0.82 : 0.94 }
+  ];
+}
+
+function getEffectiveSpeechRate(speedChoice) {
+  if (speedChoice <= 0.6) return 0.56; // بطيء جداً للتدريب والـ Shadowing
+  if (speedChoice <= 0.75) return 0.74; // بطيء وواضح
+  return 0.95; // سرعة طبيعية
+}
+
+function speakDialogueLine(text, speakerSlot, speedChoice, token, triggerBtn = null) {
   return new Promise((resolve) => {
     if (token !== state.playbackToken || !('speechSynthesis' in window)) {
       resolve();
       return;
     }
+    const pair = pickDialogueVoices(state.accent);
+    const chosen = pair[speakerSlot % 2] || pair[0];
+
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = state.accent === 'uk' ? 'en-GB' : 'en-US';
-    u.rate = rate < 1 ? 0.72 : 0.94;
-    const voice = pickEnglishVoice(state.accent);
-    if (voice) u.voice = voice;
-    u.onend = () => resolve();
-    u.onerror = () => resolve();
+    u.lang = chosen.voice?.lang || (state.accent === 'uk' ? 'en-GB' : 'en-US');
+    u.rate = getEffectiveSpeechRate(speedChoice);
+    u.pitch = chosen.pitch;
+    if (chosen.voice) u.voice = chosen.voice;
+
+    if (triggerBtn) triggerBtn.classList.add('is-playing');
+    u.onend = () => {
+      if (triggerBtn) triggerBtn.classList.remove('is-playing');
+      resolve();
+    };
+    u.onerror = () => {
+      if (triggerBtn) triggerBtn.classList.remove('is-playing');
+      resolve();
+    };
     window.speechSynthesis.speak(u);
   });
 }
 
-async function playDialogueSequence(lines, rate = 1.0) {
+function waitMs(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function playDialogueSequence(lines, speakers, speedChoice = state.dialogueRate) {
   stopListening();
   stopAllPlayback();
   const token = state.playbackToken;
@@ -1464,8 +1564,14 @@ async function playDialogueSequence(lines, rate = 1.0) {
     if (token !== state.playbackToken) break;
     document.querySelectorAll('.dialogue-line.is-active').forEach((elLine) => elLine.classList.remove('is-active'));
     const lineEl = document.getElementById(`dialogueLine_${i}`);
-    if (lineEl) lineEl.classList.add('is-active');
-    await speakLinePromise(lines[i].en, rate, token);
+    if (lineEl) {
+      lineEl.classList.add('is-active');
+      lineEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    const speakerSlot = speakers.indexOf(lines[i].speaker) % 2;
+    await speakDialogueLine(lines[i].en, speakerSlot, speedChoice, token);
+    if (token !== state.playbackToken) break;
+    await waitMs(speedChoice <= 0.6 ? 520 : 340);
   }
 
   document.querySelectorAll('.dialogue-line.is-active').forEach((elLine) => elLine.classList.remove('is-active'));
@@ -1492,22 +1598,23 @@ function renderConversationSection() {
 
   const dialogueHtml = dialogue
     .map((line, idx) => {
-      const isSecond = speakers.indexOf(line.speaker) % 2 === 1;
+      const slot = speakers.indexOf(line.speaker) % 2;
+      const isSecond = slot === 1;
       return `
         <div class="dialogue-line${isSecond ? ' speaker-b' : ''}" id="dialogueLine_${idx}">
           <div class="grammar-example-text">
-            <span class="dialogue-speaker ltr" dir="ltr">${escapeHtml(line.speaker)}</span>
+            <span class="dialogue-speaker ltr" dir="ltr">${escapeHtml(line.speaker)} (${isSecond ? 'Voice 2' : 'Voice 1'})</span>
             <p class="example-en ltr" dir="ltr">${escapeHtml(line.en)}</p>
             <p class="example-ar">${escapeHtml(line.ar)}</p>
           </div>
           <div class="dialogue-line-actions">
-            <button type="button" class="icon-btn" data-conv-speak="${idx}" data-conv-rate="1" aria-label="استماع للجملة" title="استماع">
+            <button type="button" class="icon-btn" data-conv-speak="${idx}" data-conv-rate="current" aria-label="استماع للجملة بالسرعة المختارة" title="استماع">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
               </svg>
             </button>
-            <button type="button" class="icon-btn" data-conv-speak="${idx}" data-conv-rate="0.75" aria-label="استماع بطيء" title="إبطاء 0.75x" style="font-size:0.7rem;font-weight:800;">
-              0.75x
+            <button type="button" class="icon-btn" data-conv-speak="${idx}" data-conv-rate="0.6" aria-label="استماع بطيء جداً 0.6x" title="بطيء جداً 0.6x" style="font-size:0.68rem;font-weight:800;">
+              0.6x
             </button>
           </div>
         </div>
@@ -1556,11 +1663,26 @@ function renderConversationSection() {
           <p class="grammar-title-en ltr" dir="ltr">${escapeHtml(conv.titleEn)}</p>
         </div>
         <div class="dialogue-controls">
-          <button type="button" class="btn btn-primary btn-sm" id="playFullDialogueBtn">▶ تشغيل المحادثة كاملة</button>
-          <button type="button" class="btn btn-outline btn-sm" id="playSlowDialogueBtn">إبطاء 0.75x</button>
+          ${
+            conv.bookPage
+              ? `<button type="button" class="btn btn-secondary btn-sm" id="openConvBookPageBtn">صفحة الكتاب: ص ${escapeHtml(conv.bookPage)}</button>`
+              : ''
+          }
+          <button type="button" class="btn btn-primary btn-sm" id="playFullDialogueBtn">▶ تشغيل المحادثة (بصوتين)</button>
           <button type="button" class="btn btn-ghost btn-sm" id="stopDialogueBtn">إيقاف</button>
         </div>
       </div>
+
+      <div class="dialogue-voices-note">
+        ${speakers[0] ? `<span class="voice-chip">🎙️ صوت 1: <span class="ltr" dir="ltr">${escapeHtml(speakers[0])}</span></span>` : ''}
+        ${speakers[1] ? `<span class="voice-chip speaker-2">🎙️ صوت 2: <span class="ltr" dir="ltr">${escapeHtml(speakers[1])}</span></span>` : ''}
+        <div class="dialogue-speed-bar" role="group" aria-label="سرعة نطق المحادثة">
+          <button type="button" class="speed-pill${state.dialogueRate === 1 ? ' active' : ''}" data-dialogue-speed="1">1.0x عادي</button>
+          <button type="button" class="speed-pill${state.dialogueRate === 0.75 ? ' active' : ''}" data-dialogue-speed="0.75">0.75x بطيء</button>
+          <button type="button" class="speed-pill${state.dialogueRate === 0.6 ? ' active' : ''}" data-dialogue-speed="0.6">0.60x بطيء جداً</button>
+        </div>
+      </div>
+
       <p class="grammar-explanation">${escapeHtml(conv.situationAr || '')}</p>
       <div class="dialogue-lines">${dialogueHtml}</div>
     </article>
@@ -1578,21 +1700,47 @@ function renderConversationSection() {
     }
   `;
 
-  document.getElementById('playFullDialogueBtn')?.addEventListener('click', () => playDialogueSequence(dialogue, 1.0));
-  document.getElementById('playSlowDialogueBtn')?.addEventListener('click', () => playDialogueSequence(dialogue, 0.75));
+  document.getElementById('openConvBookPageBtn')?.addEventListener('click', () => {
+    openBookAtPage(conv.bookPage);
+  });
+
+  document.getElementById('playFullDialogueBtn')?.addEventListener('click', () => {
+    playDialogueSequence(dialogue, speakers, state.dialogueRate);
+  });
+
   document.getElementById('stopDialogueBtn')?.addEventListener('click', () => {
     stopAllPlayback();
     document.querySelectorAll('.dialogue-line.is-active').forEach((l) => l.classList.remove('is-active'));
   });
 
+  el.conversationContainer.querySelectorAll('[data-dialogue-speed]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const rate = Number(btn.dataset.dialogueSpeed);
+      state.dialogueRate = rate;
+      try {
+        localStorage.setItem('en_review_g8_dialogue_rate_v1', String(rate));
+      } catch {
+        // ignore
+      }
+      el.conversationContainer.querySelectorAll('[data-dialogue-speed]').forEach((p) => {
+        p.classList.toggle('active', Number(p.dataset.dialogueSpeed) === rate);
+      });
+      const label = rate === 0.6 ? 'بطيء جداً (0.60x)' : rate === 0.75 ? 'بطيء (0.75x)' : 'عادي (1.0x)';
+      showToast(`سرعة المحادثة: ${label}`);
+    });
+  });
+
   el.conversationContainer.querySelectorAll('[data-conv-speak]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const idx = Number(btn.dataset.convSpeak);
-      const rate = Number(btn.dataset.convRate || '1');
+      const rawRate = btn.dataset.convRate;
+      const rate = rawRate === 'current' ? state.dialogueRate : Number(rawRate || '1');
       if (!dialogue[idx]) return;
       stopListening();
       stopAllPlayback();
-      speakWithTTS(dialogue[idx].en, rate, btn);
+      const token = state.playbackToken;
+      const slot = speakers.indexOf(dialogue[idx].speaker) % 2;
+      speakDialogueLine(dialogue[idx].en, slot, rate, token, btn);
     });
   });
 
@@ -1972,6 +2120,11 @@ async function openResourcesModal() {
   const hasBook = Boolean(state.localBookMeta || effectiveUrl);
 
   el.customBookUrlInput.value = state.progress.customBookUrl || state.data.bookUrl || '';
+  const currentOffset = getPdfPageOffset();
+  if (el.pdfPageOffsetInput) el.pdfPageOffsetInput.value = String(currentOffset);
+  if (el.pdfOffsetHint) {
+    el.pdfOffsetHint.textContent = `مثال: الوحدة 6 (ص 48 في الكتاب) ← تفتح في PDF عند ص ${Math.max(1, 48 + currentOffset)}`;
+  }
   el.bookStatusBadge.textContent = state.localBookMeta
     ? 'ملف محلي جاهز ✓'
     : effectiveUrl
@@ -2138,6 +2291,18 @@ function bindGlobalEvents() {
     saveProgress();
     openResourcesModal();
     showToast(val ? 'تم حفظ رابط الكتاب بنجاح ✓' : 'تم تحديث الإعداد.');
+  });
+
+  el.savePdfOffsetBtn?.addEventListener('click', () => {
+    const parsed = parseInt(el.pdfPageOffsetInput?.value || '6', 10);
+    if (!Number.isFinite(parsed) || parsed < -20 || parsed > 50) {
+      showToast('يرجى إدخال رقم صحيح بين -20 و 50.');
+      return;
+    }
+    state.progress.pdfPageOffset = parsed;
+    saveProgress();
+    openResourcesModal();
+    showToast(`تم حفظ فرق ترقيم PDF (+${parsed}) ✓`);
   });
 
   el.clearCustomBookUrlBtn.addEventListener('click', () => {

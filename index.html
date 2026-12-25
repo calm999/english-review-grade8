@@ -254,6 +254,14 @@
             <input type="url" id="customBookUrlInput" class="text-input ltr" dir="ltr" placeholder="https://drive.google.com/file/d/... أو رابط PDF مباشر" aria-label="رابط ملف الكتاب PDF" />
             <button type="button" class="btn btn-primary btn-sm" id="saveCustomBookUrlBtn">حفظ الرابط</button>
           </div>
+          <div class="pdf-offset-row">
+            <label for="pdfPageOffsetInput" class="pdf-offset-label">فرق ترقيم صفحات ملف PDF (الغلاف والفهرس):</label>
+            <div class="pdf-offset-controls">
+              <input type="number" id="pdfPageOffsetInput" class="text-input pdf-offset-input ltr" dir="ltr" min="-20" max="50" value="6" />
+              <button type="button" class="btn btn-outline btn-sm" id="savePdfOffsetBtn">حفظ</button>
+            </div>
+            <span class="pdf-offset-hint" id="pdfOffsetHint">مثال: الوحدة 6 (ص 48 في الكتاب) ← تفتح في PDF عند ص 54</span>
+          </div>
           <div class="book-open-row">
             <button type="button" class="btn btn-primary" id="openBookPdfNowBtn">فتح ملف الكتاب الآن</button>
             <button type="button" class="btn btn-ghost btn-sm hidden" id="clearCustomBookUrlBtn">مسح الرابط</button>
