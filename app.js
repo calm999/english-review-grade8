@@ -4,7 +4,7 @@
  */
 
 const STORAGE_KEY = 'en_review_g8_progress_v1';
-const DATA_URL = './units_data.json?v=10';
+const DATA_URL = './units_data.json?v=11';
 
 const SpeechRecognitionAPI =
   window.SpeechRecognition || window.webkitSpeechRecognition || null;
