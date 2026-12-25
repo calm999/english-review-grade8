@@ -1562,6 +1562,11 @@ code {
   font-weight: 800;
 }
 
+.grammar-title-col {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
 .grammar-title-en-row {
   display: flex;
   align-items: center;

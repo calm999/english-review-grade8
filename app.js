@@ -1485,7 +1485,7 @@ function renderGrammarList() {
       return `
         <article class="grammar-card">
           <div class="grammar-head">
-            <div style="flex:1;min-width:0;">
+            <div class="grammar-title-col">
               <h3 class="grammar-title-ar">${escapeHtml(g.titleAr)}</h3>
               <div class="grammar-title-en-row">
                 <p class="grammar-title-en ltr" dir="ltr">${escapeHtml(g.titleEn)}</p>
