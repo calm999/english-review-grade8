@@ -915,6 +915,7 @@ function getPosLabelAr(pos) {
     Technology: 'التكنولوجيا',
     Verb: 'الأفعال',
     Adjective: 'الصفات',
+    Adverb: 'ظروف التكرار',
     Expression: 'التعبيرات'
   };
   return map[pos] || pos;
