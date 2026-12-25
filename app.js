@@ -4,7 +4,7 @@
  */
 
 const STORAGE_KEY = 'en_review_g8_progress_v1';
-const DATA_URL = './units_data.json';
+const DATA_URL = './units_data.json?v=8';
 
 const SpeechRecognitionAPI =
   window.SpeechRecognition || window.webkitSpeechRecognition || null;
@@ -1315,11 +1315,14 @@ function closeVideoModal() {
 function cleanEnglishForSpeech(text) {
   return String(text || '')
     .replace(/"/g, '')
+    .replace(/\s*&\s*/g, ' and ')
+    .replace(/\s*\+\s*/g, ' plus ')
     .replace(/\s*\/\s*/g, ', ')
     .replace(/[()]/g, ', ')
     .replace(/\s*•\s*/g, '. ')
     .replace(/\s+/g, ' ')
     .replace(/,\s*,/g, ',')
+    .replace(/,\s*$/g, '')
     .trim();
 }
 
@@ -1491,13 +1494,13 @@ function renderGrammarList() {
                 <p class="grammar-title-en ltr" dir="ltr">${escapeHtml(g.titleEn)}</p>
                 <button
                   type="button"
-                  class="icon-btn"
+                  class="icon-btn rule-speak-btn"
                   data-speak-rule-title="${gIdx}"
                   aria-label="استماع لنطق عنوان القاعدة بالإنجليزية"
                   title="استماع لعنوان القاعدة"
                 >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
                   </svg>
                 </button>
               </div>
@@ -1557,6 +1560,10 @@ function renderGrammarList() {
     btn.addEventListener('click', () => {
       const g = grammarItems[Number(btn.dataset.speakRuleTitle)];
       if (!g) return;
+      if (btn.classList.contains('is-playing')) {
+        stopAllPlayback();
+        return;
+      }
       stopListening();
       stopAllPlayback();
       speakWithTTS(cleanEnglishForSpeech(g.titleEn), 0.9, btn);
@@ -2501,9 +2508,20 @@ function bindGlobalEvents() {
 
 function registerServiceWorker() {
   if ('serviceWorker' in navigator && /^https?:$/i.test(window.location.protocol)) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {
-      // ignore registration issues on non-PWA origins
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (refreshing) return;
+      refreshing = true;
+      window.location.reload();
     });
+    navigator.serviceWorker
+      .register('./sw.js', { updateViaCache: 'none' })
+      .then((reg) => {
+        reg.update().catch(() => {});
+      })
+      .catch(() => {
+        // ignore registration issues on non-PWA origins
+      });
   }
 }
 

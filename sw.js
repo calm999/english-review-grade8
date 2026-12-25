@@ -1,10 +1,10 @@
-const CACHE_NAME = 'en-review-g8-v7';
+const CACHE_NAME = 'en-review-g8-v8';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css',
-  './app.js',
-  './units_data.json',
+  './styles.css?v=8',
+  './app.js?v=8',
+  './units_data.json?v=8',
   './manifest.json',
   './icon.svg'
 ];
@@ -28,7 +28,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: 'no-cache' })
       .then((response) => {
         if (response && response.status === 200 && response.type === 'basic') {
           const clone = response.clone();

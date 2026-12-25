@@ -132,7 +132,7 @@
         {
           "id": "u1_g1",
           "titleEn": "Simple Present of the Verb Be (am / is / are)",
-          "titleAr": "المضارع البسيط لفعل الكينونة (Be)",
+          "titleAr": "المضارع البسيط لفعل الكينونة",
           "bookPage": 4,
           "formula": "I am  •  He / She / It is  •  You / We / They are",
           "explanationAr": "نستخدم فعل الكينونة (am / is / are) للتعريف بالاسم، الوظيفة، الجنسية، أو الحالة. وللسؤال بـ (هل) نضع الفعل المساعد قبل الفاعل مباشرة، وللنفي نضيف (not) بعده.",
@@ -1287,7 +1287,7 @@
         {
           "id": "u3_g1",
           "titleEn": "Simple Present Tense (Jobs, Routines & Do / Does)",
-          "titleAr": "المضارع البسيط للحديث عن الوظائف (do / does)",
+          "titleAr": "المضارع البسيط للحديث عن الوظائف والروتين",
           "bookPage": 20,
           "formula": "He / She / It + verb-s/es  •  Question: What do you do? / What does he do?",
           "explanationAr": "نستخدم المضارع البسيط لوصف الوظائف وما يفعله كل شخص في عمله. نضيف (-s / -es) للفعل مع المفرد الغائب (he / she / it)، وفي السؤال نستخدم (does) للمفرد و(do) للجمع والمخاطب مع إعادة الفعل للمصدر.",
@@ -1329,7 +1329,7 @@
         {
           "id": "u3_g2",
           "titleEn": "Relative Pronouns: who / which / that",
-          "titleAr": "ضمائر الوصل (who للعاقل و which / that لغير العاقل)",
+          "titleAr": "ضمائر الوصل للعاقل وغير العاقل",
           "bookPage": 25,
           "formula": "Person + who / that + verb...  •  Thing / Place + which / that + verb...",
           "explanationAr": "نستخدم ضمائر الوصل لتعريف الأشخاص والوظائف والأشياء في جملة واحدة: نستخدم (who أو that) للأشخاص، ونستخدم (which أو that) للأشياء وغير العاقل.",
@@ -1371,7 +1371,7 @@
         {
           "id": "u3_g3",
           "titleEn": "Want to + Base Verb (Talking About Future Careers)",
-          "titleAr": "التعبير عن الوظيفة المستقبلية (want to + المصدر)",
+          "titleAr": "التعبير عن الوظيفة المستقبلية",
           "bookPage": 21,
           "formula": "Subject + want(s) + to + Base Verb (e.g., I want to be a dentist / She wants to work...)",
           "explanationAr": "للتحدث عن المهنة التي نرغب بها مستقبلاً نستخدم (want to) متبوعة بالفعل في المصدر (مثل be / work / design). لاحظ إضافة (-s) مع المفرد: He wants to be a pilot.",
@@ -1949,7 +1949,7 @@
         {
           "id": "u4_g3",
           "titleEn": "Know how to & Verbs + Infinitive (like / love / prefer + to)",
-          "titleAr": "التعبير عن المهارات والهوايات (know how to / like to)",
+          "titleAr": "التعبير عن المهارات والهوايات",
           "bookPage": 33,
           "formula": "know how to + Base Verb  •  like / love / prefer / hate + to + Base Verb (or verb-ing)",
           "explanationAr": "نستخدم (know how to + المصدر) لبيان معرفة مهارة معينة (مثل السباحة أو الشطرنج)، كما نستخدم أفعال التفضيل (like / love / prefer / hate) متبوعة بـ (to + المصدر) للحديث عن الهوايات.",
@@ -2511,7 +2511,7 @@
         {
           "id": "u5_g2",
           "titleEn": "Some and Any (Affirmative, Negative & Questions)",
-          "titleAr": "استخدام (some) و (any)",
+          "titleAr": "استخدام أدوات الكمية في الإثبات والنفي والسؤال",
           "bookPage": 42,
           "formula": "Positive / Offer: some (There is some juice / Would you like some tea?)  •  Negative / Question: any",
           "explanationAr": "نستخدم (some) في الجمل المثبتة وكذلك عند العرض أو الطلب المهذب (Would you like some...?). ونستخدم (any) في الجمل المنفية (isn't / aren't) وفي الأسئلة العادية (Is there any...? / Are there any...?).",
@@ -2553,7 +2553,7 @@
         {
           "id": "u5_g3",
           "titleEn": "Too Much, Too Many & Enough + Would Like",
-          "titleAr": "التعبير عن الزيادة والكفاية (too much / too many / enough)",
+          "titleAr": "التعبير عن الزيادة والكفاية والطلب المهذب",
           "bookPage": 47,
           "formula": "too much + Noncount (too much salt)  •  too many + Plural Count (too many cookies)  •  enough + Noun / Adj + enough",
           "explanationAr": "نستخدم (too much) مع غير المعدود و(too many) مع المعدود الجمع للدلالة على الزيادة عن الحد. أما (enough) فتعني (كافٍ) وتأتي قبل الاسم (enough time) أو بعد الصفة (hot enough).",
@@ -3352,7 +3352,7 @@
         {
           "id": "u6_g1",
           "titleEn": "Simple Past Tense of \"be\" (was / were)",
-          "titleAr": "الماضي البسيط لفعل الكينونة (was / were)",
+          "titleAr": "الماضي البسيط لفعل الكينونة",
           "bookPage": 50,
           "formula": "I / He / She / It was (wasn't)  •  You / We / They were (weren't)",
           "explanationAr": "نستخدم (was) مع الضمائر المفردة (I, he, she, it) و (were) مع الجمع والمخاطب (you, we, they) لوصف حالة أو مكان في الماضي. للسؤال نبدأ بـ Was / Were قبل الفاعل.",
@@ -3438,7 +3438,7 @@
         {
           "id": "u6_g3",
           "titleEn": "Intensifiers with Adjectives (very, really, quite)",
-          "titleAr": "كلمات التوكيد مع الصفات (very, really, quite)",
+          "titleAr": "كلمات التوكيد وتقوية الصفات",
           "bookPage": 55,
           "formula": "very / really / quite + Adjective (e.g., really awesome, very delicious, quite natural)",
           "explanationAr": "تأتي كلمات التوكيد (very / really / quite) قبل الصفة لتقوية معناها أو توضيح درجتها عند التعبير عن الرأي ووصف الأحداث والأماكن.",
