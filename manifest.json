@@ -1,0 +1,19 @@
+{
+  "name": "مراجعة الإنجليزية والنطق - الثاني المتوسط",
+  "short_name": "مراجعة الإنجليزية",
+  "description": "تطبيق تفاعلي لمراجعة كتاب اللغة الإنجليزية والنطق للصف الثاني المتوسط (الوحدات 1 إلى 6)",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#F7F5F0",
+  "theme_color": "#0F6E6E",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

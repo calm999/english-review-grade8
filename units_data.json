@@ -1,0 +1,377 @@
+{
+  "meta": {
+    "appTitleAr": "مراجعة الإنجليزية والنطق",
+    "gradeAr": "الصف الثاني المتوسط",
+    "subtitleAr": "الوحدات من 1 إلى 6 • المفردات، النطق، القواعد، والاختبارات",
+    "version": "1.0.0"
+  },
+  "bookTitle": "كتاب اللغة الإنجليزية - الصف الثاني المتوسط (Super Goal 2)",
+  "bookUrl": "",
+  "units": [
+    {
+      "id": 1,
+      "number": "Unit 1",
+      "titleEn": "Are You Here on Vacation?",
+      "titleAr": "هل أنت هنا في إجازة؟",
+      "summaryAr": "التحيات والتعارف، مفردات السفر والفنادق والمتاحف، فعل الكينونة والمضارع البسيط.",
+      "bookPageRange": "2 - 11",
+      "audioTrackUrl": "",
+      "vocabulary": [
+        {
+          "id": "u1_v1",
+          "word": "exhibit",
+          "syllables": "ex-hib-it",
+          "stressedIndex": 1,
+          "partOfSpeech": "Noun",
+          "arabic": "معرض / معروضات",
+          "exampleEn": "We saw an amazing dinosaur exhibit at the museum.",
+          "exampleAr": "شاهدنا معرضاً مذهلاً للديناصورات في المتحف.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u1_v2",
+          "word": "vacation",
+          "syllables": "va-ca-tion",
+          "stressedIndex": 1,
+          "partOfSpeech": "Noun",
+          "arabic": "إجازة / عطلة",
+          "exampleEn": "My family is here on vacation for two weeks.",
+          "exampleAr": "عائلتي هنا في إجازة لمدة أسبوعين.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u1_v3",
+          "word": "reservation",
+          "syllables": "res-er-va-tion",
+          "stressedIndex": 2,
+          "partOfSpeech": "Noun",
+          "arabic": "حجز (فندق أو مطعم)",
+          "exampleEn": "I have a hotel reservation under the name Khalid.",
+          "exampleAr": "لدي حجز فندقي باسم خالد.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u1_v4",
+          "word": "museum",
+          "syllables": "mu-se-um",
+          "stressedIndex": 1,
+          "partOfSpeech": "Noun",
+          "arabic": "متحف",
+          "exampleEn": "The national museum opens at nine o'clock.",
+          "exampleAr": "يفتح المتحف الوطني في الساعة التاسعة.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u1_v5",
+          "word": "festival",
+          "syllables": "fes-ti-val",
+          "stressedIndex": 0,
+          "partOfSpeech": "Noun",
+          "arabic": "مهرجان",
+          "exampleEn": "Many tourists visit the city during the winter festival.",
+          "exampleAr": "يزور الكثير من السياح المدينة خلال المهرجان الشتوي.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u1_v6",
+          "word": "reception",
+          "syllables": "re-cep-tion",
+          "stressedIndex": 1,
+          "partOfSpeech": "Noun",
+          "arabic": "مكتب الاستقبال",
+          "exampleEn": "Please leave your room key at the reception desk.",
+          "exampleAr": "يرجى ترك مفتاح غرفتك في مكتب الاستقبال.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u1_v7",
+          "word": "souvenir",
+          "syllables": "sou-ve-nir",
+          "stressedIndex": 2,
+          "partOfSpeech": "Noun",
+          "arabic": "هدية تذكارية",
+          "exampleEn": "She bought a small souvenir for her sister.",
+          "exampleAr": "اشترت هدية تذكارية صغيرة لأختها.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u1_v8",
+          "word": "introduce",
+          "syllables": "in-tro-duce",
+          "stressedIndex": 2,
+          "partOfSpeech": "Verb",
+          "arabic": "يُقدّم / يُعرّف بشخص",
+          "exampleEn": "Let me introduce you to my new classmate.",
+          "exampleAr": "دعني أُعرّفك على زميلي الجديد في الصف.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u1_v9",
+          "word": "luggage",
+          "syllables": "lug-gage",
+          "stressedIndex": 0,
+          "partOfSpeech": "Noun",
+          "arabic": "أمتعة السفر / حقائب",
+          "exampleEn": "The bellboy helped us carry our heavy luggage.",
+          "exampleAr": "ساعدنا عامل الفندق في حمل أمتعتنا الثقيلة.",
+          "audioUrl": ""
+        },
+        {
+          "id": "u1_v10",
+          "word": "schedule",
+          "syllables": "sched-ule",
+          "stressedIndex": 0,
+          "partOfSpeech": "Noun",
+          "arabic": "جدول مواعيد",
+          "exampleEn": "Check the bus schedule before leaving the hotel.",
+          "exampleAr": "تحقق من جدول مواعيد الحافلة قبل مغادرة الفندق.",
+          "audioUrl": ""
+        }
+      ],
+      "grammar": [
+        {
+          "id": "u1_g1",
+          "titleEn": "Simple Present of the Verb Be (am / is / are)",
+          "titleAr": "المضارع البسيط لفعل الكينونة (Be)",
+          "bookPage": 4,
+          "formula": "I am  •  He / She / It is  •  You / We / They are",
+          "explanationAr": "نستخدم فعل الكينونة (am / is / are) للتعريف بالاسم، الوظيفة، الجنسية، أو الحالة. وللسؤال بـ (هل) نضع الفعل المساعد قبل الفاعل مباشرة، وللنفي نضيف (not) بعده.",
+          "examples": [
+            {
+              "en": "I am a student from Riyadh.",
+              "ar": "أنا طالب من الرياض."
+            },
+            {
+              "en": "Are you here on vacation? — Yes, I am.",
+              "ar": "هل أنت هنا في إجازة؟ — نعم، أنا كذلك."
+            },
+            {
+              "en": "She is not (isn't) at the hotel right now.",
+              "ar": "هي ليست في الفندق الآن."
+            }
+          ],
+          "searchLinks": {
+            "youtube": "https://www.youtube.com/results?search_query=شرح+قاعدة+verb+to+be+للصف+الثاني+المتوسط+Super+Goal+2",
+            "googleAr": "https://www.google.com/search?q=شرح+قاعدة+verb+to+be+في+المضارع+البسيط+بالعربي",
+            "googleEn": "https://www.google.com/search?q=simple+present+verb+to+be+grammar+rules+examples"
+          }
+        },
+        {
+          "id": "u1_g2",
+          "titleEn": "Information Questions (What / Where / Who / How)",
+          "titleAr": "أسئلة الاستفهام المعلوماتية",
+          "bookPage": 5,
+          "formula": "Wh-word + is / are + Subject + ... ?",
+          "explanationAr": "نستخدم أدوات الاستفهام للسؤال عن معلومة محددة بدلاً من (نعم/لا): What للأشياء والأسماء، Where للمكان، Who للأشخاص، و How للحال أو الطريقة.",
+          "examples": [
+            {
+              "en": "Where are you from? — I'm from Jeddah.",
+              "ar": "من أين أنت؟ — أنا من جدة."
+            },
+            {
+              "en": "Who is that man at the reception?",
+              "ar": "من ذلك الرجل عند مكتب الاستقبال؟"
+            },
+            {
+              "en": "How is your stay at the hotel?",
+              "ar": "كيف هي إقامتك في الفندق؟"
+            }
+          ],
+          "searchLinks": {
+            "youtube": "https://www.youtube.com/results?search_query=شرح+Wh+questions+verb+to+be+ثاني+متوسط",
+            "googleAr": "https://www.google.com/search?q=شرح+أدوات+الاستفهام+Wh+questions+باللغة+الإنجليزية+بالعربي",
+            "googleEn": "https://www.google.com/search?q=wh+questions+with+verb+be+examples+exercises"
+          }
+        },
+        {
+          "id": "u1_g3",
+          "titleEn": "Possessive Adjectives (my, your, his, her, our, their)",
+          "titleAr": "صفات الملكية",
+          "bookPage": 5,
+          "formula": "Possessive Adjective + Noun (e.g., my luggage, her reservation)",
+          "explanationAr": "تأتي صفات الملكية قبل الاسم مباشرة لتوضيح لمن يعود هذا الشيء. لاحظ الفرق بين (your) للملكية و (you're = you are) للاختصار.",
+          "examples": [
+            {
+              "en": "This is my reservation number.",
+              "ar": "هذا رقم حجزي."
+            },
+            {
+              "en": "Their rooms are on the third floor.",
+              "ar": "غرفهم في الطابق الثالث."
+            }
+          ],
+          "searchLinks": {
+            "youtube": "https://www.youtube.com/results?search_query=شرح+صفات+الملكية+possessive+adjectives+ثاني+متوسط",
+            "googleAr": "https://www.google.com/search?q=شرح+صفات+الملكية+في+اللغة+الإنجليزية+my+your+his+her",
+            "googleEn": "https://www.google.com/search?q=possessive+adjectives+grammar+rules+examples"
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "id": "u1_q1",
+          "type": "mcq",
+          "category": "vocabulary",
+          "questionAr": "ما معنى كلمة (exhibit) باللغة العربية؟",
+          "promptEn": "We visited the science exhibit yesterday.",
+          "options": [
+            "معرض / معروضات",
+            "أمتعة السفر",
+            "جدول مواعيد",
+            "مكتب الاستقبال"
+          ],
+          "correctIndex": 0,
+          "explanationAr": "كلمة exhibit تعني معرضاً أو معروضات في متحف (تُنطق: ex-hib-it)."
+        },
+        {
+          "id": "u1_q2",
+          "type": "mcq",
+          "category": "syllables",
+          "questionAr": "اختر التقسيم الصحيح للمقاطع الصوتية (Syllables) لكلمة reservation:",
+          "promptEn": "reservation",
+          "options": [
+            "re-serva-tion",
+            "res-er-va-tion",
+            "reser-va-tion",
+            "res-er-vat-ion"
+          ],
+          "correctIndex": 1,
+          "explanationAr": "تتكون كلمة reservation من 4 مقاطع صوتية واضحة: res-er-va-tion مع التشديد على المقطع الثالث (va)."
+        },
+        {
+          "id": "u1_q3",
+          "type": "mcq",
+          "category": "grammar",
+          "questionAr": "أكمل الجملة بفعل الكينونة الصحيح:",
+          "promptEn": "______ your friends here on vacation?",
+          "options": [
+            "Is",
+            "Am",
+            "Are",
+            "Be"
+          ],
+          "correctIndex": 2,
+          "explanationAr": "الفاعل (your friends) جمع، لذلك نستخدم الفعل المساعد Are في بداية السؤال."
+        },
+        {
+          "id": "u1_q4",
+          "type": "matching",
+          "category": "vocabulary",
+          "questionAr": "صِل كل كلمة إنجليزية بمعناها العربي الصحيح:",
+          "pairs": [
+            { "en": "souvenir", "ar": "هدية تذكارية" },
+            { "en": "luggage", "ar": "أمتعة السفر" },
+            { "en": "festival", "ar": "مهرجان" },
+            { "en": "schedule", "ar": "جدول مواعيد" }
+          ],
+          "explanationAr": "أحسنت! مراجعة هذه الكلمات الأربع تساعدك في مواقف السفر والسياحة بالوحدة الأولى."
+        },
+        {
+          "id": "u1_q5",
+          "type": "mcq",
+          "category": "syllables",
+          "questionAr": "كم عدد المقاطع الصوتية في كلمة (exhibit) وما هو تقسيمها الصحيح؟",
+          "promptEn": "exhibit",
+          "options": [
+            "مقطعان: ex-hibit",
+            "3 مقاطع: ex-hib-it",
+            "4 مقاطع: ex-hi-bi-t",
+            "مقطع واحد: exhibit"
+          ],
+          "correctIndex": 1,
+          "explanationAr": "تتكون كلمة exhibit من 3 مقاطع صوتية: ex-hib-it (حرف h خفيف جداً ويكاد لا يُنطق)."
+        },
+        {
+          "id": "u1_q6",
+          "type": "mcq",
+          "category": "grammar",
+          "questionAr": "اختر أداة الاستفهام المناسبة للإجابة التالية:",
+          "promptEn": "______ is the national museum? — It's near the city center.",
+          "options": [
+            "Who",
+            "What",
+            "Where",
+            "How"
+          ],
+          "correctIndex": 2,
+          "explanationAr": "بما أن الإجابة تحدد مكاناً (بالقرب من وسط المدينة)، نستخدم أداة الاستفهام Where (أين)."
+        },
+        {
+          "id": "u1_q7",
+          "type": "mcq",
+          "category": "grammar",
+          "questionAr": "اختر صفة الملكية الصحيحة لإكمال الجملة:",
+          "promptEn": "Omar and Ali are staying here. ______ room is on the second floor.",
+          "options": [
+            "His",
+            "Her",
+            "Our",
+            "Their"
+          ],
+          "correctIndex": 3,
+          "explanationAr": "عمر وعلي ضميرهما للجمع الغائب (They)، وصفة الملكية المناسبة لهما هي Their."
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "number": "Unit 2",
+      "titleEn": "What Are They Making?",
+      "titleAr": "ماذا يصنعون؟",
+      "summaryAr": "الأنشطة الجارية الآن، المضارع المستمر (Present Progressive)، ومفردات التصوير والعمل الجماعي.",
+      "bookPageRange": "12 - 21",
+      "audioTrackUrl": "",
+      "vocabulary": [],
+      "grammar": [],
+      "quiz": []
+    },
+    {
+      "id": 3,
+      "number": "Unit 3",
+      "titleEn": "Who's Who",
+      "titleAr": "من يكون؟",
+      "summaryAr": "وصف الأشخاص والوظائف، المضارع البسيط (Simple Present)، والأسئلة باستخدام do / does.",
+      "bookPageRange": "22 - 31",
+      "audioTrackUrl": "",
+      "vocabulary": [],
+      "grammar": [],
+      "quiz": []
+    },
+    {
+      "id": 4,
+      "number": "Unit 4",
+      "titleEn": "Favorite Pastimes",
+      "titleAr": "الهوايات المفضلة",
+      "summaryAr": "أوقات الفراغ والهوايات، ظروف التكرار (always / usually / sometimes)، والفعل know how to.",
+      "bookPageRange": "32 - 41",
+      "audioTrackUrl": "",
+      "vocabulary": [],
+      "grammar": [],
+      "quiz": []
+    },
+    {
+      "id": 5,
+      "number": "Unit 5",
+      "titleEn": "Is There Any Ice Cream?",
+      "titleAr": "هل يوجد أي آيس كريم؟",
+      "summaryAr": "الأطعمة والمشروبات، الأسماء المعدودة وغير المعدودة (Count / Noncount Nouns)، و some / any.",
+      "bookPageRange": "42 - 51",
+      "audioTrackUrl": "",
+      "vocabulary": [],
+      "grammar": [],
+      "quiz": []
+    },
+    {
+      "id": 6,
+      "number": "Unit 6",
+      "titleEn": "What Was It Like?",
+      "titleAr": "كيف كانت التجربة؟",
+      "summaryAr": "التحدث عن الماضي، الماضي البسيط (was / were و الأفعال المنتظمة)، ووصف الفعاليات والأماكن.",
+      "bookPageRange": "52 - 61",
+      "audioTrackUrl": "",
+      "vocabulary": [],
+      "grammar": [],
+      "quiz": []
+    }
+  ]
+}

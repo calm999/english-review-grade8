@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F6E6E" />
+  <meta name="description" content="تطبيق ويب تفاعلي لمراجعة كتاب اللغة الإنجليزية والنطق للصف الثاني المتوسط (الوحدات 1 إلى 6) مع تدريب صوتي واختبارات فورية." />
+  <title>مراجعة الإنجليزية والنطق — الصف الثاني المتوسط</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- الشريط العلوي -->
+  <header class="app-header" id="appHeader">
+    <div class="container header-inner">
+      <div class="header-start">
+        <button type="button" class="icon-btn back-btn hidden" id="backHomeBtn" aria-label="العودة إلى الصفحة الرئيسية">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+          </svg>
+          <span>الرئيسية</span>
+        </button>
+
+        <div class="brand" id="headerBrand">
+          <img src="./icon.svg" alt="" class="brand-logo" width="36" height="36" />
+          <div class="brand-text">
+            <span class="brand-title" id="brandTitle">مراجعة الإنجليزية والنطق</span>
+            <span class="brand-subtitle" id="brandGrade">الصف الثاني المتوسط</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-outline btn-sm" id="openResourcesBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+          </svg>
+          <span>الكتاب والصوتيات</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="app-main container" id="appMain">
+    <!-- حالة التحميل -->
+    <section class="state-box" id="loadingState" aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <p>جاري تحميل وحدات المنهج...</p>
+    </section>
+
+    <!-- حالة الخطأ في تحميل JSON -->
+    <section class="state-box state-error hidden" id="errorState" role="alert">
+      <h2>تعذر تحميل ملف البيانات</h2>
+      <p id="errorMessage">تأكد من تشغيل التطبيق عبر خادم محلي (مثل Live Server أو http.server) لكي يتمكن المتصفح من قراءة ملف <code>units_data.json</code>.</p>
+      <button type="button" class="btn btn-primary" id="retryLoadBtn">إعادة المحاولة</button>
+    </section>
+
+    <!-- الصفحة الرئيسية -->
+    <section id="homeView" class="view hidden" aria-label="الصفحة الرئيسية">
+      <!-- بطاقة الترحيب ونسبة الإنجاز العام -->
+      <section class="hero-card" aria-labelledby="homeHeading">
+        <div class="hero-top">
+          <div>
+            <p class="eyebrow" id="heroSubtitle">الوحدات من 1 إلى 6 • المفردات، النطق، القواعد، والاختبارات</p>
+            <h1 id="homeHeading">رحلتك لإتقان الإنجليزية والنطق الصحيح</h1>
+          </div>
+          <div class="overall-badge" aria-label="نسبة الإنجاز العام">
+            <span class="overall-value" id="overallPercentText">0%</span>
+            <span class="overall-label">الإنجاز العام</span>
+          </div>
+        </div>
+
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="overallProgressBar">
+          <div class="progress-fill" id="overallProgressFill" style="width: 0%"></div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-item">
+            <span class="stat-label">الكلمات المحفوظة</span>
+            <strong class="stat-value ltr" dir="ltr" style="text-align: right;" id="statSavedWords">0 / 0</strong>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">المتقن نطقها</span>
+            <strong class="stat-value stat-emerald ltr" dir="ltr" style="text-align: right;" id="statPronouncedWords">0 / 0</strong>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">متوسط الاختبارات</span>
+            <strong class="stat-value stat-amber" id="statQuizAverage">—</strong>
+          </div>
+        </div>
+
+        <div class="hero-footer">
+          <button type="button" class="btn btn-primary" id="heroResourcesBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+            </svg>
+            <span>فتح الكتاب والملفات الصوتية</span>
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" id="resetProgressBtn">إعادة تعيين التقدم</button>
+        </div>
+      </section>
+
+      <!-- شبكة الوحدات -->
+      <section class="units-section" aria-labelledby="unitsSectionHeading">
+        <div class="section-heading-row">
+          <h2 id="unitsSectionHeading">وحدات الكتاب الدراسي</h2>
+          <span class="section-hint">اختر وحدة لبدء المراجعة والتدريب</span>
+        </div>
+        <div class="units-grid" id="unitsGrid"></div>
+      </section>
+    </section>
+
+    <!-- صفحة الوحدة -->
+    <section id="unitView" class="view hidden" aria-label="تفاصيل الوحدة">
+      <div class="unit-banner">
+        <div class="unit-banner-main">
+          <div class="unit-meta-row">
+            <span class="unit-chip ltr" dir="ltr" id="unitBadgeNumber">Unit 1</span>
+            <span class="page-chip" id="unitPageRange">صفحات الكتاب: 2 - 11</span>
+          </div>
+          <h1 class="unit-title-en ltr" dir="ltr" id="unitTitleEn">Are You Here on Vacation?</h1>
+          <p class="unit-title-ar" id="unitTitleAr">هل أنت هنا في إجازة؟</p>
+          <p class="unit-summary-ar" id="unitSummaryAr"></p>
+        </div>
+        <div class="unit-banner-actions">
+          <button type="button" class="btn btn-outline btn-sm" id="unitOpenBookBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+            </svg>
+            <span>كتاب الوحدة</span>
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" id="unitAudioBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            </svg>
+            <span>صوتيات الوحدة</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- تبويبات الوحدة -->
+      <nav class="unit-tabs" role="tablist" aria-label="أقسام الوحدة">
+        <button type="button" role="tab" class="tab-btn active" id="tabBtnVocab" data-tab="vocab" aria-selected="true" aria-controls="panelVocab">
+          <span>المفردات والنطق</span>
+          <span class="tab-count" id="tabCountVocab">0</span>
+        </button>
+        <button type="button" role="tab" class="tab-btn" id="tabBtnGrammar" data-tab="grammar" aria-selected="false" aria-controls="panelGrammar">
+          <span>القواعد والكتاب</span>
+          <span class="tab-count" id="tabCountGrammar">0</span>
+        </button>
+        <button type="button" role="tab" class="tab-btn" id="tabBtnQuiz" data-tab="quiz" aria-selected="false" aria-controls="panelQuiz">
+          <span>الاختبار السريع</span>
+          <span class="tab-count" id="tabCountQuiz">0</span>
+        </button>
+      </nav>
+
+      <!-- قسم المفردات والنطق -->
+      <section id="panelVocab" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnVocab">
+        <!-- تنبيه دعم الميكروفون (يظهر فقط إذا لم يكن المتصفح داعماً) -->
+        <div class="notice-banner notice-warning hidden" id="speechUnsupportedBanner" role="status">
+          <strong>تنبيه الميكروفون:</strong>
+          <span>متصفحك الحالي لا يدعم ميزة التعرف على النطق الصوتي (<span class="ltr" dir="ltr">Web Speech API</span>). للحصول على أفضل تجربة لتقييم النطق، يُنصح باستخدام متصفح <strong>Google Chrome</strong> أو <strong>Safari</strong>. يمكنك الاستمرار في الاستماع والتدريب وحفظ الكلمات بشكل طبيعي.</span>
+        </div>
+
+        <div class="vocab-toolbar" id="vocabToolbar">
+          <div class="filter-group" role="group" aria-label="تصفية الكلمات">
+            <button type="button" class="filter-pill active" data-filter="all">الكل</button>
+            <button type="button" class="filter-pill" data-filter="unlearned">تحتاج مراجعة</button>
+            <button type="button" class="filter-pill" data-filter="saved">المحفوظة</button>
+            <button type="button" class="filter-pill" data-filter="pronounced">المتقن نطقها</button>
+          </div>
+          <div class="vocab-mini-stats" id="vocabMiniStats"></div>
+        </div>
+
+        <div class="vocab-list" id="vocabList"></div>
+      </section>
+
+      <!-- قسم القواعد وربط الكتاب -->
+      <section id="panelGrammar" class="tab-panel hidden" role="tabpanel" aria-labelledby="tabBtnGrammar">
+        <div class="grammar-list" id="grammarList"></div>
+      </section>
+
+      <!-- قسم الاختبار السريع -->
+      <section id="panelQuiz" class="tab-panel hidden" role="tabpanel" aria-labelledby="tabBtnQuiz">
+        <div class="quiz-container" id="quizContainer"></div>
+      </section>
+    </section>
+  </main>
+
+  <!-- نافذة الكتاب والملفات الصوتية -->
+  <div class="modal-backdrop hidden" id="resourcesModal" role="dialog" aria-modal="true" aria-labelledby="resourcesModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h2 id="resourcesModalTitle">الكتاب والملفات الصوتية</h2>
+          <p class="modal-subtitle" id="modalBookTitle">كتاب اللغة الإنجليزية - الصف الثاني المتوسط</p>
+        </div>
+        <button type="button" class="icon-btn" id="closeResourcesBtn" aria-label="إغلاق">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="resource-block">
+          <div class="resource-block-head">
+            <h3>ملف الكتاب المدرسي (PDF)</h3>
+            <span class="status-pill" id="bookStatusBadge">غير مرتبط بعد</span>
+          </div>
+          <p class="resource-desc">يمكنك إضافة رابط ملف الكتاب في <code>units_data.json</code> داخل الحقل <code>bookUrl</code>، أو لصق رابط مباشر مؤقت هنا لحفظه في جهازك:</p>
+          <div class="book-link-form">
+            <input type="url" id="customBookUrlInput" class="text-input ltr" dir="ltr" placeholder="https://example.com/super-goal-2.pdf" aria-label="رابط ملف الكتاب PDF" />
+            <button type="button" class="btn btn-primary btn-sm" id="saveCustomBookUrlBtn">حفظ الرابط</button>
+          </div>
+          <div class="book-open-row">
+            <button type="button" class="btn btn-secondary" id="openBookPdfNowBtn">فتح ملف الكتاب الآن</button>
+            <button type="button" class="btn btn-ghost btn-sm hidden" id="clearCustomBookUrlBtn">مسح الرابط المحلي</button>
+          </div>
+        </div>
+
+        <div class="resource-block">
+          <h3>صوتيات الوحدات (الوحدات 1 إلى 6)</h3>
+          <p class="resource-desc">الوصول السريع للملف الصوتي لكل وحدة عبر الحقل <code>audioTrackUrl</code> داخل ملف <code>units_data.json</code>:</p>
+          <div class="unit-audio-list" id="modalUnitAudioList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- إشعار عائم مختصر -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <footer class="app-footer container">
+    <p>مبني خصيصاً لطلبة الصف الثاني المتوسط • يُحفظ تقدمك تلقائياً على جهازك (LocalStorage)</p>
+  </footer>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,1500 @@
+/**
+ * تطبيق مراجعة الإنجليزية والنطق — الصف الثاني المتوسط (الوحدات 1 إلى 6)
+ * يقرأ البيانات ديناميكياً من units_data.json ويحفظ تقدم الطالب في LocalStorage.
+ */
+
+const STORAGE_KEY = 'en_review_g8_progress_v1';
+const DATA_URL = './units_data.json';
+
+const SpeechRecognitionAPI =
+  window.SpeechRecognition || window.webkitSpeechRecognition || null;
+
+// حالة التطبيق المركزية
+const state = {
+  data: null,
+  progress: loadProgress(),
+  currentUnitId: null,
+  currentTab: 'vocab',
+  vocabFilter: 'all',
+  activeAudio: null,
+  activeRecognition: null,
+  listeningWordId: null,
+  pronunciationFeedback: {}, // { [wordId]: { status, heard, message } }
+  quizState: null,
+  toastTimer: null
+};
+
+// عناصر DOM الرئيسية
+const el = {
+  loadingState: document.getElementById('loadingState'),
+  errorState: document.getElementById('errorState'),
+  errorMessage: document.getElementById('errorMessage'),
+  retryLoadBtn: document.getElementById('retryLoadBtn'),
+
+  backHomeBtn: document.getElementById('backHomeBtn'),
+  headerBrand: document.getElementById('headerBrand'),
+  brandTitle: document.getElementById('brandTitle'),
+  brandGrade: document.getElementById('brandGrade'),
+  openResourcesBtn: document.getElementById('openResourcesBtn'),
+
+  homeView: document.getElementById('homeView'),
+  heroSubtitle: document.getElementById('heroSubtitle'),
+  overallPercentText: document.getElementById('overallPercentText'),
+  overallProgressBar: document.getElementById('overallProgressBar'),
+  overallProgressFill: document.getElementById('overallProgressFill'),
+  statSavedWords: document.getElementById('statSavedWords'),
+  statPronouncedWords: document.getElementById('statPronouncedWords'),
+  statQuizAverage: document.getElementById('statQuizAverage'),
+  heroResourcesBtn: document.getElementById('heroResourcesBtn'),
+  resetProgressBtn: document.getElementById('resetProgressBtn'),
+  unitsGrid: document.getElementById('unitsGrid'),
+
+  unitView: document.getElementById('unitView'),
+  unitBadgeNumber: document.getElementById('unitBadgeNumber'),
+  unitPageRange: document.getElementById('unitPageRange'),
+  unitTitleEn: document.getElementById('unitTitleEn'),
+  unitTitleAr: document.getElementById('unitTitleAr'),
+  unitSummaryAr: document.getElementById('unitSummaryAr'),
+  unitOpenBookBtn: document.getElementById('unitOpenBookBtn'),
+  unitAudioBtn: document.getElementById('unitAudioBtn'),
+
+  tabBtns: document.querySelectorAll('.tab-btn'),
+  tabCountVocab: document.getElementById('tabCountVocab'),
+  tabCountGrammar: document.getElementById('tabCountGrammar'),
+  tabCountQuiz: document.getElementById('tabCountQuiz'),
+  panelVocab: document.getElementById('panelVocab'),
+  panelGrammar: document.getElementById('panelGrammar'),
+  panelQuiz: document.getElementById('panelQuiz'),
+
+  speechUnsupportedBanner: document.getElementById('speechUnsupportedBanner'),
+  vocabToolbar: document.getElementById('vocabToolbar'),
+  vocabMiniStats: document.getElementById('vocabMiniStats'),
+  vocabList: document.getElementById('vocabList'),
+  grammarList: document.getElementById('grammarList'),
+  quizContainer: document.getElementById('quizContainer'),
+
+  resourcesModal: document.getElementById('resourcesModal'),
+  modalBookTitle: document.getElementById('modalBookTitle'),
+  bookStatusBadge: document.getElementById('bookStatusBadge'),
+  customBookUrlInput: document.getElementById('customBookUrlInput'),
+  saveCustomBookUrlBtn: document.getElementById('saveCustomBookUrlBtn'),
+  openBookPdfNowBtn: document.getElementById('openBookPdfNowBtn'),
+  clearCustomBookUrlBtn: document.getElementById('clearCustomBookUrlBtn'),
+  modalUnitAudioList: document.getElementById('modalUnitAudioList'),
+  closeResourcesBtn: document.getElementById('closeResourcesBtn'),
+
+  toast: document.getElementById('toast')
+};
+
+/* ==========================================================================
+   أدوات مساعدة وإدارة LocalStorage
+   ========================================================================== */
+
+function getDefaultProgress() {
+  return {
+    savedWords: {},
+    pronouncedWords: {},
+    quizScores: {},
+    customBookUrl: ''
+  };
+}
+
+function loadProgress() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return getDefaultProgress();
+    const parsed = JSON.parse(raw);
+    return {
+      savedWords: parsed.savedWords || {},
+      pronouncedWords: parsed.pronouncedWords || {},
+      quizScores: parsed.quizScores || {},
+      customBookUrl: typeof parsed.customBookUrl === 'string' ? parsed.customBookUrl : ''
+    };
+  } catch {
+    return getDefaultProgress();
+  }
+}
+
+function saveProgress() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.progress));
+  } catch {
+    showToast('تعذر حفظ التقدم في المتصفح (تحقق من مساحة التخزين).');
+  }
+}
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function normalizeEnglish(text) {
+  return String(text || '')
+    .toLowerCase()
+    .replace(/[^a-z\s'-]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function showToast(message) {
+  if (!el.toast) return;
+  el.toast.textContent = message;
+  el.toast.classList.remove('hidden');
+  clearTimeout(state.toastTimer);
+  state.toastTimer = setTimeout(() => {
+    el.toast.classList.add('hidden');
+  }, 3000);
+}
+
+function getEffectiveBookUrl() {
+  return (state.progress.customBookUrl || state.data?.bookUrl || '').trim();
+}
+
+function openBookAtPage(pageNumber = null) {
+  const url = getEffectiveBookUrl();
+  if (!url) {
+    openResourcesModal();
+    showToast('لم يتم ربط ملف الكتاب بعد — يمكنك لصق الرابط هنا أو إضافته في units_data.json');
+    return;
+  }
+  const finalUrl = pageNumber ? `${url.split('#')[0]}#page=${pageNumber}` : url;
+  window.open(finalUrl, '_blank', 'noopener,noreferrer');
+}
+
+function renderSyllablePills(syllablesStr, stressedIndex = -1) {
+  const parts = String(syllablesStr || '')
+    .split('-')
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  if (!parts.length) return '';
+
+  return parts
+    .map((seg, idx) => {
+      const isStressed = idx === stressedIndex;
+      const pill = `<span class="syllable-seg${isStressed ? ' stressed' : ''}">${escapeHtml(seg)}</span>`;
+      const sep = idx < parts.length - 1 ? '<span class="syllable-dash" aria-hidden="true">-</span>' : '';
+      return pill + sep;
+    })
+    .join('');
+}
+
+/* ==========================================================================
+   الصوت والنطق (audioUrl مع SpeechSynthesis كخيار احتياطي + 0.75x)
+   ========================================================================== */
+
+function stopAllPlayback() {
+  if (state.activeAudio) {
+    state.activeAudio.pause();
+    state.activeAudio.currentTime = 0;
+    state.activeAudio = null;
+  }
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+  }
+  document.querySelectorAll('.action-btn.is-playing').forEach((btn) => {
+    btn.classList.remove('is-playing');
+  });
+}
+
+function pickEnglishVoice() {
+  if (!('speechSynthesis' in window)) return null;
+  const voices = window.speechSynthesis.getVoices() || [];
+  return (
+    voices.find((v) => /^en-US/i.test(v.lang) && /Google|Samantha|Microsoft|Natural/i.test(v.name)) ||
+    voices.find((v) => /^en-US/i.test(v.lang)) ||
+    voices.find((v) => /^en-GB/i.test(v.lang)) ||
+    voices.find((v) => /^en/i.test(v.lang)) ||
+    null
+  );
+}
+
+function speakWithTTS(text, rate = 1.0, triggerBtn = null) {
+  if (!('speechSynthesis' in window)) {
+    showToast('متصفحك لا يدعم النطق الصوتي التلقائي.');
+    return;
+  }
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'en-US';
+  // عند الإبطاء (0.75x) نجعل سرعة النطق واضحة جداً لسماع المقاطع
+  utterance.rate = rate < 1 ? 0.68 : 0.95;
+  utterance.pitch = 1.0;
+
+  const voice = pickEnglishVoice();
+  if (voice) utterance.voice = voice;
+
+  if (triggerBtn) triggerBtn.classList.add('is-playing');
+  utterance.onend = () => {
+    if (triggerBtn) triggerBtn.classList.remove('is-playing');
+  };
+  utterance.onerror = () => {
+    if (triggerBtn) triggerBtn.classList.remove('is-playing');
+  };
+
+  window.speechSynthesis.speak(utterance);
+}
+
+function playWordAudio(vocabItem, rate = 1.0, triggerBtn = null) {
+  stopListening();
+  stopAllPlayback();
+
+  const audioUrl = (vocabItem.audioUrl || '').trim();
+  if (audioUrl) {
+    try {
+      const audio = new Audio(audioUrl);
+      audio.playbackRate = rate;
+      state.activeAudio = audio;
+      if (triggerBtn) triggerBtn.classList.add('is-playing');
+
+      audio.addEventListener('ended', () => {
+        if (triggerBtn) triggerBtn.classList.remove('is-playing');
+        if (state.activeAudio === audio) state.activeAudio = null;
+      });
+
+      audio.addEventListener('error', () => {
+        if (triggerBtn) triggerBtn.classList.remove('is-playing');
+        speakWithTTS(vocabItem.word, rate, triggerBtn);
+      });
+
+      audio.play().catch(() => {
+        if (triggerBtn) triggerBtn.classList.remove('is-playing');
+        speakWithTTS(vocabItem.word, rate, triggerBtn);
+      });
+      return;
+    } catch {
+      // fallback to SpeechSynthesis
+    }
+  }
+
+  speakWithTTS(vocabItem.word, rate, triggerBtn);
+}
+
+/* ==========================================================================
+   مدرب النطق عبر الميكروفون (Web Speech API - SpeechRecognition)
+   ========================================================================== */
+
+function stopListening() {
+  if (state.activeRecognition) {
+    try {
+      state.activeRecognition.abort();
+    } catch {
+      // ignore
+    }
+    state.activeRecognition = null;
+  }
+  state.listeningWordId = null;
+}
+
+function isPronunciationMatch(targetWord, alternatives) {
+  const target = normalizeEnglish(targetWord);
+  for (const alt of alternatives) {
+    const heard = normalizeEnglish(alt);
+    if (!heard) continue;
+    if (heard === target) return true;
+    // قبول الكلمة إذا جاءت ضمن جملة قصيرة قالها الطالب
+    const tokens = heard.split(' ');
+    if (tokens.includes(target)) return true;
+  }
+  return false;
+}
+
+function startPronunciationCheck(vocabItem) {
+  if (!SpeechRecognitionAPI) {
+    state.pronunciationFeedback[vocabItem.id] = {
+      status: 'info',
+      message:
+        'متصفحك الحالي لا يدعم التعرف على الصوت (Web Speech API). يُرجى فتح التطبيق عبر Google Chrome أو Safari لتجربة تقييم النطق.'
+    };
+    renderVocabList();
+    return;
+  }
+
+  // إذا كان يستمع لنفس الكلمة، نوقف الاستماع
+  if (state.listeningWordId === vocabItem.id) {
+    stopListening();
+    delete state.pronunciationFeedback[vocabItem.id];
+    renderVocabList();
+    return;
+  }
+
+  stopAllPlayback();
+  stopListening();
+
+  const recognition = new SpeechRecognitionAPI();
+  recognition.lang = 'en-US';
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 5;
+  recognition.continuous = false;
+
+  state.activeRecognition = recognition;
+  state.listeningWordId = vocabItem.id;
+  state.pronunciationFeedback[vocabItem.id] = {
+    status: 'listening',
+    message: `جاري الاستماع... انطق كلمة "${vocabItem.word}" بوضوح الآن.`
+  };
+  renderVocabList();
+
+  recognition.onresult = (event) => {
+    const resultList = event.results?.[0];
+    const alternatives = [];
+    if (resultList) {
+      for (let i = 0; i < resultList.length; i += 1) {
+        alternatives.push(resultList[i].transcript);
+      }
+    }
+    const topHeard = (alternatives[0] || '').trim();
+    const matched = isPronunciationMatch(vocabItem.word, alternatives);
+
+    state.activeRecognition = null;
+    state.listeningWordId = null;
+
+    if (matched) {
+      state.progress.pronouncedWords[vocabItem.id] = {
+        transcript: topHeard || vocabItem.word,
+        updatedAt: Date.now()
+      };
+      saveProgress();
+      state.pronunciationFeedback[vocabItem.id] = {
+        status: 'correct',
+        heard: topHeard || vocabItem.word,
+        message: 'صحيح ✓ نطق واضح وممتاز! تم تسجيل الكلمة ضمن الكلمات المتقن نطقها.'
+      };
+      updateHomeStats();
+    } else {
+      state.pronunciationFeedback[vocabItem.id] = {
+        status: 'mismatch',
+        heard: topHeard || '—',
+        message: 'قريب! قارن بين ما سمعه الميكروفون والكلمة الصحيحة، ثم ركّز على المقاطع الصوتية وحاول مجدداً.'
+      };
+    }
+
+    renderVocabList();
+  };
+
+  recognition.onerror = (event) => {
+    state.activeRecognition = null;
+    state.listeningWordId = null;
+
+    let msg = 'حدث خطأ أثناء الاستماع. حاول مرة أخرى.';
+    if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+      msg = 'تم رفض إذن الميكروفون. يرجى السماح بالوصول للميكروفون من إعدادات المتصفح ثم المحاولة مجدداً.';
+    } else if (event.error === 'no-speech') {
+      msg = 'لم يتم التقاط صوت واضح. اقترب من الميكروفون وانطق الكلمة بوضوح.';
+    } else if (event.error === 'audio-capture') {
+      msg = 'لم يتم العثور على ميكروفون متصل بهذا الجهاز.';
+    } else if (event.error === 'network') {
+      msg = 'يتطلب التعرف على الصوت اتصالاً مستقراً بالإنترنت في هذا المتصفح.';
+    }
+
+    state.pronunciationFeedback[vocabItem.id] = {
+      status: 'info',
+      message: msg
+    };
+    renderVocabList();
+  };
+
+  recognition.onend = () => {
+    if (state.listeningWordId === vocabItem.id) {
+      state.activeRecognition = null;
+      state.listeningWordId = null;
+      if (state.pronunciationFeedback[vocabItem.id]?.status === 'listening') {
+        state.pronunciationFeedback[vocabItem.id] = {
+          status: 'info',
+          message: 'انتهى وقت الاستماع دون التقاط الكلمة. اضغط "جرّب نطقها" للمحاولة مجدداً.'
+        };
+      }
+      renderVocabList();
+    }
+  };
+
+  try {
+    recognition.start();
+  } catch {
+    state.activeRecognition = null;
+    state.listeningWordId = null;
+    state.pronunciationFeedback[vocabItem.id] = {
+      status: 'info',
+      message: 'تعذر تشغيل الميكروفون الآن. أعد المحاولة بعد لحظة.'
+    };
+    renderVocabList();
+  }
+}
+
+/* ==========================================================================
+   حساب الإحصائيات وعرض الصفحة الرئيسية
+   ========================================================================== */
+
+function computeOverallStats() {
+  const units = state.data?.units || [];
+  let totalWords = 0;
+  let savedWordsCount = 0;
+  let pronouncedCount = 0;
+
+  let quizUnitsCount = 0;
+  let quizPercentSum = 0;
+  let attemptedQuizzes = 0;
+
+  for (const unit of units) {
+    const vocab = unit.vocabulary || [];
+    totalWords += vocab.length;
+    for (const item of vocab) {
+      if (state.progress.savedWords[item.id]) savedWordsCount += 1;
+      if (state.progress.pronouncedWords[item.id]) pronouncedCount += 1;
+    }
+
+    if ((unit.quiz || []).length > 0) {
+      quizUnitsCount += 1;
+      const record = state.progress.quizScores[unit.id];
+      if (record && typeof record.bestPercent === 'number') {
+        quizPercentSum += record.bestPercent;
+        attemptedQuizzes += 1;
+      }
+    }
+  }
+
+  const savedRatio = totalWords ? savedWordsCount / totalWords : 0;
+  const pronouncedRatio = totalWords ? pronouncedCount / totalWords : 0;
+  const quizRatio = quizUnitsCount ? quizPercentSum / (quizUnitsCount * 100) : 0;
+
+  let overallPercent = 0;
+  if (totalWords > 0 && quizUnitsCount > 0) {
+    overallPercent = Math.round((savedRatio * 0.4 + pronouncedRatio * 0.4 + quizRatio * 0.2) * 100);
+  } else if (totalWords > 0) {
+    overallPercent = Math.round((savedRatio * 0.5 + pronouncedRatio * 0.5) * 100);
+  }
+
+  const avgQuizDisplay =
+    attemptedQuizzes > 0 ? `${Math.round(quizPercentSum / attemptedQuizzes)}%` : 'لم يُجرَ بعد';
+
+  return {
+    totalWords,
+    savedWordsCount,
+    pronouncedCount,
+    overallPercent,
+    avgQuizDisplay
+  };
+}
+
+function updateHomeStats() {
+  const stats = computeOverallStats();
+  el.overallPercentText.textContent = `${stats.overallPercent}%`;
+  el.overallProgressFill.style.width = `${stats.overallPercent}%`;
+  el.overallProgressBar.setAttribute('aria-valuenow', String(stats.overallPercent));
+
+  el.statSavedWords.textContent = `${stats.savedWordsCount} / ${stats.totalWords}`;
+  el.statPronouncedWords.textContent = `${stats.pronouncedCount} / ${stats.totalWords}`;
+  el.statQuizAverage.textContent = stats.avgQuizDisplay;
+}
+
+function getUnitProgress(unit) {
+  const vocab = unit.vocabulary || [];
+  const totalVocab = vocab.length;
+  let saved = 0;
+  let pronounced = 0;
+
+  for (const item of vocab) {
+    if (state.progress.savedWords[item.id]) saved += 1;
+    if (state.progress.pronouncedWords[item.id]) pronounced += 1;
+  }
+
+  const quizRecord = state.progress.quizScores[unit.id];
+  const hasContent = totalVocab > 0 || (unit.grammar || []).length > 0 || (unit.quiz || []).length > 0;
+
+  let percent = 0;
+  if (totalVocab > 0) {
+    const vocabPart = ((saved + pronounced) / (totalVocab * 2)) * 80;
+    const quizPart = quizRecord ? (quizRecord.bestPercent / 100) * 20 : 0;
+    percent = Math.round(vocabPart + quizPart);
+  }
+
+  return { totalVocab, saved, pronounced, quizRecord, hasContent, percent };
+}
+
+function renderHomeView() {
+  updateHomeStats();
+
+  const units = state.data?.units || [];
+  el.unitsGrid.innerHTML = units
+    .map((unit) => {
+      const p = getUnitProgress(unit);
+      const statusHtml = p.hasContent
+        ? `<span class="status-pill ready">جاهز للمراجعة</span>`
+        : `<span class="status-pill">هيكل جاهز للإضافة</span>`;
+
+      const metaText = p.hasContent
+        ? `<span>${p.saved}/${p.totalVocab} محفوظة • ${p.pronounced}/${p.totalVocab} نطق</span>
+           <span>${p.quizRecord ? `أفضل اختبار: ${p.quizRecord.bestPercent}%` : `ص ${escapeHtml(unit.bookPageRange)}`}</span>`
+        : `<span>صفحات الكتاب: ${escapeHtml(unit.bookPageRange)}</span>
+           <span>أضف المحتوى في units_data.json</span>`;
+
+      return `
+        <button type="button" class="unit-card" data-unit-id="${unit.id}" id="unitCard_${unit.id}">
+          <div class="unit-card-head">
+            <span class="unit-chip ltr" dir="ltr">${escapeHtml(unit.number)}</span>
+            ${statusHtml}
+          </div>
+          <h3 class="unit-card-title-en ltr" dir="ltr">${escapeHtml(unit.titleEn)}</h3>
+          <p class="unit-card-title-ar">${escapeHtml(unit.titleAr)}</p>
+          <p class="unit-card-summary">${escapeHtml(unit.summaryAr)}</p>
+          ${
+            p.hasContent
+              ? `<div class="unit-mini-bar" aria-hidden="true">
+                   <div class="unit-mini-bar-fill" style="width: ${p.percent}%"></div>
+                 </div>`
+              : ''
+          }
+          <div class="unit-card-meta">${metaText}</div>
+        </button>
+      `;
+    })
+    .join('');
+
+  el.unitsGrid.querySelectorAll('.unit-card').forEach((card) => {
+    card.addEventListener('click', () => {
+      const unitId = Number(card.dataset.unitId);
+      openUnit(unitId);
+    });
+  });
+}
+
+/* ==========================================================================
+   التنقل بين الصفحة الرئيسية وصفحة الوحدة
+   ========================================================================== */
+
+function showHome() {
+  stopListening();
+  stopAllPlayback();
+  state.currentUnitId = null;
+  state.quizState = null;
+
+  el.backHomeBtn.classList.add('hidden');
+  el.headerBrand.classList.remove('hidden');
+  el.unitView.classList.add('hidden');
+  el.homeView.classList.remove('hidden');
+
+  renderHomeView();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function getCurrentUnit() {
+  return (state.data?.units || []).find((u) => u.id === state.currentUnitId) || null;
+}
+
+function openUnit(unitId, tab = 'vocab') {
+  const unit = (state.data?.units || []).find((u) => u.id === unitId);
+  if (!unit) return;
+
+  stopListening();
+  stopAllPlayback();
+
+  state.currentUnitId = unitId;
+  state.currentTab = tab;
+  state.vocabFilter = 'all';
+  state.quizState = null;
+
+  el.backHomeBtn.classList.remove('hidden');
+  el.headerBrand.classList.add('hidden');
+  el.homeView.classList.add('hidden');
+  el.unitView.classList.remove('hidden');
+
+  el.unitBadgeNumber.textContent = unit.number;
+  el.unitPageRange.textContent = `صفحات الكتاب: ${unit.bookPageRange || '—'}`;
+  el.unitTitleEn.textContent = unit.titleEn;
+  el.unitTitleAr.textContent = unit.titleAr;
+  el.unitSummaryAr.textContent = unit.summaryAr || '';
+
+  el.tabCountVocab.textContent = String((unit.vocabulary || []).length);
+  el.tabCountGrammar.textContent = String((unit.grammar || []).length);
+  el.tabCountQuiz.textContent = String((unit.quiz || []).length);
+
+  if (!SpeechRecognitionAPI) {
+    el.speechUnsupportedBanner.classList.remove('hidden');
+  } else {
+    el.speechUnsupportedBanner.classList.add('hidden');
+  }
+
+  // تحديث أزرار الفلترة
+  document.querySelectorAll('.filter-pill').forEach((pill) => {
+    pill.classList.toggle('active', pill.dataset.filter === 'all');
+  });
+
+  switchUnitTab(tab);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function switchUnitTab(tabName) {
+  stopListening();
+  stopAllPlayback();
+  state.currentTab = tabName;
+
+  el.tabBtns.forEach((btn) => {
+    const isActive = btn.dataset.tab === tabName;
+    btn.classList.toggle('active', isActive);
+    btn.setAttribute('aria-selected', String(isActive));
+  });
+
+  el.panelVocab.classList.toggle('hidden', tabName !== 'vocab');
+  el.panelGrammar.classList.toggle('hidden', tabName !== 'grammar');
+  el.panelQuiz.classList.toggle('hidden', tabName !== 'quiz');
+
+  if (tabName === 'vocab') renderVocabList();
+  if (tabName === 'grammar') renderGrammarList();
+  if (tabName === 'quiz') renderQuizSection();
+}
+
+/* ==========================================================================
+   أ) عرض قسم المفردات ومدرب النطق
+   ========================================================================== */
+
+function renderVocabList() {
+  const unit = getCurrentUnit();
+  if (!unit) return;
+  const vocab = unit.vocabulary || [];
+
+  if (!vocab.length) {
+    el.vocabToolbar.classList.add('hidden');
+    el.vocabList.innerHTML = `
+      <div class="empty-template-card">
+        <h3>هيكل المفردات جاهز لـ ${escapeHtml(unit.number)}</h3>
+        <p>لا توجد كلمات مضافة في هذه الوحدة بعد. يمكنك إضافة الكلمات والمقاطع الصوتية وروابط الصوت مباشرة في ملف <code>units_data.json</code> داخل مصفوفة <code>vocabulary</code> للوحدة رقم ${unit.id} دون تعديل أي كود.</p>
+        <button type="button" class="btn btn-secondary btn-sm" id="jumpToUnit1Btn">استعرض الوحدة الأولى المكتملة (Unit 1)</button>
+      </div>
+    `;
+    document.getElementById('jumpToUnit1Btn')?.addEventListener('click', () => openUnit(1));
+    return;
+  }
+
+  el.vocabToolbar.classList.remove('hidden');
+
+  const savedCount = vocab.filter((v) => state.progress.savedWords[v.id]).length;
+  const pronouncedCount = vocab.filter((v) => state.progress.pronouncedWords[v.id]).length;
+  el.vocabMiniStats.textContent = `المحفوظة: ${savedCount}/${vocab.length} • المتقن نطقها: ${pronouncedCount}/${vocab.length}`;
+
+  const filtered = vocab.filter((item) => {
+    const isSaved = Boolean(state.progress.savedWords[item.id]);
+    const isPronounced = Boolean(state.progress.pronouncedWords[item.id]);
+    if (state.vocabFilter === 'saved') return isSaved;
+    if (state.vocabFilter === 'pronounced') return isPronounced;
+    if (state.vocabFilter === 'unlearned') return !isSaved || !isPronounced;
+    return true;
+  });
+
+  if (!filtered.length) {
+    el.vocabList.innerHTML = `
+      <div class="empty-template-card">
+        <h3>لا توجد كلمات مطابقة لهذا التصنيف</h3>
+        <p>جرّب اختيار "الكل" لعرض جميع مفردات الوحدة.</p>
+      </div>
+    `;
+    return;
+  }
+
+  el.vocabList.innerHTML = filtered
+    .map((item) => {
+      const isSaved = Boolean(state.progress.savedWords[item.id]);
+      const isPronounced = Boolean(state.progress.pronouncedWords[item.id]);
+      const isListening = state.listeningWordId === item.id;
+      const fb = state.pronunciationFeedback[item.id] || null;
+
+      let feedbackHtml = '';
+      if (fb) {
+        if (fb.status === 'listening') {
+          feedbackHtml = `
+            <div class="pronunciation-feedback listening" role="status">
+              <div class="feedback-header"><span>🎙️ جاري الاستماع...</span></div>
+              <div>${escapeHtml(fb.message)}</div>
+            </div>
+          `;
+        } else if (fb.status === 'correct') {
+          feedbackHtml = `
+            <div class="pronunciation-feedback correct" role="status">
+              <div class="feedback-header">
+                <span>صحيح ✓ أحسنت!</span>
+                <span class="ltr" dir="ltr">"${escapeHtml(fb.heard)}"</span>
+              </div>
+              <div>${escapeHtml(fb.message)}</div>
+            </div>
+          `;
+        } else if (fb.status === 'mismatch') {
+          feedbackHtml = `
+            <div class="pronunciation-feedback mismatch" role="status">
+              <div class="feedback-header"><span>تحتاج محاولة أخرى</span></div>
+              <div>${escapeHtml(fb.message)}</div>
+              <div class="feedback-compare">
+                <div class="compare-box">
+                  <span class="compare-label">ما سمعه الميكروفون:</span>
+                  <span class="compare-word ltr" dir="ltr">${escapeHtml(fb.heard)}</span>
+                </div>
+                <div class="compare-box">
+                  <span class="compare-label">الكلمة الصحيحة:</span>
+                  <span class="compare-word ltr" dir="ltr">${escapeHtml(item.word)}</span>
+                </div>
+              </div>
+              <div class="feedback-syllables-coach">
+                <span class="syllables-label">قسّم النطق إلى مقاطع:</span>
+                <div class="syllables-pills ltr" dir="ltr">
+                  ${renderSyllablePills(item.syllables, item.stressedIndex)}
+                </div>
+              </div>
+              <div class="feedback-actions">
+                <button type="button" class="btn btn-outline btn-sm" data-action="slow" data-word-id="${item.id}">استمع ببطء (0.75x)</button>
+                <button type="button" class="btn btn-primary btn-sm" data-action="mic" data-word-id="${item.id}">حاول النطق مجدداً</button>
+              </div>
+            </div>
+          `;
+        } else {
+          feedbackHtml = `
+            <div class="pronunciation-feedback info" role="status">
+              <div>${escapeHtml(fb.message)}</div>
+            </div>
+          `;
+        }
+      }
+
+      return `
+        <article class="vocab-card${isSaved ? ' is-saved' : ''}" data-word-id="${item.id}">
+          <div class="vocab-card-top">
+            <div class="word-block">
+              <div class="word-title-row">
+                <h3 class="word-en ltr" dir="ltr">${escapeHtml(item.word)}</h3>
+                ${item.partOfSpeech ? `<span class="pos-tag">${escapeHtml(item.partOfSpeech)}</span>` : ''}
+                ${isPronounced ? `<span class="mastered-badge">✓ متقن نطقها</span>` : ''}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              class="save-toggle-btn${isSaved ? ' saved' : ''}"
+              data-action="toggle-save"
+              data-word-id="${item.id}"
+              aria-pressed="${isSaved}"
+            >
+              <span>${isSaved ? '✓ تم حفظها' : 'تحديد كمحفوظة'}</span>
+            </button>
+          </div>
+
+          <div class="syllables-row">
+            <span class="syllables-label">المقاطع الصوتية:</span>
+            <div class="syllables-pills ltr" dir="ltr">
+              ${renderSyllablePills(item.syllables, item.stressedIndex)}
+            </div>
+          </div>
+
+          <p class="word-meaning-ar">${escapeHtml(item.arabic)}</p>
+
+          <div class="example-box">
+            <p class="example-en ltr" dir="ltr">${escapeHtml(item.exampleEn)}</p>
+            <p class="example-ar">${escapeHtml(item.exampleAr)}</p>
+          </div>
+
+          <div class="vocab-actions">
+            <button type="button" class="action-btn" data-action="listen" data-word-id="${item.id}">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              </svg>
+              <span>استماع</span>
+            </button>
+
+            <button type="button" class="action-btn" data-action="slow" data-word-id="${item.id}">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+              </svg>
+              <span>إبطاء 0.75x</span>
+            </button>
+
+            <button type="button" class="action-btn mic-btn${isListening ? ' is-listening' : ''}" data-action="mic" data-word-id="${item.id}">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/>
+              </svg>
+              <span>${isListening ? 'إيقاف الاستماع' : 'جرّب نطقها'}</span>
+            </button>
+          </div>
+
+          ${feedbackHtml}
+        </article>
+      `;
+    })
+    .join('');
+
+  // ربط أحداث أزرار البطاقات
+  el.vocabList.querySelectorAll('[data-action]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const action = btn.dataset.action;
+      const wordId = btn.dataset.wordId;
+      const item = vocab.find((v) => v.id === wordId);
+      if (!item) return;
+
+      if (action === 'listen') {
+        playWordAudio(item, 1.0, btn);
+      } else if (action === 'slow') {
+        playWordAudio(item, 0.75, btn);
+      } else if (action === 'mic') {
+        startPronunciationCheck(item);
+      } else if (action === 'toggle-save') {
+        if (state.progress.savedWords[item.id]) {
+          delete state.progress.savedWords[item.id];
+          showToast(`تمت إزالة "${item.word}" من الكلمات المحفوظة`);
+        } else {
+          state.progress.savedWords[item.id] = true;
+          showToast(`أحسنت! تم حفظ كلمة "${item.word}"`);
+        }
+        saveProgress();
+        updateHomeStats();
+        renderVocabList();
+      }
+    });
+  });
+}
+
+/* ==========================================================================
+   ب) قسم القواعد وربط الكتاب وروابط البحث الجاهزة
+   ========================================================================== */
+
+function renderGrammarList() {
+  const unit = getCurrentUnit();
+  if (!unit) return;
+  const grammarItems = unit.grammar || [];
+
+  if (!grammarItems.length) {
+    el.grammarList.innerHTML = `
+      <div class="empty-template-card">
+        <h3>هيكل القواعد جاهز لـ ${escapeHtml(unit.number)}</h3>
+        <p>أضف قواعد الوحدة وأرقام الصفحات وروابط البحث في مصفوفة <code>grammar</code> داخل ملف <code>units_data.json</code> وستظهر هنا تلقائياً.</p>
+      </div>
+    `;
+    return;
+  }
+
+  el.grammarList.innerHTML = grammarItems
+    .map((g) => {
+      const examplesHtml = (g.examples || [])
+        .map(
+          (ex, idx) => `
+            <div class="grammar-example-row">
+              <div class="grammar-example-text">
+                <p class="example-en ltr" dir="ltr">${escapeHtml(ex.en)}</p>
+                <p class="example-ar">${escapeHtml(ex.ar)}</p>
+              </div>
+              <button
+                type="button"
+                class="icon-btn"
+                data-speak-text="${escapeHtml(ex.en)}"
+                aria-label="استماع للمثال رقم ${idx + 1}"
+                title="استماع للمثال"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                </svg>
+              </button>
+            </div>
+          `
+        )
+        .join('');
+
+      const links = g.searchLinks || {};
+
+      return `
+        <article class="grammar-card">
+          <div class="grammar-head">
+            <div>
+              <h3 class="grammar-title-ar">${escapeHtml(g.titleAr)}</h3>
+              <p class="grammar-title-en ltr" dir="ltr">${escapeHtml(g.titleEn)}</p>
+            </div>
+            <div class="grammar-page-bar">
+              <span class="page-chip">صفحة الكتاب: ص ${escapeHtml(g.bookPage)}</span>
+              <button type="button" class="btn btn-secondary btn-sm" data-open-book-page="${escapeHtml(g.bookPage)}">
+                فتح الكتاب (PDF)
+              </button>
+            </div>
+          </div>
+
+          ${g.formula ? `<div class="grammar-formula ltr" dir="ltr">${escapeHtml(g.formula)}</div>` : ''}
+
+          <p class="grammar-explanation">${escapeHtml(g.explanationAr)}</p>
+
+          <div class="grammar-examples">${examplesHtml}</div>
+
+          <div class="grammar-links-section">
+            <p class="grammar-links-title">شرح إضافي (روابط بحث جاهزة وموجّهة):</p>
+            <div class="search-links-row">
+              ${
+                links.youtube
+                  ? `<a class="search-link-btn yt" href="${escapeHtml(links.youtube)}" target="_blank" rel="noopener noreferrer">
+                      <span>▶ شرح فيديو على يوتيوب</span>
+                    </a>`
+                  : ''
+              }
+              ${
+                links.googleAr
+                  ? `<a class="search-link-btn" href="${escapeHtml(links.googleAr)}" target="_blank" rel="noopener noreferrer">
+                      <span>🔍 بحث جوجل (شرح عربي)</span>
+                    </a>`
+                  : ''
+              }
+              ${
+                links.googleEn
+                  ? `<a class="search-link-btn" href="${escapeHtml(links.googleEn)}" target="_blank" rel="noopener noreferrer">
+                      <span>🌐 بحث جوجل (أمثلة بالإنجليزية)</span>
+                    </a>`
+                  : ''
+              }
+            </div>
+          </div>
+        </article>
+      `;
+    })
+    .join('');
+
+  el.grammarList.querySelectorAll('[data-open-book-page]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      openBookAtPage(btn.dataset.openBookPage);
+    });
+  });
+
+  el.grammarList.querySelectorAll('[data-speak-text]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      stopListening();
+      stopAllPlayback();
+      speakWithTTS(btn.dataset.speakText, 0.95, btn);
+    });
+  });
+}
+
+/* ==========================================================================
+   ج) الاختبار السريع (اختيار من متعدد + توصيل سريع مع تصحيح فوري)
+   ========================================================================== */
+
+function shuffleArray(items) {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function initQuizState(unit) {
+  state.quizState = {
+    unitId: unit.id,
+    questions: unit.quiz || [],
+    currentIndex: 0,
+    score: 0,
+    answered: false,
+    selectedOption: null,
+    finished: false,
+    matching: null
+  };
+}
+
+function getCategoryLabel(category) {
+  const map = {
+    vocabulary: 'مفردات',
+    syllables: 'مقاطع صوتية',
+    grammar: 'قواعد'
+  };
+  return map[category] || 'مراجعة عامة';
+}
+
+function renderQuizSection() {
+  const unit = getCurrentUnit();
+  if (!unit) return;
+  const questions = unit.quiz || [];
+
+  if (!questions.length) {
+    el.quizContainer.innerHTML = `
+      <div class="empty-template-card">
+        <h3>هيكل الاختبار جاهز لـ ${escapeHtml(unit.number)}</h3>
+        <p>أضف أسئلة الاختيار من متعدد أو التوصيل في مصفوفة <code>quiz</code> داخل ملف <code>units_data.json</code> ليتم تفعيل الاختبار الفوري لهذه الوحدة.</p>
+      </div>
+    `;
+    return;
+  }
+
+  if (!state.quizState || state.quizState.unitId !== unit.id) {
+    initQuizState(unit);
+  }
+
+  const qs = state.quizState;
+
+  if (qs.finished) {
+    const total = qs.questions.length;
+    const percent = Math.round((qs.score / total) * 100);
+    let praise = 'محاولة جيدة! راجع الكلمات والقواعد ثم أعد الاختبار لرفع درجتك.';
+    if (percent >= 90) praise = 'ممتاز جداً! إتقان رائع لمفردات وقواعد هذه الوحدة.';
+    else if (percent >= 70) praise = 'عمل رائع! مستواك متقدم جداً في هذه الوحدة.';
+
+    el.quizContainer.innerHTML = `
+      <div class="quiz-card quiz-summary">
+        <div class="score-circle">
+          <span class="score-percent">${percent}%</span>
+          <span class="score-fraction">${qs.score} / ${total}</span>
+        </div>
+        <h2>انتهى الاختبار السريع!</h2>
+        <p>${praise}</p>
+        <div class="feedback-actions" style="justify-content: center;">
+          <button type="button" class="btn btn-primary" id="retakeQuizBtn">إعادة الاختبار</button>
+          <button type="button" class="btn btn-outline" id="backToVocabBtn">مراجعة المفردات</button>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('retakeQuizBtn')?.addEventListener('click', () => {
+      initQuizState(unit);
+      renderQuizSection();
+    });
+    document.getElementById('backToVocabBtn')?.addEventListener('click', () => {
+      switchUnitTab('vocab');
+    });
+    return;
+  }
+
+  const q = qs.questions[qs.currentIndex];
+  const progressPercent = Math.round(((qs.currentIndex + (qs.answered ? 1 : 0)) / qs.questions.length) * 100);
+
+  if (q.type === 'matching') {
+    renderMatchingQuestion(q, qs, progressPercent);
+  } else {
+    renderMcqQuestion(q, qs, progressPercent);
+  }
+}
+
+function renderMcqQuestion(q, qs, progressPercent) {
+  const isLast = qs.currentIndex === qs.questions.length - 1;
+  const optionsHtml = (q.options || [])
+    .map((opt, idx) => {
+      let cls = 'quiz-option-btn';
+      let badge = '';
+      if (qs.answered) {
+        if (idx === q.correctIndex) {
+          cls += ' correct';
+          badge = '<span>✓</span>';
+        } else if (idx === qs.selectedOption) {
+          cls += ' wrong';
+          badge = '<span>✕</span>';
+        }
+      }
+      const isLatin = /^[A-Za-z0-9\s\-']+$/.test(opt);
+      return `
+        <button
+          type="button"
+          class="${cls}${isLatin ? ' ltr' : ''}"
+          ${isLatin ? 'dir="ltr"' : ''}
+          data-option-index="${idx}"
+          ${qs.answered ? 'disabled' : ''}
+        >
+          <span>${escapeHtml(opt)}</span>
+          ${badge}
+        </button>
+      `;
+    })
+    .join('');
+
+  const isCorrect = qs.answered && qs.selectedOption === q.correctIndex;
+
+  el.quizContainer.innerHTML = `
+    <div class="quiz-card">
+      <div class="quiz-top-bar">
+        <span>السؤال ${qs.currentIndex + 1} من ${qs.questions.length}</span>
+        <span class="quiz-category-pill">${escapeHtml(getCategoryLabel(q.category))}</span>
+      </div>
+      <div class="progress-track" style="margin-bottom: 10px;">
+        <div class="progress-fill" style="width: ${progressPercent}%"></div>
+      </div>
+
+      <h3 class="quiz-question-ar">${escapeHtml(q.questionAr)}</h3>
+      ${q.promptEn ? `<div class="quiz-prompt-en ltr" dir="ltr">${escapeHtml(q.promptEn)}</div>` : ''}
+
+      <div class="quiz-options">${optionsHtml}</div>
+
+      ${
+        qs.answered
+          ? `
+            <div class="quiz-feedback-box ${isCorrect ? 'correct' : 'wrong'}" role="status">
+              <strong>${isCorrect ? 'إجابة صحيحة ✓' : 'إجابة غير صحيحة'}</strong>
+              <div>${escapeHtml(q.explanationAr || '')}</div>
+            </div>
+            <div class="quiz-next-row">
+              <button type="button" class="btn btn-primary" id="nextQuizBtn">
+                ${isLast ? 'عرض النتيجة النهائية' : 'السؤال التالي'}
+              </button>
+            </div>
+          `
+          : ''
+      }
+    </div>
+  `;
+
+  el.quizContainer.querySelectorAll('[data-option-index]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (qs.answered) return;
+      const chosen = Number(btn.dataset.optionIndex);
+      qs.selectedOption = chosen;
+      qs.answered = true;
+      if (chosen === q.correctIndex) {
+        qs.score += 1;
+      }
+      renderQuizSection();
+    });
+  });
+
+  document.getElementById('nextQuizBtn')?.addEventListener('click', advanceQuiz);
+}
+
+function renderMatchingQuestion(q, qs, progressPercent) {
+  if (!qs.matching || qs.matching.questionId !== q.id) {
+    qs.matching = {
+      questionId: q.id,
+      enItems: (q.pairs || []).map((p, i) => ({ id: i, text: p.en })),
+      arItems: shuffleArray((q.pairs || []).map((p, i) => ({ id: i, text: p.ar }))),
+      selectedEn: null,
+      selectedAr: null,
+      matchedIds: [],
+      mistakes: 0,
+      wrongPair: null
+    };
+  }
+
+  const m = qs.matching;
+  const isLast = qs.currentIndex === qs.questions.length - 1;
+
+  const enBtns = m.enItems
+    .map((item) => {
+      const matched = m.matchedIds.includes(item.id);
+      const selected = m.selectedEn === item.id;
+      const wrong = m.wrongPair && m.wrongPair.en === item.id;
+      return `
+        <button
+          type="button"
+          class="match-item-btn ltr${matched ? ' matched' : ''}${selected ? ' selected' : ''}${wrong ? ' wrong-flash' : ''}"
+          dir="ltr"
+          data-match-side="en"
+          data-match-id="${item.id}"
+          ${matched ? 'disabled' : ''}
+        >
+          ${escapeHtml(item.text)}${matched ? ' ✓' : ''}
+        </button>
+      `;
+    })
+    .join('');
+
+  const arBtns = m.arItems
+    .map((item) => {
+      const matched = m.matchedIds.includes(item.id);
+      const selected = m.selectedAr === item.id;
+      const wrong = m.wrongPair && m.wrongPair.ar === item.id;
+      return `
+        <button
+          type="button"
+          class="match-item-btn${matched ? ' matched' : ''}${selected ? ' selected' : ''}${wrong ? ' wrong-flash' : ''}"
+          data-match-side="ar"
+          data-match-id="${item.id}"
+          ${matched ? 'disabled' : ''}
+        >
+          ${escapeHtml(item.text)}${matched ? ' ✓' : ''}
+        </button>
+      `;
+    })
+    .join('');
+
+  el.quizContainer.innerHTML = `
+    <div class="quiz-card">
+      <div class="quiz-top-bar">
+        <span>السؤال ${qs.currentIndex + 1} من ${qs.questions.length}</span>
+        <span class="quiz-category-pill">توصيل سريع</span>
+      </div>
+      <div class="progress-track" style="margin-bottom: 10px;">
+        <div class="progress-fill" style="width: ${progressPercent}%"></div>
+      </div>
+
+      <h3 class="quiz-question-ar">${escapeHtml(q.questionAr)}</h3>
+      <p class="matching-hint">اضغط على الكلمة الإنجليزية ثم اختر معناها العربي المقابل (${m.matchedIds.length}/${m.enItems.length}).</p>
+
+      <div class="matching-grid">
+        <div class="matching-col">
+          <span class="matching-col-title">الكلمة بالإنجليزية</span>
+          ${enBtns}
+        </div>
+        <div class="matching-col">
+          <span class="matching-col-title">المعنى بالعربية</span>
+          ${arBtns}
+        </div>
+      </div>
+
+      ${
+        qs.answered
+          ? `
+            <div class="quiz-feedback-box correct" role="status">
+              <strong>تم توصيل جميع الكلمات بنجاح ✓</strong>
+              <div>${escapeHtml(q.explanationAr || '')}${m.mistakes > 0 ? ` (عدد المحاولات الخاطئة: ${m.mistakes})` : ' (بدون أي خطأ!)'}</div>
+            </div>
+            <div class="quiz-next-row">
+              <button type="button" class="btn btn-primary" id="nextQuizBtn">
+                ${isLast ? 'عرض النتيجة النهائية' : 'السؤال التالي'}
+              </button>
+            </div>
+          `
+          : ''
+      }
+    </div>
+  `;
+
+  el.quizContainer.querySelectorAll('[data-match-side]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (qs.answered) return;
+      const side = btn.dataset.matchSide;
+      const id = Number(btn.dataset.matchId);
+      if (m.matchedIds.includes(id)) return;
+
+      m.wrongPair = null;
+      if (side === 'en') m.selectedEn = id;
+      else m.selectedAr = id;
+
+      if (m.selectedEn !== null && m.selectedAr !== null) {
+        if (m.selectedEn === m.selectedAr) {
+          m.matchedIds.push(m.selectedEn);
+          m.selectedEn = null;
+          m.selectedAr = null;
+
+          if (m.matchedIds.length === m.enItems.length) {
+            qs.answered = true;
+            // نمنح الدرجة عند إكمال التوصيل بنجاح (أو مع خطأ واحد بحد أقصى)
+            if (m.mistakes <= 1) {
+              qs.score += 1;
+            }
+          }
+          renderQuizSection();
+        } else {
+          m.mistakes += 1;
+          m.wrongPair = { en: m.selectedEn, ar: m.selectedAr };
+          m.selectedEn = null;
+          m.selectedAr = null;
+          renderQuizSection();
+          setTimeout(() => {
+            if (state.quizState?.matching) {
+              state.quizState.matching.wrongPair = null;
+              renderQuizSection();
+            }
+          }, 420);
+        }
+      } else {
+        renderQuizSection();
+      }
+    });
+  });
+
+  document.getElementById('nextQuizBtn')?.addEventListener('click', advanceQuiz);
+}
+
+function advanceQuiz() {
+  const qs = state.quizState;
+  if (!qs) return;
+
+  if (qs.currentIndex < qs.questions.length - 1) {
+    qs.currentIndex += 1;
+    qs.answered = false;
+    qs.selectedOption = null;
+    qs.matching = null;
+  } else {
+    qs.finished = true;
+    const total = qs.questions.length;
+    const percent = Math.round((qs.score / total) * 100);
+    const prev = state.progress.quizScores[qs.unitId];
+    state.progress.quizScores[qs.unitId] = {
+      bestScore: prev ? Math.max(prev.bestScore, qs.score) : qs.score,
+      total,
+      bestPercent: prev ? Math.max(prev.bestPercent, percent) : percent,
+      attempts: (prev?.attempts || 0) + 1,
+      lastUpdated: Date.now()
+    };
+    saveProgress();
+    updateHomeStats();
+  }
+
+  renderQuizSection();
+}
+
+/* ==========================================================================
+   نافذة الكتاب والملفات الصوتية
+   ========================================================================== */
+
+function openResourcesModal() {
+  if (!state.data) return;
+  el.modalBookTitle.textContent = state.data.bookTitle || 'كتاب اللغة الإنجليزية - الصف الثاني المتوسط';
+
+  const effectiveUrl = getEffectiveBookUrl();
+  el.customBookUrlInput.value = state.progress.customBookUrl || state.data.bookUrl || '';
+  el.bookStatusBadge.textContent = effectiveUrl ? 'الكتاب مرتبط وجاهز' : 'غير مرتبط بعد';
+  el.bookStatusBadge.classList.toggle('ready', Boolean(effectiveUrl));
+  el.clearCustomBookUrlBtn.classList.toggle('hidden', !state.progress.customBookUrl);
+
+  el.modalUnitAudioList.innerHTML = (state.data.units || [])
+    .map((u) => {
+      const hasTrack = Boolean((u.audioTrackUrl || '').trim());
+      return `
+        <div class="unit-audio-row">
+          <div class="unit-audio-info">
+            <div class="unit-audio-title"><span class="ltr" dir="ltr">${escapeHtml(u.number)}</span> — ${escapeHtml(u.titleAr)}</div>
+            <div class="unit-audio-sub">صفحات الكتاب: ${escapeHtml(u.bookPageRange)} • ${hasTrack ? 'ملف صوتي جاهز' : 'صوتيات الكلمات عبر المتصفح'}</div>
+          </div>
+          ${
+            hasTrack
+              ? `<a class="btn btn-secondary btn-sm" href="${escapeHtml(u.audioTrackUrl)}" target="_blank" rel="noopener noreferrer">تشغيل الصوت</a>`
+              : `<button type="button" class="btn btn-outline btn-sm" data-modal-go-unit="${u.id}">فتح الوحدة</button>`
+          }
+        </div>
+      `;
+    })
+    .join('');
+
+  el.modalUnitAudioList.querySelectorAll('[data-modal-go-unit]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      closeResourcesModal();
+      openUnit(Number(btn.dataset.modalGoUnit), 'vocab');
+    });
+  });
+
+  el.resourcesModal.classList.remove('hidden');
+}
+
+function closeResourcesModal() {
+  el.resourcesModal.classList.add('hidden');
+}
+
+/* ==========================================================================
+   التهيئة وربط الأحداث العامة
+   ========================================================================== */
+
+async function loadAppData() {
+  el.loadingState.classList.remove('hidden');
+  el.errorState.classList.add('hidden');
+  el.homeView.classList.add('hidden');
+  el.unitView.classList.add('hidden');
+
+  try {
+    const res = await fetch(DATA_URL, { cache: 'no-cache' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    state.data = data;
+
+    if (data.meta?.appTitleAr) el.brandTitle.textContent = data.meta.appTitleAr;
+    if (data.meta?.gradeAr) el.brandGrade.textContent = data.meta.gradeAr;
+    if (data.meta?.subtitleAr) el.heroSubtitle.textContent = data.meta.subtitleAr;
+
+    el.loadingState.classList.add('hidden');
+    showHome();
+  } catch (err) {
+    el.loadingState.classList.add('hidden');
+    el.errorState.classList.remove('hidden');
+    el.errorMessage.innerHTML =
+      'تعذر تحميل ملف <code>units_data.json</code>. يرجى فتح التطبيق عبر خادم محلي (مثل <code>python3 -m http.server</code> أو Live Server) وتحديث الصفحة.';
+    console.error('Failed to load units_data.json:', err);
+  }
+}
+
+function bindGlobalEvents() {
+  el.backHomeBtn.addEventListener('click', showHome);
+  el.retryLoadBtn.addEventListener('click', loadAppData);
+  el.openResourcesBtn.addEventListener('click', openResourcesModal);
+  el.heroResourcesBtn.addEventListener('click', openResourcesModal);
+  el.closeResourcesBtn.addEventListener('click', closeResourcesModal);
+
+  el.resourcesModal.addEventListener('click', (e) => {
+    if (e.target === el.resourcesModal) closeResourcesModal();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !el.resourcesModal.classList.contains('hidden')) {
+      closeResourcesModal();
+    }
+  });
+
+  el.saveCustomBookUrlBtn.addEventListener('click', () => {
+    const val = el.customBookUrlInput.value.trim();
+    if (val && !/^https?:\/\/|^\.\/|^\//i.test(val)) {
+      showToast('يرجى إدخال رابط صحيح يبدأ بـ https:// أو مسار ملف محلي.');
+      return;
+    }
+    state.progress.customBookUrl = val;
+    saveProgress();
+    openResourcesModal();
+    showToast(val ? 'تم حفظ رابط الكتاب بنجاح ✓' : 'تم تحديث الإعداد.');
+  });
+
+  el.clearCustomBookUrlBtn.addEventListener('click', () => {
+    state.progress.customBookUrl = '';
+    saveProgress();
+    openResourcesModal();
+    showToast('تم مسح الرابط المحلي.');
+  });
+
+  el.openBookPdfNowBtn.addEventListener('click', () => openBookAtPage());
+
+  el.unitOpenBookBtn.addEventListener('click', () => {
+    const unit = getCurrentUnit();
+    const firstPage = unit?.bookPageRange ? parseInt(unit.bookPageRange, 10) : null;
+    openBookAtPage(Number.isFinite(firstPage) ? firstPage : null);
+  });
+
+  el.unitAudioBtn.addEventListener('click', () => {
+    const unit = getCurrentUnit();
+    if (!unit) return;
+    if ((unit.audioTrackUrl || '').trim()) {
+      window.open(unit.audioTrackUrl, '_blank', 'noopener,noreferrer');
+    } else {
+      openResourcesModal();
+      showToast('أضف رابط صوتيات الوحدة في audioTrackUrl داخل units_data.json، أو استخدم أزرار الاستماع داخل البطاقات.');
+    }
+  });
+
+  el.resetProgressBtn.addEventListener('click', () => {
+    const confirmed = window.confirm('هل تريد مسح جميع الكلمات المحفوظة وتقييمات النطق ودرجات الاختبارات والبدء من جديد؟');
+    if (!confirmed) return;
+    const preservedBookUrl = state.progress.customBookUrl;
+    state.progress = getDefaultProgress();
+    state.progress.customBookUrl = preservedBookUrl;
+    state.pronunciationFeedback = {};
+    saveProgress();
+    renderHomeView();
+    showToast('تمت إعادة تعيين التقدم بنجاح.');
+  });
+
+  el.tabBtns.forEach((btn) => {
+    btn.addEventListener('click', () => switchUnitTab(btn.dataset.tab));
+  });
+
+  document.querySelectorAll('.filter-pill').forEach((pill) => {
+    pill.addEventListener('click', () => {
+      state.vocabFilter = pill.dataset.filter;
+      document.querySelectorAll('.filter-pill').forEach((p) => {
+        p.classList.toggle('active', p === pill);
+      });
+      renderVocabList();
+    });
+  });
+
+  // تحميل أصوات المتصفح مسبقاً عند توفرها
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.getVoices();
+    window.speechSynthesis.onvoiceschanged = () => {
+      window.speechSynthesis.getVoices();
+    };
+  }
+}
+
+function registerServiceWorker() {
+  if ('serviceWorker' in navigator && /^https?:$/i.test(window.location.protocol)) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {
+      // ignore registration issues on non-PWA origins
+    });
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  bindGlobalEvents();
+  registerServiceWorker();
+  loadAppData();
+});
