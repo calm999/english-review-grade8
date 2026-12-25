@@ -150,17 +150,21 @@
       </div>
 
       <!-- تبويبات الوحدة -->
-      <nav class="unit-tabs" role="tablist" aria-label="أقسام الوحدة">
+      <nav class="unit-tabs unit-tabs-4" role="tablist" aria-label="أقسام الوحدة">
         <button type="button" role="tab" class="tab-btn active" id="tabBtnVocab" data-tab="vocab" aria-selected="true" aria-controls="panelVocab">
           <span>المفردات والنطق</span>
           <span class="tab-count" id="tabCountVocab">0</span>
         </button>
         <button type="button" role="tab" class="tab-btn" id="tabBtnGrammar" data-tab="grammar" aria-selected="false" aria-controls="panelGrammar">
-          <span>القواعد والكتاب</span>
+          <span>القواعد</span>
           <span class="tab-count" id="tabCountGrammar">0</span>
         </button>
+        <button type="button" role="tab" class="tab-btn" id="tabBtnConversation" data-tab="conversation" aria-selected="false" aria-controls="panelConversation">
+          <span>المحادثة</span>
+          <span class="tab-count" id="tabCountConversation">0</span>
+        </button>
         <button type="button" role="tab" class="tab-btn" id="tabBtnQuiz" data-tab="quiz" aria-selected="false" aria-controls="panelQuiz">
-          <span>الاختبار السريع</span>
+          <span>الاختبار</span>
           <span class="tab-count" id="tabCountQuiz">0</span>
         </button>
       </nav>
@@ -200,6 +204,11 @@
       <!-- قسم القواعد وربط الكتاب -->
       <section id="panelGrammar" class="tab-panel hidden" role="tabpanel" aria-labelledby="tabBtnGrammar">
         <div class="grammar-list" id="grammarList"></div>
+      </section>
+
+      <!-- قسم المحادثة وفيديوهات الناطقين الأصليين -->
+      <section id="panelConversation" class="tab-panel hidden" role="tabpanel" aria-labelledby="tabBtnConversation">
+        <div class="conversation-container" id="conversationContainer"></div>
       </section>
 
       <!-- قسم الاختبار السريع -->

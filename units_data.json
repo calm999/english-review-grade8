@@ -157,16 +157,18 @@
           },
           "videos": [
             {
-              "title": "شرح قواعد الوحدة الأولى Super Goal 2 (Are You Here on Vacation?)",
-              "channel": "دليلك قبل الاختبار • منهج ثاني متوسط",
-              "youtubeId": "fIboCEaxvrk",
-              "url": "https://www.youtube.com/watch?v=fIboCEaxvrk"
+              "title": "Simple Present – Grammar & Verb Tenses",
+              "channel": "Ellii (ESL Library)",
+              "accent": "ناطق أصلي • أمريكي/كندي (US/CA)",
+              "youtubeId": "nvVdIJ0las0",
+              "url": "https://www.youtube.com/watch?v=nvVdIJ0las0"
             },
             {
-              "title": "شرح قاعدة Verb to Be في المضارع (am / is / are) بوضوح",
-              "channel": "دروس أونلاين • شرح مبسط بالعربية",
-              "youtubeId": "96o_7QBU9qY",
-              "url": "https://www.youtube.com/watch?v=96o_7QBU9qY"
+              "title": "Simple Present Questions with BE (am / is / are)",
+              "channel": "Ellii (ESL Library)",
+              "accent": "ناطق أصلي • أمريكي/كندي (US/CA)",
+              "youtubeId": "b5DH_47ONnI",
+              "url": "https://www.youtube.com/watch?v=b5DH_47ONnI"
             }
           ]
         },
@@ -198,16 +200,18 @@
           },
           "videos": [
             {
-              "title": "شرح الوحدة الأولى كاملة — Are You Here on Vacation? (ثاني متوسط)",
-              "channel": "شرح منهج Super Goal 2",
-              "youtubeId": "IDQjo-BkgeE",
-              "url": "https://www.youtube.com/watch?v=IDQjo-BkgeE"
+              "title": "Wh- Questions – English Grammar Lessons",
+              "channel": "Ellii (ESL Library)",
+              "accent": "ناطق أصلي • أمريكي/كندي (US/CA)",
+              "youtubeId": "x_4AjSwTXdc",
+              "url": "https://www.youtube.com/watch?v=x_4AjSwTXdc"
             },
             {
-              "title": "Super Goal 2 Unit 1: Listen & Discuss — أ. بدر الشهري",
-              "channel": "الأستاذ بدر الشهري • ثاني متوسط",
-              "youtubeId": "oKegJbp0EKE",
-              "url": "https://www.youtube.com/watch?v=oKegJbp0EKE"
+              "title": "Statements with Be, Possessive Adjectives & Wh- Questions",
+              "channel": "Clear Native English Grammar",
+              "accent": "ناطق أصلي • واضح ومبسط",
+              "youtubeId": "uHxfRp83BW0",
+              "url": "https://www.youtube.com/watch?v=uHxfRp83BW0"
             }
           ]
         },
@@ -235,16 +239,18 @@
           },
           "videos": [
             {
-              "title": "شرح صفات وضمائر الملكية في الإنجليزية (my, your, his, her, their)",
-              "channel": "شرح قواعد إنجليزية بالعربية",
-              "youtubeId": "UtlDc0-D5nE",
-              "url": "https://www.youtube.com/watch?v=UtlDc0-D5nE"
+              "title": "Possessive Adjectives in English (my, your, his, her, our, their)",
+              "channel": "Clear Native English Grammar",
+              "accent": "ناطق أصلي • نطق واضح",
+              "youtubeId": "rF070hPFbas",
+              "url": "https://www.youtube.com/watch?v=rF070hPFbas"
             },
             {
-              "title": "مراجعة شاملة لقواعد ومفردات الوحدة الأولى — ثاني متوسط",
-              "channel": "مراجعة Super Goal 2",
-              "youtubeId": "d--w9uJMHik",
-              "url": "https://www.youtube.com/watch?v=d--w9uJMHik"
+              "title": "Possessive Adjectives for ESL — Step by Step Practice",
+              "channel": "Step by Step English",
+              "accent": "ناطق أصلي • أمريكي (US)",
+              "youtubeId": "ZmIcf68kZOU",
+              "url": "https://www.youtube.com/watch?v=ZmIcf68kZOU"
             }
           ]
         }
@@ -365,7 +371,67 @@
           "correctIndex": 3,
           "explanationAr": "عمر وعلي ضميرهما للجمع الغائب (They)، وصفة الملكية المناسبة لهما هي Their."
         }
-      ]
+      ],
+      "conversation": {
+        "titleEn": "At the Hotel Reception — Checking In",
+        "titleAr": "محادثة الوحدة: في مكتب استقبال الفندق (التعارف والإجازة)",
+        "situationAr": "استمع إلى الحوار بالإنجليزية وتدرّب على نطق كل جملة كما ينطقها المتحدث الأصلي، ثم شاهد فيديوهات المحادثة الحقيقية بالأسفل.",
+        "dialogue": [
+          {
+            "speaker": "Receptionist",
+            "en": "Good afternoon! Welcome to the City Grand Hotel. How can I help you?",
+            "ar": "مساء الخير! أهلاً بك في فندق سيتي جراند. كيف يمكنني مساعدتك؟"
+          },
+          {
+            "speaker": "Khalid",
+            "en": "Hello! I have a reservation under the name Khalid Al-Harbi.",
+            "ar": "مرحباً! لدي حجز باسم خالد الحربي."
+          },
+          {
+            "speaker": "Receptionist",
+            "en": "Yes, I see your reservation. Are you here on vacation?",
+            "ar": "نعم، أرى حجزك. هل أنت هنا في إجازة؟"
+          },
+          {
+            "speaker": "Khalid",
+            "en": "Yes, I am! My family and I want to visit the national museum and the winter festival.",
+            "ar": "نعم! أريد أنا وعائلتي زيارة المتحف الوطني والمهرجان الشتوي."
+          },
+          {
+            "speaker": "Receptionist",
+            "en": "That sounds wonderful! Here is your room key and the city bus schedule.",
+            "ar": "يبدو ذلك رائعاً! تفضل مفتاح غرفتك وجدول مواعيد حافلات المدينة."
+          },
+          {
+            "speaker": "Khalid",
+            "en": "Thank you very much! Where can we leave our luggage for a few minutes?",
+            "ar": "شكراً جزيلاً! أين يمكننا ترك أمتعتنا لبضع دقائق؟"
+          }
+        ],
+        "videos": [
+          {
+            "title": "Booking a Hotel Room & Making a Reservation",
+            "channel": "BBC Learning English — English at Work",
+            "accent": "ناطق أصلي • بريطاني (UK BBC)",
+            "youtubeId": "05sSUfr4NcY",
+            "url": "https://www.youtube.com/watch?v=05sSUfr4NcY"
+          },
+          {
+            "title": "At The Hotel — Check-in & Easy English Conversation",
+            "channel": "Learn English Conversation",
+            "accent": "ناطق أصلي • نطق واضح وبطيء",
+            "youtubeId": "QgPJA21HyEk",
+            "url": "https://www.youtube.com/watch?v=QgPJA21HyEk"
+          },
+          {
+            "title": "At the Hotel — Everyday Travel Conversation",
+            "channel": "Everyday English",
+            "accent": "ناطق أصلي • محادثة يومية",
+            "youtubeId": "dtk5c6j8oq0",
+            "url": "https://www.youtube.com/watch?v=dtk5c6j8oq0"
+          }
+        ]
+      }
     },
     {
       "id": 2,
@@ -377,7 +443,8 @@
       "audioTrackUrl": "",
       "vocabulary": [],
       "grammar": [],
-      "quiz": []
+      "quiz": [],
+      "conversation": null
     },
     {
       "id": 3,
@@ -389,7 +456,8 @@
       "audioTrackUrl": "",
       "vocabulary": [],
       "grammar": [],
-      "quiz": []
+      "quiz": [],
+      "conversation": null
     },
     {
       "id": 4,
@@ -401,7 +469,8 @@
       "audioTrackUrl": "",
       "vocabulary": [],
       "grammar": [],
-      "quiz": []
+      "quiz": [],
+      "conversation": null
     },
     {
       "id": 5,
@@ -413,7 +482,8 @@
       "audioTrackUrl": "",
       "vocabulary": [],
       "grammar": [],
-      "quiz": []
+      "quiz": [],
+      "conversation": null
     },
     {
       "id": 6,
@@ -1015,16 +1085,18 @@
           },
           "videos": [
             {
-              "title": "شرح قواعد الوحدة السادسة Super Goal 2 (was / were والماضي البسيط)",
-              "channel": "دليلك قبل الاختبار • ثاني متوسط",
-              "youtubeId": "x0GXakQp72U",
-              "url": "https://www.youtube.com/watch?v=x0GXakQp72U"
+              "title": "Basic English Grammar: How to Use WAS and WERE",
+              "channel": "Learn English with Rebecca · engVid",
+              "accent": "ناطق أصلي • كندي واضح (Native)",
+              "youtubeId": "fAsPrFwnQKk",
+              "url": "https://www.youtube.com/watch?v=fAsPrFwnQKk"
             },
             {
-              "title": "شرح القواعد الوحدة السادسة الدرس الثاني — What Was It Like?",
-              "channel": "منهج ثاني متوسط • Simple Past",
-              "youtubeId": "9dCARb9QY20",
-              "url": "https://www.youtube.com/watch?v=9dCARb9QY20"
+              "title": "Past Simple Tense 'be' — was / were (Interactive Lesson)",
+              "channel": "English Grammar Lessons",
+              "accent": "ناطق أصلي • نطق واضح",
+              "youtubeId": "O3FdGPehN-E",
+              "url": "https://www.youtube.com/watch?v=O3FdGPehN-E"
             }
           ]
         },
@@ -1056,16 +1128,18 @@
           },
           "videos": [
             {
-              "title": "Super Goal 2 Unit 6 Grammar — الأفعال المنتظمة وغير المنتظمة (جدول الكتاب)",
-              "channel": "دليلك قبل الاختبار • ثاني متوسط",
-              "youtubeId": "x0GXakQp72U",
-              "url": "https://www.youtube.com/watch?v=x0GXakQp72U"
+              "title": "Simple Past – Regular & Irregular Verbs (Grammar & Tenses)",
+              "channel": "Ellii (ESL Library)",
+              "accent": "ناطق أصلي • أمريكي/كندي (US/CA)",
+              "youtubeId": "MI3S3kdkofo",
+              "url": "https://www.youtube.com/watch?v=MI3S3kdkofo"
             },
             {
-              "title": "كيف تتقن زمن الماضي البسيط Past Simple؟ (الإثبات والنفي والسؤال)",
-              "channel": "شرح شامل ومبسط بالعربية",
-              "youtubeId": "l7H164yBBms",
-              "url": "https://www.youtube.com/watch?v=l7H164yBBms"
+              "title": "How to Learn Past Tense Irregular Verbs the Easy Way",
+              "channel": "engVid — Native English Teacher",
+              "accent": "ناطق أصلي • نطق واضح",
+              "youtubeId": "aAEEZiSUQB8",
+              "url": "https://www.youtube.com/watch?v=aAEEZiSUQB8"
             }
           ]
         },
@@ -1097,16 +1171,18 @@
           },
           "videos": [
             {
-              "title": "شرح الوحدة السادسة الجزء الثاني — الصفات وكلمات التوكيد (very / really / quite)",
-              "channel": "منهج ثاني متوسط • Super Goal 2",
-              "youtubeId": "GR0Zk30eitQ",
-              "url": "https://www.youtube.com/watch?v=GR0Zk30eitQ"
+              "title": "Very vs. Really vs. Absolutely (and Quite) — English in a Minute",
+              "channel": "BBC Learning English",
+              "accent": "ناطق أصلي • بريطاني واضح (UK BBC)",
+              "youtubeId": "geM5-oJnVNo",
+              "url": "https://www.youtube.com/watch?v=geM5-oJnVNo"
             },
             {
-              "title": "شرح قواعد الوحدة السادسة بالكامل — Super Goal 2 Unit 6 Grammar",
-              "channel": "دليلك قبل الاختبار • ثاني متوسط",
-              "youtubeId": "mDuoxfxJ4KM",
-              "url": "https://www.youtube.com/watch?v=mDuoxfxJ4KM"
+              "title": "Quite, Very, Really — Intensifiers for Adjectives",
+              "channel": "Elementary English Grammar",
+              "accent": "ناطق أصلي • نطق واضح وبطيء",
+              "youtubeId": "tmDi8PEXr_Q",
+              "url": "https://www.youtube.com/watch?v=tmDi8PEXr_Q"
             }
           ]
         },
@@ -1146,16 +1222,18 @@
           },
           "videos": [
             {
-              "title": "شرح درس المتاحف والمحادثة للوحدة السادسة (Calligraphy, Science Museum, What was it like?)",
-              "channel": "دليلك قبل الاختبار • Super Goal 2",
-              "youtubeId": "h5ZQpMj_DNM",
-              "url": "https://www.youtube.com/watch?v=h5ZQpMj_DNM"
+              "title": "Visiting a Museum — Everyday English Conversation (Exhibits, Dinosaurs, Discount)",
+              "channel": "Easy English Conversation",
+              "accent": "ناطق أصلي • محادثة واضحة",
+              "youtubeId": "OtJRHBedM3g",
+              "url": "https://www.youtube.com/watch?v=OtJRHBedM3g"
             },
             {
-              "title": "مراجعة ونماذج اختبارات الوحدة السادسة What Was It Like? — ثاني متوسط",
-              "channel": "مراجعة Super Goal 2",
-              "youtubeId": "3x7a9QQva9o",
-              "url": "https://www.youtube.com/watch?v=3x7a9QQva9o"
+              "title": "Talking About the Past in English: Events & Memories",
+              "channel": "Everyday English Listening",
+              "accent": "ناطق أصلي • محادثة واضحة",
+              "youtubeId": "r6wRWsbgtQQ",
+              "url": "https://www.youtube.com/watch?v=r6wRWsbgtQQ"
             }
           ]
         }
@@ -1292,7 +1370,79 @@
           "explanationAr": "نستخدم كلمات التوكيد (very / really / quite) قبل الصفة لتقوية المعنى: really delicious."
         }
       ],
-      "guidePdfUrl": "./assets/unit6_syllables_vocabulary.pdf"
+      "guidePdfUrl": "./assets/unit6_syllables_vocabulary.pdf",
+      "conversation": {
+        "titleEn": "After the Museum Trip — What Was It Like?",
+        "titleAr": "محادثة الوحدة: بعد زيارة المتحف (كيف كانت التجربة؟)",
+        "situationAr": "محادثة تطبيقية تستخدم مفردات وتعبيرات الوحدة السادسة (What was it like? / out of this world / I'm so sorry I missed it) مع فيديوهات محادثة لناطقين أصليين.",
+        "dialogue": [
+          {
+            "speaker": "Faisal",
+            "en": "Hey Omar! Did you go to the Science and Heritage Museum yesterday?",
+            "ar": "أهلاً عمر! هل ذهبت إلى متحف العلوم والتراث أمس؟"
+          },
+          {
+            "speaker": "Omar",
+            "en": "Yes, I did! I went with my cousin and we stayed for three hours.",
+            "ar": "نعم، فعلت! ذهبت مع ابن عمي وبقينا لثلاث ساعات."
+          },
+          {
+            "speaker": "Faisal",
+            "en": "You did? What was it like?",
+            "ar": "حقاً فعلت؟ كيف كان الأمر؟"
+          },
+          {
+            "speaker": "Omar",
+            "en": "It was out of this world! We explored the space shuttle exhibit and watched a show at the planetarium.",
+            "ar": "كان رائعاً للغاية! استكشفنا معرض مكوك الفضاء وشاهدنا عرضاً في القبة الفلكية."
+          },
+          {
+            "speaker": "Faisal",
+            "en": "I'm so sorry I missed it! Was the admission ticket expensive?",
+            "ar": "أنا آسف جداً أنه فاتني ذلك! هل كانت تذكرة الدخول غالية؟"
+          },
+          {
+            "speaker": "Omar",
+            "en": "Not at all! Students got a big discount, and the calligraphy gallery was free.",
+            "ar": "أبداً! حصل الطلاب على خصم كبير، وكانت صالة فن الخط مجانية."
+          },
+          {
+            "speaker": "Faisal",
+            "en": "That's awesome! Let's go together next weekend.",
+            "ar": "هذا رائع! لنذهب معاً في عطلة نهاية الأسبوع القادمة."
+          }
+        ],
+        "videos": [
+          {
+            "title": "Visiting a Museum — Slow English Listening & Shadowing (A1–A2)",
+            "channel": "Slow & Clear English Podcast",
+            "accent": "ناطق أصلي • بطيء وواضح للتدريب",
+            "youtubeId": "2dpT5YllFSY",
+            "url": "https://www.youtube.com/watch?v=2dpT5YllFSY"
+          },
+          {
+            "title": "Visiting a Museum — Practical Everyday English Conversation",
+            "channel": "Everyday English Conversation",
+            "accent": "ناطق أصلي • محادثة واضحة",
+            "youtubeId": "6njJgoZHq_A",
+            "url": "https://www.youtube.com/watch?v=6njJgoZHq_A"
+          },
+          {
+            "title": "At The Museum — Learn English Through Conversation & Story",
+            "channel": "Learn English Through Story",
+            "accent": "ناطق أصلي • نطق واضح",
+            "youtubeId": "Mzk0VrPSJrI",
+            "url": "https://www.youtube.com/watch?v=Mzk0VrPSJrI"
+          },
+          {
+            "title": "Talking About the Past in English — Events & Memories",
+            "channel": "Everyday English Listening",
+            "accent": "ناطق أصلي • التحدث عن الماضي",
+            "youtubeId": "r6wRWsbgtQQ",
+            "url": "https://www.youtube.com/watch?v=r6wRWsbgtQQ"
+          }
+        ]
+      }
     }
   ]
 }

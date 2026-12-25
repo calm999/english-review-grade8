@@ -71,9 +71,11 @@ const el = {
   tabBtns: document.querySelectorAll('.tab-btn'),
   tabCountVocab: document.getElementById('tabCountVocab'),
   tabCountGrammar: document.getElementById('tabCountGrammar'),
+  tabCountConversation: document.getElementById('tabCountConversation'),
   tabCountQuiz: document.getElementById('tabCountQuiz'),
   panelVocab: document.getElementById('panelVocab'),
   panelGrammar: document.getElementById('panelGrammar'),
+  panelConversation: document.getElementById('panelConversation'),
   panelQuiz: document.getElementById('panelQuiz'),
 
   speechUnsupportedBanner: document.getElementById('speechUnsupportedBanner'),
@@ -84,6 +86,7 @@ const el = {
   vocabMiniStats: document.getElementById('vocabMiniStats'),
   vocabList: document.getElementById('vocabList'),
   grammarList: document.getElementById('grammarList'),
+  conversationContainer: document.getElementById('conversationContainer'),
   quizContainer: document.getElementById('quizContainer'),
 
   resourcesModal: document.getElementById('resourcesModal'),
@@ -953,6 +956,9 @@ function openUnit(unitId, tab = 'vocab') {
 
   el.tabCountVocab.textContent = String((unit.vocabulary || []).length);
   el.tabCountGrammar.textContent = String((unit.grammar || []).length);
+  if (el.tabCountConversation) {
+    el.tabCountConversation.textContent = String((unit.conversation?.videos || []).length);
+  }
   el.tabCountQuiz.textContent = String((unit.quiz || []).length);
 
   if (!SpeechRecognitionAPI) {
@@ -987,10 +993,12 @@ function switchUnitTab(tabName) {
 
   el.panelVocab.classList.toggle('hidden', tabName !== 'vocab');
   el.panelGrammar.classList.toggle('hidden', tabName !== 'grammar');
+  el.panelConversation?.classList.toggle('hidden', tabName !== 'conversation');
   el.panelQuiz.classList.toggle('hidden', tabName !== 'quiz');
 
   if (tabName === 'vocab') renderVocabList();
   if (tabName === 'grammar') renderGrammarList();
+  if (tabName === 'conversation') renderConversationSection();
   if (tabName === 'quiz') renderQuizSection();
 }
 
@@ -1338,7 +1346,8 @@ function renderGrammarList() {
                       </span>
                     </button>
                     <div class="video-card-body">
-                      <h4 class="video-card-title">${escapeHtml(v.title)}</h4>
+                      ${v.accent ? `<span class="video-accent-pill">${escapeHtml(v.accent)}</span>` : ''}
+                      <h4 class="video-card-title ltr" dir="ltr" style="text-align:right;">${escapeHtml(v.title)}</h4>
                       <div class="video-card-channel">${escapeHtml(v.channel || '')}</div>
                       <div class="video-card-actions">
                         <button type="button" class="btn btn-primary btn-sm" data-play-video="${gIdx}:${vIdx}">▶ تشغيل هنا</button>
@@ -1377,7 +1386,7 @@ function renderGrammarList() {
           <div class="grammar-examples">${examplesHtml}</div>
 
           <div class="grammar-links-section">
-            <p class="grammar-links-title">${videos.length ? 'فيديوهات شرح مختارة للمنهج (تشغيل مباشر داخل التطبيق):' : 'شرح إضافي:'}</p>
+            <p class="grammar-links-title">${videos.length ? 'فيديوهات شرح القاعدة بصوت ناطقين أصليين (Native Speakers — نطق واضح):' : 'شرح إضافي:'}</p>
             ${videosHtml}
             <div class="search-links-row">
               ${
@@ -1419,6 +1428,176 @@ function renderGrammarList() {
     btn.addEventListener('click', () => {
       const [gIdx, vIdx] = btn.dataset.playVideo.split(':').map(Number);
       const video = grammarItems[gIdx]?.videos?.[vIdx];
+      if (video) openVideoModal(video);
+    });
+  });
+}
+
+/* ==========================================================================
+   ب-2) قسم المحادثة التفاعلي وفيديوهات الناطقين الأصليين
+   ========================================================================== */
+
+function speakLinePromise(text, rate, token) {
+  return new Promise((resolve) => {
+    if (token !== state.playbackToken || !('speechSynthesis' in window)) {
+      resolve();
+      return;
+    }
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = state.accent === 'uk' ? 'en-GB' : 'en-US';
+    u.rate = rate < 1 ? 0.72 : 0.94;
+    const voice = pickEnglishVoice(state.accent);
+    if (voice) u.voice = voice;
+    u.onend = () => resolve();
+    u.onerror = () => resolve();
+    window.speechSynthesis.speak(u);
+  });
+}
+
+async function playDialogueSequence(lines, rate = 1.0) {
+  stopListening();
+  stopAllPlayback();
+  const token = state.playbackToken;
+
+  for (let i = 0; i < lines.length; i += 1) {
+    if (token !== state.playbackToken) break;
+    document.querySelectorAll('.dialogue-line.is-active').forEach((elLine) => elLine.classList.remove('is-active'));
+    const lineEl = document.getElementById(`dialogueLine_${i}`);
+    if (lineEl) lineEl.classList.add('is-active');
+    await speakLinePromise(lines[i].en, rate, token);
+  }
+
+  document.querySelectorAll('.dialogue-line.is-active').forEach((elLine) => elLine.classList.remove('is-active'));
+}
+
+function renderConversationSection() {
+  const unit = getCurrentUnit();
+  if (!unit || !el.conversationContainer) return;
+
+  const conv = unit.conversation;
+  if (!conv) {
+    el.conversationContainer.innerHTML = `
+      <div class="empty-template-card">
+        <h3>هيكل المحادثة جاهز لـ ${escapeHtml(unit.number)}</h3>
+        <p>أضف حوار الوحدة وفيديوهات المحادثة في الحقل <code>conversation</code> داخل ملف <code>units_data.json</code> لتظهر هنا تلقائياً.</p>
+      </div>
+    `;
+    return;
+  }
+
+  const dialogue = conv.dialogue || [];
+  const videos = conv.videos || [];
+  const speakers = [...new Set(dialogue.map((d) => d.speaker))];
+
+  const dialogueHtml = dialogue
+    .map((line, idx) => {
+      const isSecond = speakers.indexOf(line.speaker) % 2 === 1;
+      return `
+        <div class="dialogue-line${isSecond ? ' speaker-b' : ''}" id="dialogueLine_${idx}">
+          <div class="grammar-example-text">
+            <span class="dialogue-speaker ltr" dir="ltr">${escapeHtml(line.speaker)}</span>
+            <p class="example-en ltr" dir="ltr">${escapeHtml(line.en)}</p>
+            <p class="example-ar">${escapeHtml(line.ar)}</p>
+          </div>
+          <div class="dialogue-line-actions">
+            <button type="button" class="icon-btn" data-conv-speak="${idx}" data-conv-rate="1" aria-label="استماع للجملة" title="استماع">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              </svg>
+            </button>
+            <button type="button" class="icon-btn" data-conv-speak="${idx}" data-conv-rate="0.75" aria-label="استماع بطيء" title="إبطاء 0.75x" style="font-size:0.7rem;font-weight:800;">
+              0.75x
+            </button>
+          </div>
+        </div>
+      `;
+    })
+    .join('');
+
+  const videosHtml = videos
+    .map(
+      (v, vIdx) => `
+        <div class="video-card">
+          <button
+            type="button"
+            class="video-thumb-btn"
+            data-play-conv-video="${vIdx}"
+            aria-label="تشغيل فيديو المحادثة: ${escapeHtml(v.title)}"
+          >
+            <img src="https://i.ytimg.com/vi/${escapeHtml(v.youtubeId)}/hqdefault.jpg" alt="" loading="lazy" />
+            <span class="video-play-badge">
+              <span class="video-play-circle">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <polygon points="6 4 20 12 6 20 6 4"/>
+                </svg>
+              </span>
+            </span>
+          </button>
+          <div class="video-card-body">
+            ${v.accent ? `<span class="video-accent-pill">${escapeHtml(v.accent)}</span>` : ''}
+            <h4 class="video-card-title ltr" dir="ltr" style="text-align:right;">${escapeHtml(v.title)}</h4>
+            <div class="video-card-channel">${escapeHtml(v.channel || '')}</div>
+            <div class="video-card-actions">
+              <button type="button" class="btn btn-primary btn-sm" data-play-conv-video="${vIdx}">▶ تشغيل هنا</button>
+              <a class="btn btn-outline btn-sm" href="${escapeHtml(v.url)}" target="_blank" rel="noopener noreferrer">يوتيوب ↗</a>
+            </div>
+          </div>
+        </div>
+      `
+    )
+    .join('');
+
+  el.conversationContainer.innerHTML = `
+    <article class="dialogue-card">
+      <div class="dialogue-header">
+        <div>
+          <h3 class="grammar-title-ar">${escapeHtml(conv.titleAr)}</h3>
+          <p class="grammar-title-en ltr" dir="ltr">${escapeHtml(conv.titleEn)}</p>
+        </div>
+        <div class="dialogue-controls">
+          <button type="button" class="btn btn-primary btn-sm" id="playFullDialogueBtn">▶ تشغيل المحادثة كاملة</button>
+          <button type="button" class="btn btn-outline btn-sm" id="playSlowDialogueBtn">إبطاء 0.75x</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="stopDialogueBtn">إيقاف</button>
+        </div>
+      </div>
+      <p class="grammar-explanation">${escapeHtml(conv.situationAr || '')}</p>
+      <div class="dialogue-lines">${dialogueHtml}</div>
+    </article>
+
+    ${
+      videos.length
+        ? `
+          <article class="dialogue-card">
+            <h3 class="grammar-title-ar" style="margin-bottom:6px;">فيديوهات محادثة حقيقية بصوت ناطقين أصليين (Native Speakers)</h3>
+            <p class="grammar-explanation" style="margin-bottom:14px;">اختر أي محادثة للاستماع للنطق الواضح والتدريب على الترديد (Shadowing):</p>
+            <div class="videos-grid">${videosHtml}</div>
+          </article>
+        `
+        : ''
+    }
+  `;
+
+  document.getElementById('playFullDialogueBtn')?.addEventListener('click', () => playDialogueSequence(dialogue, 1.0));
+  document.getElementById('playSlowDialogueBtn')?.addEventListener('click', () => playDialogueSequence(dialogue, 0.75));
+  document.getElementById('stopDialogueBtn')?.addEventListener('click', () => {
+    stopAllPlayback();
+    document.querySelectorAll('.dialogue-line.is-active').forEach((l) => l.classList.remove('is-active'));
+  });
+
+  el.conversationContainer.querySelectorAll('[data-conv-speak]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.convSpeak);
+      const rate = Number(btn.dataset.convRate || '1');
+      if (!dialogue[idx]) return;
+      stopListening();
+      stopAllPlayback();
+      speakWithTTS(dialogue[idx].en, rate, btn);
+    });
+  });
+
+  el.conversationContainer.querySelectorAll('[data-play-conv-video]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const video = videos[Number(btn.dataset.playConvVideo)];
       if (video) openVideoModal(video);
     });
   });
