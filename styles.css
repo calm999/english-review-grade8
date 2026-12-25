@@ -1533,6 +1533,58 @@ code {
    قسم القواعد وربط الكتاب
    ========================================================================== */
 
+.grammar-voice-bar {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.grammar-voice-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.grammar-voice-label {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--ink-primary);
+  white-space: nowrap;
+}
+
+.voice-select {
+  flex: 1 1 190px;
+  min-width: 0;
+  min-height: 38px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-page);
+  color: var(--ink-primary);
+  font-family: var(--font-ar);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.voice-select:focus {
+  outline: 2px solid rgba(15, 110, 110, 0.25);
+  border-color: var(--brand);
+}
+
+.grammar-voice-hint {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+  line-height: 1.55;
+}
+
 .grammar-list {
   display: flex;
   flex-direction: column;

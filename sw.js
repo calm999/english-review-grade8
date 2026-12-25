@@ -1,10 +1,10 @@
-const CACHE_NAME = 'en-review-g8-v8';
+const CACHE_NAME = 'en-review-g8-v9';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=8',
-  './app.js?v=8',
-  './units_data.json?v=8',
+  './styles.css?v=9',
+  './app.js?v=9',
+  './units_data.json?v=9',
   './manifest.json',
   './icon.svg'
 ];

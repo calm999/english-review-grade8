@@ -4,12 +4,13 @@
  */
 
 const STORAGE_KEY = 'en_review_g8_progress_v1';
-const DATA_URL = './units_data.json?v=8';
+const DATA_URL = './units_data.json?v=9';
 
 const SpeechRecognitionAPI =
   window.SpeechRecognition || window.webkitSpeechRecognition || null;
 
 const AUDIO_CACHE_KEY = 'en_review_g8_human_audio_v1';
+const ARABIC_VOICE_KEY = 'en_review_g8_ar_voice_v1';
 
 // حالة التطبيق المركزية
 const state = {
@@ -22,6 +23,7 @@ const state = {
   vocabSearch: '',
   accent: loadSavedAccent(),
   dialogueRate: loadSavedDialogueRate(),
+  arabicVoiceURI: loadSavedArabicVoiceURI(),
   humanAudioCache: loadHumanAudioCache(),
   playbackToken: 0,
   localBookMeta: null, // { name, size }
@@ -86,6 +88,10 @@ const el = {
   posFilterGroup: document.getElementById('posFilterGroup'),
   vocabMiniStats: document.getElementById('vocabMiniStats'),
   vocabList: document.getElementById('vocabList'),
+  grammarVoiceBar: document.getElementById('grammarVoiceBar'),
+  arabicVoiceSelect: document.getElementById('arabicVoiceSelect'),
+  testArabicVoiceBtn: document.getElementById('testArabicVoiceBtn'),
+  arabicVoiceHint: document.getElementById('arabicVoiceHint'),
   grammarList: document.getElementById('grammarList'),
   conversationContainer: document.getElementById('conversationContainer'),
   quizContainer: document.getElementById('quizContainer'),
@@ -1335,15 +1341,172 @@ function cleanArabicForSpeech(text) {
     .trim();
 }
 
-function pickArabicVoice() {
-  if (!('speechSynthesis' in window)) return null;
+function loadSavedArabicVoiceURI() {
+  try {
+    return localStorage.getItem(ARABIC_VOICE_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+function saveArabicVoiceURI(uri) {
+  state.arabicVoiceURI = uri || '';
+  try {
+    if (state.arabicVoiceURI) {
+      localStorage.setItem(ARABIC_VOICE_KEY, state.arabicVoiceURI);
+    } else {
+      localStorage.removeItem(ARABIC_VOICE_KEY);
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function scoreArabicVoice(voice) {
+  const lang = (voice.lang || '').toLowerCase();
+  const id = `${voice.name || ''} ${voice.voiceURI || ''}`.toLowerCase();
+  let score = 0;
+
+  // أولوية قصوى للصوت السعودي والخليجي والفصحى
+  if (/^ar-sa\b/.test(lang)) score += 120;
+  else if (/^ar-(ae|kw|qa|bh|om)\b/.test(lang)) score += 85;
+  else if (/^ar-(001|xa)\b/.test(lang) || lang === 'ar') score += 65;
+
+  // أسماء الأصوات السعودية / الخليجية / الفصحى المعروفة في الأنظمة المختلفة
+  if (/(zariyah|hamed|maged|majed|fatima|hamdan|amal|moaz|fahed|noura|laila|tarik|mariam)/i.test(id)) {
+    score += 90;
+  }
+
+  // أصوات Google Android الفصحى المحايدة (باستثناء arz المصري)
+  if (/\b(ard|arc|are|arm|arf|ene)\b|-(ard|arc|are|arm|arf)-/.test(id)) {
+    score += 35;
+  }
+
+  // تفضيل الأصوات الطبيعية/العصبية
+  if (/(natural|neural|online|enhanced|premium|google)/i.test(id)) {
+    score += 20;
+  }
+
+  // استبعاد أو تأخير اللهجات المصرية والسورية/الشامية والشمال أفريقية تلقائياً
+  if (/^ar-eg\b/.test(lang) || /(arz|salma|shakir|egypt)/i.test(id)) {
+    score -= 90;
+  } else if (/^ar-(sy|lb|jo|ps)\b/.test(lang) || /(amany|laith|rami|layla|sana|taim|syria|leban)/i.test(id)) {
+    score -= 85;
+  } else if (/^ar-(ma|dz|tn|ly|sd|iq|ye)\b/.test(lang)) {
+    score -= 40;
+  }
+
+  return score;
+}
+
+function getSortedArabicVoices() {
+  if (!('speechSynthesis' in window)) return [];
   const voices = window.speechSynthesis.getVoices() || [];
-  return (
-    voices.find((v) => /^ar-SA/i.test(v.lang) && /Google|Natural|Microsoft|Maged|Tarik/i.test(v.name)) ||
-    voices.find((v) => /^ar-SA/i.test(v.lang)) ||
-    voices.find((v) => /^ar/i.test(v.lang)) ||
-    null
-  );
+  return voices
+    .filter((v) => /^ar\b|^ar[-_]/i.test(v.lang || ''))
+    .sort((a, b) => scoreArabicVoice(b) - scoreArabicVoice(a));
+}
+
+function formatArabicVoiceLabel(voice, index) {
+  const lang = (voice.lang || '').toLowerCase();
+  const id = `${voice.name || ''} ${voice.voiceURI || ''}`.toLowerCase();
+  let region = 'عربي';
+  if (/^ar-sa\b/.test(lang)) region = 'السعودية (فصحى)';
+  else if (/^ar-ae\b/.test(lang)) region = 'الإمارات';
+  else if (/^ar-kw\b/.test(lang)) region = 'الكويت';
+  else if (/^ar-qa\b/.test(lang)) region = 'قطر';
+  else if (/^ar-bh\b/.test(lang)) region = 'البحرين';
+  else if (/^ar-om\b/.test(lang)) region = 'عُمان';
+  else if (/^ar-eg\b/.test(lang) || /(arz|salma|shakir)/i.test(id)) region = 'مصري';
+  else if (/^ar-sy\b/.test(lang)) region = 'سوري';
+  else if (/^ar-lb\b/.test(lang)) region = 'لبناني';
+  else if (/^ar-jo\b/.test(lang)) region = 'أردني';
+  else if (/^ar-iq\b/.test(lang)) region = 'عراقي';
+  else if (/^ar-(ma|dz|tn)\b/.test(lang)) region = 'مغاربي';
+  else if (/^ar-(001|xa)\b/.test(lang) || lang === 'ar') region = 'العربية الفصحى';
+
+  const cleanName = (voice.name || `صوت ${index + 1}`)
+    .replace(/^Microsoft\s+/i, '')
+    .replace(/\s+Online\s+\(Natural\)/i, ' (طبيعي)')
+    .replace(/\s*-\s*Arabic.*$/i, '')
+    .trim();
+
+  return `${region} — ${cleanName || `صوت ${index + 1}`}`;
+}
+
+function pickArabicVoice() {
+  const arabicVoices = getSortedArabicVoices();
+  if (!arabicVoices.length) return null;
+
+  if (state.arabicVoiceURI) {
+    const saved = arabicVoices.find((v) => v.voiceURI === state.arabicVoiceURI);
+    if (saved) return saved;
+  }
+  return arabicVoices[0];
+}
+
+function populateArabicVoiceSelect() {
+  if (!el.grammarVoiceBar || !el.arabicVoiceSelect) return;
+
+  if (!('speechSynthesis' in window)) {
+    el.grammarVoiceBar.classList.add('hidden');
+    return;
+  }
+  el.grammarVoiceBar.classList.remove('hidden');
+
+  const voices = getSortedArabicVoices();
+  if (!voices.length) {
+    el.arabicVoiceSelect.innerHTML = '<option value="">الصوت العربي الافتراضي في الجهاز</option>';
+    el.arabicVoiceSelect.disabled = true;
+    if (el.arabicVoiceHint) {
+      el.arabicVoiceHint.textContent =
+        'الأصوات العربية تُحمَّل من نظام الهاتف. للحصول على صوت سعودي/فصحى أوضح: حمّل حزمة الصوت العربية من إعدادات «تحويل النص إلى كلام» في هاتفك، أو افتح التطبيق بمتصفح Microsoft Edge (يدعم صوت حامد وزارية - السعودية).';
+    }
+    return;
+  }
+
+  el.arabicVoiceSelect.disabled = false;
+  const activeVoice = pickArabicVoice();
+  el.arabicVoiceSelect.innerHTML = voices
+    .map((v, idx) => {
+      const selected = activeVoice && v.voiceURI === activeVoice.voiceURI ? 'selected' : '';
+      return `<option value="${escapeHtml(v.voiceURI)}" ${selected}>${escapeHtml(formatArabicVoiceLabel(v, idx))}</option>`;
+    })
+    .join('');
+
+  if (el.arabicVoiceHint) {
+    const nonLevantineCount = voices.filter((v) => scoreArabicVoice(v) > 0).length;
+    if (nonLevantineCount > 0) {
+      el.arabicVoiceHint.textContent =
+        voices.length > 1
+          ? `تم ترتيب الأصوات المتاحة على جهازك (${voices.length} أصوات) مع إعطاء الأولوية للسعودي والفصحى أولاً.`
+          : 'تم اختيار الصوت الفصحى/السعودي المتاح على جهازك. لتجربة أصوات سعودية طبيعية إضافية (حامد وزارية) يمكنك فتح الرابط عبر Microsoft Edge.';
+    } else {
+      el.arabicVoiceHint.textContent =
+        'جهازك يحتوي حالياً على صوت بلهجة مصرية/شامية فقط. لإضافة صوت سعودي/فصحى: من إعدادات الهاتف ← تحويل النص إلى كلام (Google TTS) ← تثبيت البيانات الصوتية ← العربية، أو افتح التطبيق في متصفح Microsoft Edge.';
+    }
+  }
+}
+
+function testSelectedArabicVoice() {
+  if (!('speechSynthesis' in window)) {
+    showToast('متصفحك لا يدعم النطق الصوتي.');
+    return;
+  }
+  stopListening();
+  stopAllPlayback();
+  const token = state.playbackToken;
+  const arVoice = pickArabicVoice();
+  if (el.testArabicVoiceBtn) el.testArabicVoiceBtn.classList.add('is-playing');
+  speakUtterancePromise(
+    'مرحباً، هذا صوت شرح القواعد باللغة العربية الفصحى.',
+    arVoice?.lang || 'ar-SA',
+    0.96,
+    arVoice,
+    token
+  ).then(() => {
+    if (el.testArabicVoiceBtn) el.testArabicVoiceBtn.classList.remove('is-playing');
+  });
 }
 
 function speakUtterancePromise(text, lang, rate, voice, token) {
@@ -1386,7 +1549,13 @@ async function playGrammarLesson(grammarItem, triggerBtn = null) {
 
   // 2) قراءة الشرح بالعربية إن وُجد
   if (grammarItem.explanationAr) {
-    await speakUtterancePromise(cleanArabicForSpeech(grammarItem.explanationAr), 'ar-SA', 0.96, arVoice, token);
+    await speakUtterancePromise(
+      cleanArabicForSpeech(grammarItem.explanationAr),
+      arVoice?.lang || 'ar-SA',
+      0.96,
+      arVoice,
+      token
+    );
     if (token !== state.playbackToken) return;
     await waitMs(320);
   }
@@ -1405,6 +1574,7 @@ async function playGrammarLesson(grammarItem, triggerBtn = null) {
 function renderGrammarList() {
   const unit = getCurrentUnit();
   if (!unit) return;
+  populateArabicVoiceSelect();
   const grammarItems = unit.grammar || [];
 
   if (!grammarItems.length) {
@@ -2497,11 +2667,25 @@ function bindGlobalEvents() {
     renderVocabList();
   });
 
+  el.arabicVoiceSelect?.addEventListener('change', (e) => {
+    saveArabicVoiceURI(e.target.value);
+    testSelectedArabicVoice();
+  });
+
+  el.testArabicVoiceBtn?.addEventListener('click', () => {
+    if (el.testArabicVoiceBtn.classList.contains('is-playing')) {
+      stopAllPlayback();
+      return;
+    }
+    testSelectedArabicVoice();
+  });
+
   // تحميل أصوات المتصفح مسبقاً عند توفرها
   if ('speechSynthesis' in window) {
     window.speechSynthesis.getVoices();
     window.speechSynthesis.onvoiceschanged = () => {
       window.speechSynthesis.getVoices();
+      populateArabicVoiceSelect();
     };
   }
 }
