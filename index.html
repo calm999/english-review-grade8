@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0F6E6E" />
   <meta name="description" content="تطبيق ويب تفاعلي لمراجعة كتاب اللغة الإنجليزية والنطق للصف الثاني المتوسط (الوحدات 1 إلى 6) مع تدريب صوتي واختبارات فورية." />
-  <title>مراجعة الإنجليزية والنطق — الصف الثاني المتوسط</title>
+  <title>Super Goal 2 (تجريبي — v1.0) • مراجعة الإنجليزية والنطق</title>
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=9" />
+  <link rel="stylesheet" href="./styles.css?v=10" />
 </head>
 <body>
   <!-- الشريط العلوي -->
@@ -28,7 +28,10 @@
         <div class="brand" id="headerBrand">
           <img src="./icon.svg" alt="" class="brand-logo" width="36" height="36" />
           <div class="brand-text">
-            <span class="brand-title" id="brandTitle">مراجعة الإنجليزية والنطق</span>
+            <span class="brand-title" id="brandTitle">
+              <span class="brand-book-name ltr" dir="ltr" id="brandBookName">Super Goal 2</span>
+              <span class="beta-badge" id="brandEditionBadge">(تجريبي — v1.0)</span>
+            </span>
             <span class="brand-subtitle" id="brandGrade">الصف الثاني المتوسط</span>
           </div>
         </div>
@@ -315,13 +318,177 @@
     </div>
   </div>
 
+  <!-- نافذة إرسال ملاحظات (صوتياً أو كتابياً) -->
+  <div class="modal-backdrop hidden" id="feedbackModal" role="dialog" aria-modal="true" aria-labelledby="feedbackModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h2 id="feedbackModalTitle">إرسال ملاحظات للتعديل والتحسين</h2>
+          <p class="modal-subtitle">يمكنك كتابة ملاحظتك أو تسجيلها صوتياً وإرسالها عبر البريد الإلكتروني</p>
+        </div>
+        <button type="button" class="icon-btn" id="closeFeedbackBtn" aria-label="إغلاق">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body feedback-modal-body">
+        <div class="feedback-grid-2">
+          <div class="field-group">
+            <label for="feedbackTypeSelect" class="field-label">نوع الملاحظة:</label>
+            <select id="feedbackTypeSelect" class="voice-select">
+              <option value="اقتراح تعديل أو تحسين">اقتراح تعديل أو تحسين</option>
+              <option value="تصحيح نطق أو صوت">تصحيح نطق أو صوت</option>
+              <option value="تعديل في الصفحات أو المنهج">تعديل في الصفحات أو المنهج</option>
+              <option value="مشكلة تقنية في البرنامج">مشكلة تقنية في البرنامج</option>
+              <option value="ملاحظة عامة">ملاحظة عامة</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="feedbackUnitSelect" class="field-label">القسم / الوحدة:</label>
+            <select id="feedbackUnitSelect" class="voice-select">
+              <option value="عام (البرنامج بالكامل)">عام (البرنامج بالكامل)</option>
+              <option value="Unit 1">الوحدة 1 (Unit 1)</option>
+              <option value="Unit 2">الوحدة 2 (Unit 2)</option>
+              <option value="Unit 3">الوحدة 3 (Unit 3)</option>
+              <option value="Unit 4">الوحدة 4 (Unit 4)</option>
+              <option value="Unit 5">الوحدة 5 (Unit 5)</option>
+              <option value="Unit 6">الوحدة 6 (Unit 6)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="feedbackTextInput" class="field-label">الملاحظة الكتابية:</label>
+            <button type="button" class="btn btn-outline btn-sm" id="dictateFeedbackBtn">
+              🎤 إملاء صوتي إلى نص
+            </button>
+          </div>
+          <textarea
+            id="feedbackTextInput"
+            class="text-input feedback-textarea"
+            rows="4"
+            placeholder="اكتب ملاحظتك أو التعديل الذي تريده هنا... أو اضغط «إملاء صوتي» للتحدث بالعربية"
+          ></textarea>
+        </div>
+
+        <div class="voice-recorder-box">
+          <div class="voice-recorder-head">
+            <span class="field-label">أو سجّل ملاحظة صوتية مباشرة:</span>
+            <span class="record-timer hidden ltr" dir="ltr" id="voiceRecordTimer">00:00</span>
+          </div>
+          <div class="voice-recorder-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="recordVoiceNoteBtn">
+              🎙️ بدء تسجيل صوتي
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm hidden" id="downloadVoiceNoteBtn">
+              ⬇️ تحميل التسجيل
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm hidden" id="clearVoiceNoteBtn">
+              🗑️ حذف التسجيل
+            </button>
+          </div>
+          <div class="voice-note-preview hidden" id="voiceNotePreview">
+            <audio id="voiceNoteAudio" controls></audio>
+          </div>
+          <p class="voice-recorder-hint" id="voiceNoteHint">
+            عند إرسال تسجيل صوتي عبر البريد الإلكتروني: يمكنك مشاركته مباشرة من الجوال أو إرفاق ملف التسجيل الذي يُحمَّل تلقائياً في رسالة البريد.
+          </p>
+        </div>
+
+        <div class="feedback-submit-row">
+          <button type="button" class="btn btn-primary" id="sendFeedbackEmailBtn">
+            ✉️ إرسال بالبريد الإلكتروني
+          </button>
+          <button type="button" class="btn btn-secondary hidden" id="shareFeedbackNativeBtn">
+            📤 مشاركة مع التسجيل الصوتي
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة تقييم البرنامج (1 إلى 5) -->
+  <div class="modal-backdrop hidden" id="ratingModal" role="dialog" aria-modal="true" aria-labelledby="ratingModalTitle">
+    <div class="modal-sheet rating-modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h2 id="ratingModalTitle">اضغط هنا إذا أعجبك البرنامج</h2>
+          <p class="modal-subtitle">قيّم تجربتك مع البرنامج من 1 إلى 5 نجوم</p>
+        </div>
+        <button type="button" class="icon-btn" id="closeRatingBtn" aria-label="إغلاق">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body rating-modal-body">
+        <div class="star-rating-row" id="starRatingRow" role="radiogroup" aria-label="تقييم البرنامج من 1 إلى 5">
+          <button type="button" class="star-btn" data-star="1" role="radio" aria-checked="false" aria-label="1 من 5">
+            <span class="star-glyph" aria-hidden="true">★</span>
+            <span class="star-num">1</span>
+          </button>
+          <button type="button" class="star-btn" data-star="2" role="radio" aria-checked="false" aria-label="2 من 5">
+            <span class="star-glyph" aria-hidden="true">★</span>
+            <span class="star-num">2</span>
+          </button>
+          <button type="button" class="star-btn" data-star="3" role="radio" aria-checked="false" aria-label="3 من 5">
+            <span class="star-glyph" aria-hidden="true">★</span>
+            <span class="star-num">3</span>
+          </button>
+          <button type="button" class="star-btn" data-star="4" role="radio" aria-checked="false" aria-label="4 من 5">
+            <span class="star-glyph" aria-hidden="true">★</span>
+            <span class="star-num">4</span>
+          </button>
+          <button type="button" class="star-btn" data-star="5" role="radio" aria-checked="false" aria-label="5 من 5">
+            <span class="star-glyph" aria-hidden="true">★</span>
+            <span class="star-num">5</span>
+          </button>
+        </div>
+
+        <p class="rating-label-text" id="ratingLabelText">اختر عدد النجوم من 1 إلى 5</p>
+
+        <div class="field-group">
+          <label for="ratingCommentInput" class="field-label">تعليق إضافي (اختياري):</label>
+          <textarea
+            id="ratingCommentInput"
+            class="text-input feedback-textarea"
+            rows="2"
+            placeholder="ما أكثر شيء أعجبك أو تتمنى إضافته؟"
+          ></textarea>
+        </div>
+
+        <div class="feedback-submit-row">
+          <button type="button" class="btn btn-primary" id="sendRatingEmailBtn">
+            ✉️ إرسال التقييم بالبريد الإلكتروني
+          </button>
+          <button type="button" class="btn btn-outline" id="saveRatingOnlyBtn">
+            حفظ التقييم فقط
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- إشعار عائم مختصر -->
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
   <footer class="app-footer container">
-    <p>مبني خصيصاً لطلبة الصف الثاني المتوسط • يُحفظ تقدمك تلقائياً على جهازك (LocalStorage)</p>
+    <div class="footer-actions-card">
+      <button type="button" class="btn btn-outline footer-action-btn" id="openFeedbackBtn">
+        <span>💬 إرسال ملاحظات</span>
+      </button>
+      <button type="button" class="btn btn-secondary footer-action-btn footer-rate-btn" id="openRatingBtn">
+        <span>⭐ اضغط هنا إذا أعجبك البرنامج</span>
+        <span class="footer-rating-badge hidden ltr" dir="ltr" id="footerRatingBadge">5 / 5 ★</span>
+      </button>
+    </div>
+    <p class="footer-meta-text" id="footerMetaText">Super Goal 2 (تجريبي — v1.0) • الصف الثاني المتوسط • يُحفظ تقدمك تلقائياً على جهازك</p>
   </footer>
 
-  <script src="./app.js?v=9" defer></script>
+  <script src="./app.js?v=10" defer></script>
 </body>
 </html>

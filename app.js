@@ -4,13 +4,15 @@
  */
 
 const STORAGE_KEY = 'en_review_g8_progress_v1';
-const DATA_URL = './units_data.json?v=9';
+const DATA_URL = './units_data.json?v=10';
 
 const SpeechRecognitionAPI =
   window.SpeechRecognition || window.webkitSpeechRecognition || null;
 
 const AUDIO_CACHE_KEY = 'en_review_g8_human_audio_v1';
 const ARABIC_VOICE_KEY = 'en_review_g8_ar_voice_v1';
+const RATING_STORAGE_KEY = 'en_review_g8_rating_v1';
+const FEEDBACK_LOG_KEY = 'en_review_g8_feedback_log_v1';
 
 // حالة التطبيق المركزية
 const state = {
@@ -33,7 +35,17 @@ const state = {
   listeningWordId: null,
   pronunciationFeedback: {}, // { [wordId]: { status, heard, message } }
   quizState: null,
-  toastTimer: null
+  toastTimer: null,
+  // حالة نافذة الملاحظات والتسجيل الصوتي والتقييم
+  feedbackRecorder: null,
+  feedbackStream: null,
+  feedbackChunks: [],
+  feedbackAudioBlob: null,
+  feedbackAudioUrl: null,
+  feedbackRecordTimer: null,
+  feedbackRecordSeconds: 0,
+  feedbackDictation: null,
+  selectedRating: 0
 };
 
 // عناصر DOM الرئيسية
@@ -46,6 +58,8 @@ const el = {
   backHomeBtn: document.getElementById('backHomeBtn'),
   headerBrand: document.getElementById('headerBrand'),
   brandTitle: document.getElementById('brandTitle'),
+  brandBookName: document.getElementById('brandBookName'),
+  brandEditionBadge: document.getElementById('brandEditionBadge'),
   brandGrade: document.getElementById('brandGrade'),
   openResourcesBtn: document.getElementById('openResourcesBtn'),
 
@@ -119,6 +133,35 @@ const el = {
   videoModalIframe: document.getElementById('videoModalIframe'),
   videoModalExternalLink: document.getElementById('videoModalExternalLink'),
   closeVideoModalBtn: document.getElementById('closeVideoModalBtn'),
+
+  openFeedbackBtn: document.getElementById('openFeedbackBtn'),
+  openRatingBtn: document.getElementById('openRatingBtn'),
+  footerRatingBadge: document.getElementById('footerRatingBadge'),
+  footerMetaText: document.getElementById('footerMetaText'),
+
+  feedbackModal: document.getElementById('feedbackModal'),
+  closeFeedbackBtn: document.getElementById('closeFeedbackBtn'),
+  feedbackTypeSelect: document.getElementById('feedbackTypeSelect'),
+  feedbackUnitSelect: document.getElementById('feedbackUnitSelect'),
+  feedbackTextInput: document.getElementById('feedbackTextInput'),
+  dictateFeedbackBtn: document.getElementById('dictateFeedbackBtn'),
+  recordVoiceNoteBtn: document.getElementById('recordVoiceNoteBtn'),
+  voiceRecordTimer: document.getElementById('voiceRecordTimer'),
+  downloadVoiceNoteBtn: document.getElementById('downloadVoiceNoteBtn'),
+  clearVoiceNoteBtn: document.getElementById('clearVoiceNoteBtn'),
+  voiceNotePreview: document.getElementById('voiceNotePreview'),
+  voiceNoteAudio: document.getElementById('voiceNoteAudio'),
+  voiceNoteHint: document.getElementById('voiceNoteHint'),
+  sendFeedbackEmailBtn: document.getElementById('sendFeedbackEmailBtn'),
+  shareFeedbackNativeBtn: document.getElementById('shareFeedbackNativeBtn'),
+
+  ratingModal: document.getElementById('ratingModal'),
+  closeRatingBtn: document.getElementById('closeRatingBtn'),
+  starRatingRow: document.getElementById('starRatingRow'),
+  ratingLabelText: document.getElementById('ratingLabelText'),
+  ratingCommentInput: document.getElementById('ratingCommentInput'),
+  sendRatingEmailBtn: document.getElementById('sendRatingEmailBtn'),
+  saveRatingOnlyBtn: document.getElementById('saveRatingOnlyBtn'),
 
   toast: document.getElementById('toast')
 };
@@ -2488,6 +2531,434 @@ function closeResourcesModal() {
 }
 
 /* ==========================================================================
+   نافذة إرسال الملاحظات (كتابي + إملاء صوتي + تسجيل صوتي) ونافذة التقييم (1-5)
+   ========================================================================== */
+
+const RATING_LABELS = {
+  1: '1 / 5 — يحتاج تحسيناً كبيراً',
+  2: '2 / 5 — مقبول ويمكن تطويره',
+  3: '3 / 5 — جيد ومفيد',
+  4: '4 / 5 — ممتاز جداً',
+  5: '5 / 5 — رائع جداً! شكراً لك ⭐'
+};
+
+function getAppVersionLabel() {
+  const title = state.data?.meta?.appTitleAr || 'Super Goal 2';
+  const badge = state.data?.meta?.editionBadgeAr || '(تجريبي — v1.0)';
+  return `${title} ${badge}`;
+}
+
+function getFeedbackEmail() {
+  return (state.data?.meta?.feedbackEmail || '').trim();
+}
+
+function formatTimerMMSS(totalSeconds) {
+  const mins = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+  const secs = String(totalSeconds % 60).padStart(2, '0');
+  return `${mins}:${secs}`;
+}
+
+function getVoiceNoteFile() {
+  if (!state.feedbackAudioBlob) return null;
+  const mime = state.feedbackAudioBlob.type || 'audio/webm';
+  const ext = mime.includes('mp4') ? 'm4a' : mime.includes('ogg') ? 'ogg' : 'webm';
+  const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+  return new File([state.feedbackAudioBlob], `super-goal-2-voice-note-${stamp}.${ext}`, { type: mime });
+}
+
+function triggerDownloadVoiceNote() {
+  const file = getVoiceNoteFile();
+  if (!file || !state.feedbackAudioUrl) return null;
+  const a = document.createElement('a');
+  a.href = state.feedbackAudioUrl;
+  a.download = file.name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  return file.name;
+}
+
+function updateVoiceNoteUI() {
+  const hasAudio = Boolean(state.feedbackAudioBlob && state.feedbackAudioUrl);
+  el.voiceNotePreview?.classList.toggle('hidden', !hasAudio);
+  el.downloadVoiceNoteBtn?.classList.toggle('hidden', !hasAudio);
+  el.clearVoiceNoteBtn?.classList.toggle('hidden', !hasAudio);
+
+  if (el.shareFeedbackNativeBtn) {
+    let canShareFiles = false;
+    if (hasAudio && navigator.share && navigator.canShare) {
+      try {
+        const testFile = getVoiceNoteFile();
+        canShareFiles = Boolean(testFile && navigator.canShare({ files: [testFile] }));
+      } catch {
+        canShareFiles = false;
+      }
+    }
+    el.shareFeedbackNativeBtn.classList.toggle('hidden', !canShareFiles);
+  }
+}
+
+function clearVoiceNoteRecording() {
+  if (state.feedbackAudioUrl) {
+    URL.revokeObjectURL(state.feedbackAudioUrl);
+    state.feedbackAudioUrl = null;
+  }
+  state.feedbackAudioBlob = null;
+  state.feedbackChunks = [];
+  if (el.voiceNoteAudio) el.voiceNoteAudio.src = '';
+  el.voiceRecordTimer?.classList.add('hidden');
+  updateVoiceNoteUI();
+}
+
+function stopVoiceNoteRecorder() {
+  if (state.feedbackRecordTimer) {
+    clearInterval(state.feedbackRecordTimer);
+    state.feedbackRecordTimer = null;
+  }
+  if (state.feedbackRecorder && state.feedbackRecorder.state !== 'inactive') {
+    try {
+      state.feedbackRecorder.stop();
+    } catch {
+      // ignore
+    }
+  }
+  if (state.feedbackStream) {
+    state.feedbackStream.getTracks().forEach((t) => t.stop());
+    state.feedbackStream = null;
+  }
+  if (el.recordVoiceNoteBtn) {
+    el.recordVoiceNoteBtn.classList.remove('btn-recording');
+    el.recordVoiceNoteBtn.textContent = '🎙️ بدء تسجيل صوتي';
+  }
+}
+
+async function toggleVoiceNoteRecording() {
+  if (state.feedbackRecorder && state.feedbackRecorder.state === 'recording') {
+    stopVoiceNoteRecorder();
+    return;
+  }
+
+  if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+    showToast('متصفحك لا يدعم تسجيل الصوت المباشر. يمكنك استخدام زر «إملاء صوتي إلى نص» أو الكتابة.');
+    return;
+  }
+
+  stopAllPlayback();
+  stopFeedbackDictation();
+  clearVoiceNoteRecording();
+
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    state.feedbackStream = stream;
+    state.feedbackChunks = [];
+
+    const preferredTypes = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+    const supportedType = preferredTypes.find((t) => MediaRecorder.isTypeSupported?.(t)) || '';
+    const recorder = supportedType ? new MediaRecorder(stream, { mimeType: supportedType }) : new MediaRecorder(stream);
+    state.feedbackRecorder = recorder;
+
+    recorder.ondataavailable = (e) => {
+      if (e.data && e.data.size > 0) state.feedbackChunks.push(e.data);
+    };
+
+    recorder.onstop = () => {
+      if (state.feedbackChunks.length) {
+        const blob = new Blob(state.feedbackChunks, { type: recorder.mimeType || 'audio/webm' });
+        state.feedbackAudioBlob = blob;
+        state.feedbackAudioUrl = URL.createObjectURL(blob);
+        if (el.voiceNoteAudio) el.voiceNoteAudio.src = state.feedbackAudioUrl;
+        updateVoiceNoteUI();
+        showToast('تم حفظ التسجيل الصوتي ✓ يمكنك الاستماع له أو إرساله الآن.');
+      }
+      state.feedbackRecorder = null;
+    };
+
+    recorder.start();
+    state.feedbackRecordSeconds = 0;
+    if (el.voiceRecordTimer) {
+      el.voiceRecordTimer.textContent = '00:00';
+      el.voiceRecordTimer.classList.remove('hidden');
+    }
+    if (el.recordVoiceNoteBtn) {
+      el.recordVoiceNoteBtn.classList.add('btn-recording');
+      el.recordVoiceNoteBtn.textContent = '⏹ إيقاف التسجيل';
+    }
+    state.feedbackRecordTimer = setInterval(() => {
+      state.feedbackRecordSeconds += 1;
+      if (el.voiceRecordTimer) {
+        el.voiceRecordTimer.textContent = formatTimerMMSS(state.feedbackRecordSeconds);
+      }
+      if (state.feedbackRecordSeconds >= 120) {
+        stopVoiceNoteRecorder();
+        showToast('تم إيقاف التسجيل تلقائياً عند دقيقتين.');
+      }
+    }, 1000);
+  } catch (err) {
+    console.warn('Voice note recording failed:', err);
+    stopVoiceNoteRecorder();
+    showToast('تعذر الوصول إلى الميكروفون. يرجى السماح بإذن الميكروفون في المتصفح.');
+  }
+}
+
+function stopFeedbackDictation() {
+  if (state.feedbackDictation) {
+    try {
+      state.feedbackDictation.abort();
+    } catch {
+      // ignore
+    }
+    state.feedbackDictation = null;
+  }
+  if (el.dictateFeedbackBtn) {
+    el.dictateFeedbackBtn.classList.remove('btn-recording');
+    el.dictateFeedbackBtn.textContent = '🎤 إملاء صوتي إلى نص';
+  }
+}
+
+function toggleFeedbackDictation() {
+  if (state.feedbackDictation) {
+    stopFeedbackDictation();
+    return;
+  }
+  if (!SpeechRecognitionAPI) {
+    showToast('متصفحك لا يدعم الإملاء الصوتي إلى نص. يمكنك استخدام زر «بدء تسجيل صوتي» أو الكتابة.');
+    return;
+  }
+
+  stopAllPlayback();
+  stopListening();
+
+  const rec = new SpeechRecognitionAPI();
+  rec.lang = 'ar-SA';
+  rec.interimResults = false;
+  rec.continuous = false;
+  state.feedbackDictation = rec;
+
+  if (el.dictateFeedbackBtn) {
+    el.dictateFeedbackBtn.classList.add('btn-recording');
+    el.dictateFeedbackBtn.textContent = '⏹ جاري الاستماع...';
+  }
+
+  rec.onresult = (event) => {
+    const transcript = (event.results?.[0]?.[0]?.transcript || '').trim();
+    if (transcript && el.feedbackTextInput) {
+      const current = el.feedbackTextInput.value.trim();
+      el.feedbackTextInput.value = current ? `${current}\n${transcript}` : transcript;
+      showToast('تم تحويل كلامك إلى نص ✓');
+    }
+  };
+
+  rec.onerror = () => {
+    showToast('تعذر التقاط الصوت. تأكد من إذن الميكروفون وتحدث بوضوح.');
+    stopFeedbackDictation();
+  };
+
+  rec.onend = () => {
+    stopFeedbackDictation();
+  };
+
+  try {
+    rec.start();
+  } catch {
+    stopFeedbackDictation();
+  }
+}
+
+function saveFeedbackToLocalLog(entry) {
+  try {
+    const raw = localStorage.getItem(FEEDBACK_LOG_KEY);
+    const list = raw ? JSON.parse(raw) : [];
+    list.unshift({ ...entry, createdAt: new Date().toISOString() });
+    localStorage.setItem(FEEDBACK_LOG_KEY, JSON.stringify(list.slice(0, 30)));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function buildFeedbackEmailPayload(audioFilename = '') {
+  const type = el.feedbackTypeSelect?.value || 'ملاحظة عامة';
+  const unitLabel = el.feedbackUnitSelect?.value || 'عام (البرنامج بالكامل)';
+  const text = (el.feedbackTextInput?.value || '').trim();
+  const appVer = getAppVersionLabel();
+
+  const subject = `[${appVer}] ${type} — ${unitLabel}`;
+  const lines = [
+    `البرنامج: ${appVer}`,
+    `نوع الملاحظة: ${type}`,
+    `القسم / الوحدة: ${unitLabel}`,
+    ''
+  ];
+  if (text) {
+    lines.push('الملاحظة الكتابية:', text, '');
+  }
+  if (audioFilename) {
+    lines.push(`ملاحظة صوتية مرفقة: ${audioFilename}`, '(يرجى إرفاق ملف التسجيل الصوتي الذي تم تحميله مع هذه الرسالة)', '');
+  }
+  return { subject, body: lines.join('\n') };
+}
+
+function openMailtoLink(subject, body) {
+  const to = getFeedbackEmail();
+  const href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  window.location.href = href;
+}
+
+function submitFeedbackViaEmail() {
+  const text = (el.feedbackTextInput?.value || '').trim();
+  const hasAudio = Boolean(state.feedbackAudioBlob);
+  if (!text && !hasAudio) {
+    showToast('يرجى كتابة ملاحظتك أو تسجيل ملاحظة صوتية أولاً.');
+    return;
+  }
+
+  let downloadedName = '';
+  if (hasAudio) {
+    downloadedName = triggerDownloadVoiceNote() || 'voice-note.webm';
+  }
+
+  const payload = buildFeedbackEmailPayload(downloadedName);
+  saveFeedbackToLocalLog({
+    type: el.feedbackTypeSelect?.value,
+    unit: el.feedbackUnitSelect?.value,
+    text,
+    hasAudio
+  });
+
+  openMailtoLink(payload.subject, payload.body);
+  showToast(
+    hasAudio
+      ? 'تم تحميل التسجيل الصوتي وفتح البريد — أرفق الملف الصوتي واضغط إرسال ✓'
+      : 'تم فتح تطبيق البريد لإرسال ملاحظتك ✓'
+  );
+}
+
+async function shareFeedbackWithVoiceNote() {
+  const file = getVoiceNoteFile();
+  if (!file || !navigator.share) return;
+  const payload = buildFeedbackEmailPayload(file.name);
+  saveFeedbackToLocalLog({
+    type: el.feedbackTypeSelect?.value,
+    unit: el.feedbackUnitSelect?.value,
+    text: (el.feedbackTextInput?.value || '').trim(),
+    hasAudio: true
+  });
+  try {
+    await navigator.share({
+      title: payload.subject,
+      text: payload.body,
+      files: [file]
+    });
+    showToast('تمت مشاركة الملاحظة والتسجيل الصوتي ✓');
+  } catch (err) {
+    if (err?.name !== 'AbortError') {
+      submitFeedbackViaEmail();
+    }
+  }
+}
+
+function openFeedbackModal() {
+  if (el.feedbackUnitSelect) {
+    if (state.currentUnitId) {
+      el.feedbackUnitSelect.value = `Unit ${state.currentUnitId}`;
+    } else {
+      el.feedbackUnitSelect.value = 'عام (البرنامج بالكامل)';
+    }
+  }
+  updateVoiceNoteUI();
+  el.feedbackModal?.classList.remove('hidden');
+}
+
+function closeFeedbackModal() {
+  stopVoiceNoteRecorder();
+  stopFeedbackDictation();
+  el.feedbackModal?.classList.add('hidden');
+}
+
+function loadSavedRating() {
+  try {
+    const raw = localStorage.getItem(RATING_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function updateFooterRatingBadge() {
+  if (!el.footerRatingBadge) return;
+  const saved = loadSavedRating();
+  if (saved && saved.stars >= 1 && saved.stars <= 5) {
+    el.footerRatingBadge.textContent = `${saved.stars} / 5 ★`;
+    el.footerRatingBadge.classList.remove('hidden');
+  } else {
+    el.footerRatingBadge.classList.add('hidden');
+  }
+}
+
+function setSelectedStars(stars) {
+  state.selectedRating = stars;
+  el.starRatingRow?.querySelectorAll('[data-star]').forEach((btn) => {
+    const val = Number(btn.dataset.star);
+    const active = val <= stars;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-checked', String(val === stars));
+  });
+  if (el.ratingLabelText) {
+    el.ratingLabelText.textContent = RATING_LABELS[stars] || 'اختر عدد النجوم من 1 إلى 5';
+  }
+}
+
+function openRatingModal() {
+  const saved = loadSavedRating();
+  setSelectedStars(saved?.stars || 0);
+  if (el.ratingCommentInput) {
+    el.ratingCommentInput.value = saved?.comment || '';
+  }
+  el.ratingModal?.classList.remove('hidden');
+}
+
+function closeRatingModal() {
+  el.ratingModal?.classList.add('hidden');
+}
+
+function saveRatingLocal(stars, comment) {
+  try {
+    localStorage.setItem(
+      RATING_STORAGE_KEY,
+      JSON.stringify({ stars, comment, updatedAt: new Date().toISOString() })
+    );
+  } catch {
+    // ignore
+  }
+  updateFooterRatingBadge();
+}
+
+function submitRating(sendEmail = false) {
+  const stars = state.selectedRating;
+  if (!stars || stars < 1 || stars > 5) {
+    showToast('اختر تقييمك من 1 إلى 5 نجوم أولاً ⭐');
+    return;
+  }
+  const comment = (el.ratingCommentInput?.value || '').trim();
+  saveRatingLocal(stars, comment);
+
+  if (sendEmail) {
+    const appVer = getAppVersionLabel();
+    const starIcons = '★'.repeat(stars) + '☆'.repeat(5 - stars);
+    const subject = `[${appVer}] تقييم البرنامج: ${stars} من 5`;
+    const body = [
+      `البرنامج: ${appVer}`,
+      `التقييم: ${starIcons} (${stars} من 5)`,
+      comment ? `\nتعليق المستخدم:\n${comment}` : ''
+    ].join('\n');
+    openMailtoLink(subject, body);
+    showToast(`شكراً لتقييمك (${stars}/5)! تم فتح البريد لإرسال التقييم ⭐`);
+  } else {
+    showToast(`شكراً لك! تم حفظ تقييمك (${stars} من 5) ⭐`);
+  }
+  closeRatingModal();
+}
+
+/* ==========================================================================
    التهيئة وربط الأحداث العامة
    ========================================================================== */
 
@@ -2503,9 +2974,18 @@ async function loadAppData() {
     const data = await res.json();
     state.data = data;
 
-    if (data.meta?.appTitleAr) el.brandTitle.textContent = data.meta.appTitleAr;
+    if (data.meta?.appTitleAr && el.brandBookName) {
+      el.brandBookName.textContent = data.meta.appTitleAr;
+    }
+    if (data.meta?.editionBadgeAr && el.brandEditionBadge) {
+      el.brandEditionBadge.textContent = data.meta.editionBadgeAr;
+    }
     if (data.meta?.gradeAr) el.brandGrade.textContent = data.meta.gradeAr;
     if (data.meta?.subtitleAr) el.heroSubtitle.textContent = data.meta.subtitleAr;
+    if (el.footerMetaText) {
+      el.footerMetaText.textContent = `${getAppVersionLabel()} • الصف الثاني المتوسط • يُحفظ تقدمك تلقائياً على جهازك`;
+    }
+    updateFooterRatingBadge();
 
     el.loadingState.classList.add('hidden');
     showHome();
@@ -2534,10 +3014,41 @@ function bindGlobalEvents() {
     if (e.target === el.videoModal) closeVideoModal();
   });
 
+  el.openFeedbackBtn?.addEventListener('click', openFeedbackModal);
+  el.closeFeedbackBtn?.addEventListener('click', closeFeedbackModal);
+  el.feedbackModal?.addEventListener('click', (e) => {
+    if (e.target === el.feedbackModal) closeFeedbackModal();
+  });
+  el.dictateFeedbackBtn?.addEventListener('click', toggleFeedbackDictation);
+  el.recordVoiceNoteBtn?.addEventListener('click', toggleVoiceNoteRecording);
+  el.downloadVoiceNoteBtn?.addEventListener('click', () => {
+    triggerDownloadVoiceNote();
+    showToast('تم تحميل ملف التسجيل الصوتي ✓');
+  });
+  el.clearVoiceNoteBtn?.addEventListener('click', () => {
+    clearVoiceNoteRecording();
+    showToast('تم حذف التسجيل الصوتي.');
+  });
+  el.sendFeedbackEmailBtn?.addEventListener('click', submitFeedbackViaEmail);
+  el.shareFeedbackNativeBtn?.addEventListener('click', shareFeedbackWithVoiceNote);
+
+  el.openRatingBtn?.addEventListener('click', openRatingModal);
+  el.closeRatingBtn?.addEventListener('click', closeRatingModal);
+  el.ratingModal?.addEventListener('click', (e) => {
+    if (e.target === el.ratingModal) closeRatingModal();
+  });
+  el.starRatingRow?.querySelectorAll('[data-star]').forEach((btn) => {
+    btn.addEventListener('click', () => setSelectedStars(Number(btn.dataset.star)));
+  });
+  el.sendRatingEmailBtn?.addEventListener('click', () => submitRating(true));
+  el.saveRatingOnlyBtn?.addEventListener('click', () => submitRating(false));
+
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       if (!el.resourcesModal.classList.contains('hidden')) closeResourcesModal();
       if (el.videoModal && !el.videoModal.classList.contains('hidden')) closeVideoModal();
+      if (el.feedbackModal && !el.feedbackModal.classList.contains('hidden')) closeFeedbackModal();
+      if (el.ratingModal && !el.ratingModal.classList.contains('hidden')) closeRatingModal();
     }
   });
 

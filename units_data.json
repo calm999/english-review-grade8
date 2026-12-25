@@ -1,9 +1,11 @@
 {
   "meta": {
-    "appTitleAr": "مراجعة الإنجليزية والنطق",
+    "appTitleAr": "Super Goal 2",
+    "editionBadgeAr": "(تجريبي — v1.0)",
     "gradeAr": "الصف الثاني المتوسط",
     "subtitleAr": "الوحدات من 1 إلى 6 • المفردات، النطق، القواعد، والاختبارات",
-    "version": "1.0.0"
+    "version": "1.0",
+    "feedbackEmail": ""
   },
   "bookTitle": "كتاب اللغة الإنجليزية - الصف الثاني المتوسط (Super Goal 2)",
   "bookUrl": "",
