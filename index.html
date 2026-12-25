@@ -176,7 +176,11 @@
         <div class="vocab-toolbar" id="vocabToolbar">
           <div class="vocab-search-row">
             <input type="search" id="vocabSearchInput" class="text-input" placeholder="ابحث عن كلمة بالإنجليزية أو معناها بالعربية..." aria-label="بحث في مفردات الوحدة" />
-            <div class="vocab-mini-stats" id="vocabMiniStats"></div>
+            <div class="accent-bar" role="group" aria-label="لهجة النطق البشري">
+              <span class="accent-label" id="audioSourceLabel">صوت ناطق أصلي:</span>
+              <button type="button" class="accent-pill active" data-accent="us">أمريكي US</button>
+              <button type="button" class="accent-pill" data-accent="uk">بريطاني UK</button>
+            </div>
           </div>
           <div class="vocab-filters-stack">
             <div class="filter-group" role="group" aria-label="تصفية حسب التقدم">
@@ -185,8 +189,9 @@
               <button type="button" class="filter-pill" data-filter="saved">المحفوظة</button>
               <button type="button" class="filter-pill" data-filter="pronounced">المتقن نطقها</button>
             </div>
-            <div class="filter-group hidden" id="posFilterGroup" role="group" aria-label="تصفية حسب نوع الكلمة"></div>
+            <div class="vocab-mini-stats" id="vocabMiniStats"></div>
           </div>
+          <div class="filter-group hidden" id="posFilterGroup" role="group" aria-label="تصفية حسب نوع الكلمة"></div>
         </div>
 
         <div class="vocab-list" id="vocabList"></div>
@@ -251,6 +256,36 @@
           <p class="resource-desc">الوصول السريع للملف الصوتي لكل وحدة عبر الحقل <code>audioTrackUrl</code> داخل ملف <code>units_data.json</code>:</p>
           <div class="unit-audio-list" id="modalUnitAudioList"></div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة تشغيل فيديو الشرح داخل التطبيق -->
+  <div class="modal-backdrop hidden" id="videoModal" role="dialog" aria-modal="true" aria-labelledby="videoModalTitle">
+    <div class="modal-sheet video-modal-sheet">
+      <div class="modal-header">
+        <div style="min-width:0;">
+          <h2 id="videoModalTitle">شرح القاعدة بالفيديو</h2>
+          <p class="modal-subtitle" id="videoModalChannel"></p>
+        </div>
+        <button type="button" class="icon-btn" id="closeVideoModalBtn" aria-label="إغلاق الفيديو">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="video-frame-wrap">
+        <iframe
+          id="videoModalIframe"
+          src=""
+          title="فيديو شرح القاعدة"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+        ></iframe>
+      </div>
+      <div class="video-modal-footer">
+        <span class="video-modal-hint">إذا لم يعمل المشغّل المدمج في هذا الفيديو، يمكنك فتحه مباشرة في يوتيوب:</span>
+        <a id="videoModalExternalLink" class="btn btn-secondary btn-sm" href="#" target="_blank" rel="noopener noreferrer">فتح في يوتيوب ↗</a>
       </div>
     </div>
   </div>

@@ -9,6 +9,8 @@ const DATA_URL = './units_data.json';
 const SpeechRecognitionAPI =
   window.SpeechRecognition || window.webkitSpeechRecognition || null;
 
+const AUDIO_CACHE_KEY = 'en_review_g8_human_audio_v1';
+
 // حالة التطبيق المركزية
 const state = {
   data: null,
@@ -18,6 +20,9 @@ const state = {
   vocabFilter: 'all',
   vocabPosFilter: 'all',
   vocabSearch: '',
+  accent: loadSavedAccent(),
+  humanAudioCache: loadHumanAudioCache(),
+  playbackToken: 0,
   localBookMeta: null, // { name, size }
   localBookBlobUrl: null,
   activeAudio: null,
@@ -74,6 +79,7 @@ const el = {
   speechUnsupportedBanner: document.getElementById('speechUnsupportedBanner'),
   vocabToolbar: document.getElementById('vocabToolbar'),
   vocabSearchInput: document.getElementById('vocabSearchInput'),
+  audioSourceLabel: document.getElementById('audioSourceLabel'),
   posFilterGroup: document.getElementById('posFilterGroup'),
   vocabMiniStats: document.getElementById('vocabMiniStats'),
   vocabList: document.getElementById('vocabList'),
@@ -94,8 +100,41 @@ const el = {
   modalUnitAudioList: document.getElementById('modalUnitAudioList'),
   closeResourcesBtn: document.getElementById('closeResourcesBtn'),
 
+  videoModal: document.getElementById('videoModal'),
+  videoModalTitle: document.getElementById('videoModalTitle'),
+  videoModalChannel: document.getElementById('videoModalChannel'),
+  videoModalIframe: document.getElementById('videoModalIframe'),
+  videoModalExternalLink: document.getElementById('videoModalExternalLink'),
+  closeVideoModalBtn: document.getElementById('closeVideoModalBtn'),
+
   toast: document.getElementById('toast')
 };
+
+function loadSavedAccent() {
+  try {
+    const a = localStorage.getItem('en_review_g8_accent_v1');
+    return a === 'uk' ? 'uk' : 'us';
+  } catch {
+    return 'us';
+  }
+}
+
+function loadHumanAudioCache() {
+  try {
+    const raw = localStorage.getItem(AUDIO_CACHE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveHumanAudioCache() {
+  try {
+    localStorage.setItem(AUDIO_CACHE_KEY, JSON.stringify(state.humanAudioCache));
+  } catch {
+    // ignore storage quota
+  }
+}
 
 /* ==========================================================================
    أدوات مساعدة وإدارة LocalStorage
@@ -310,6 +349,7 @@ function renderSyllablePills(syllablesStr, stressedIndex = -1) {
    ========================================================================== */
 
 function stopAllPlayback() {
+  state.playbackToken += 1;
   if (state.activeAudio) {
     state.activeAudio.pause();
     state.activeAudio.currentTime = 0;
@@ -318,21 +358,50 @@ function stopAllPlayback() {
   if ('speechSynthesis' in window) {
     window.speechSynthesis.cancel();
   }
-  document.querySelectorAll('.action-btn.is-playing').forEach((btn) => {
+  document.querySelectorAll('.action-btn.is-playing, .icon-btn.is-playing').forEach((btn) => {
     btn.classList.remove('is-playing');
   });
 }
 
-function pickEnglishVoice() {
+function scoreEnglishVoice(voice, accent) {
+  const name = (voice.name || '').toLowerCase();
+  const lang = (voice.lang || '').toLowerCase();
+  if (!lang.startsWith('en')) return -100;
+
+  let score = 0;
+  const targetLang = accent === 'uk' ? 'en-gb' : 'en-us';
+  if (lang === targetLang) score += 45;
+  else if (lang.startsWith(targetLang)) score += 35;
+  else if (lang.startsWith('en-us') || lang.startsWith('en-gb')) score += 15;
+
+  // تفضيل الأصوات البشرية العصبية الطبيعية (Edge Natural / Google / Apple Enhanced & Siri)
+  if (/natural|neural|online/.test(name)) score += 60;
+  if (/enhanced|premium|siri/.test(name)) score += 50;
+  if (/google (us|uk) english/.test(name)) score += 45;
+  if (/aria|jenny|guy|sonia|ryan|samantha|ava|zoe|allison|daniel|karen|moira|serena|kate/.test(name)) score += 35;
+  if (voice.localService === false) score += 10;
+
+  // استبعاد الأصوات الآلية الرديئة
+  if (/espeak|festival|compact|fred|albert|bad news|bells|boing|bubbles|cellos|whisper|zarvox/.test(name)) {
+    score -= 80;
+  }
+
+  return score;
+}
+
+function pickEnglishVoice(accent = state.accent) {
   if (!('speechSynthesis' in window)) return null;
   const voices = window.speechSynthesis.getVoices() || [];
-  return (
-    voices.find((v) => /^en-US/i.test(v.lang) && /Google|Samantha|Microsoft|Natural/i.test(v.name)) ||
-    voices.find((v) => /^en-US/i.test(v.lang)) ||
-    voices.find((v) => /^en-GB/i.test(v.lang)) ||
-    voices.find((v) => /^en/i.test(v.lang)) ||
-    null
-  );
+  let best = null;
+  let bestScore = -Infinity;
+  for (const v of voices) {
+    const s = scoreEnglishVoice(v, accent);
+    if (s > bestScore) {
+      bestScore = s;
+      best = v;
+    }
+  }
+  return bestScore > -50 ? best : null;
 }
 
 function speakWithTTS(text, rate = 1.0, triggerBtn = null) {
@@ -341,12 +410,11 @@ function speakWithTTS(text, rate = 1.0, triggerBtn = null) {
     return;
   }
   const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = 'en-US';
-  // عند الإبطاء (0.75x) نجعل سرعة النطق واضحة جداً لسماع المقاطع
-  utterance.rate = rate < 1 ? 0.68 : 0.95;
+  utterance.lang = state.accent === 'uk' ? 'en-GB' : 'en-US';
+  utterance.rate = rate < 1 ? 0.72 : 0.94;
   utterance.pitch = 1.0;
 
-  const voice = pickEnglishVoice();
+  const voice = pickEnglishVoice(state.accent);
   if (voice) utterance.voice = voice;
 
   if (triggerBtn) triggerBtn.classList.add('is-playing');
@@ -360,38 +428,170 @@ function speakWithTTS(text, rate = 1.0, triggerBtn = null) {
   window.speechSynthesis.speak(utterance);
 }
 
-function playWordAudio(vocabItem, rate = 1.0, triggerBtn = null) {
+async function fetchHumanAudioEntry(rawWord) {
+  const clean = String(rawWord || '')
+    .toLowerCase()
+    .replace(/[^a-z\s'-]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!clean) return null;
+
+  if (Object.prototype.hasOwnProperty.call(state.humanAudioCache, clean)) {
+    return state.humanAudioCache[clean];
+  }
+
+  try {
+    const res = await fetch(
+      `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(clean)}`
+    );
+    if (!res.ok) {
+      state.humanAudioCache[clean] = null;
+      saveHumanAudioCache();
+      return null;
+    }
+    const entries = await res.json();
+    const audioUrls = [];
+    for (const entry of entries || []) {
+      for (const ph of entry.phonetics || []) {
+        const url = (ph.audio || '').trim();
+        if (url && /^https?:\/\//i.test(url)) {
+          audioUrls.push(url);
+        }
+      }
+    }
+
+    if (!audioUrls.length) {
+      state.humanAudioCache[clean] = null;
+      saveHumanAudioCache();
+      return null;
+    }
+
+    const us = audioUrls.find((u) => /-us\.(mp3|ogg|wav)/i.test(u)) || '';
+    const uk = audioUrls.find((u) => /-uk\.(mp3|ogg|wav)/i.test(u)) || '';
+    const any = us || uk || audioUrls[0];
+    const resolved = { us, uk, any };
+
+    state.humanAudioCache[clean] = resolved;
+    saveHumanAudioCache();
+    return resolved;
+  } catch {
+    return null;
+  }
+}
+
+function selectAccentUrl(entry, accent = state.accent) {
+  if (!entry) return '';
+  if (accent === 'uk') return entry.uk || entry.us || entry.any || '';
+  return entry.us || entry.uk || entry.any || '';
+}
+
+function playSingleAudioUrl(url, rate, token) {
+  return new Promise((resolve, reject) => {
+    if (token !== state.playbackToken) {
+      resolve(false);
+      return;
+    }
+    const audio = new Audio(url);
+    audio.crossOrigin = 'anonymous';
+    audio.playbackRate = rate;
+    if ('preservesPitch' in audio) audio.preservesPitch = true;
+    if ('mozPreservesPitch' in audio) audio.mozPreservesPitch = true;
+    if ('webkitPreservesPitch' in audio) audio.webkitPreservesPitch = true;
+
+    state.activeAudio = audio;
+
+    audio.addEventListener('ended', () => {
+      if (state.activeAudio === audio) state.activeAudio = null;
+      resolve(true);
+    });
+    audio.addEventListener('error', () => {
+      if (state.activeAudio === audio) state.activeAudio = null;
+      reject(new Error('Audio failed to load'));
+    });
+
+    audio.play().catch((err) => {
+      if (state.activeAudio === audio) state.activeAudio = null;
+      reject(err);
+    });
+  });
+}
+
+async function resolveHumanAudioSequence(word) {
+  const direct = await fetchHumanAudioEntry(word);
+  const directUrl = selectAccentUrl(direct);
+  if (directUrl) return [directUrl];
+
+  // للكلمات المركبة مثل Space shuttle / Shake hands / Turn off نجلب التسجيل البشري لكل كلمة بالترتيب
+  const parts = String(word || '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (parts.length > 1) {
+    const urls = [];
+    for (const part of parts) {
+      const entry = await fetchHumanAudioEntry(part);
+      const u = selectAccentUrl(entry);
+      if (!u) return [];
+      urls.push(u);
+    }
+    return urls;
+  }
+  return [];
+}
+
+async function prefetchUnitHumanAudio(unit) {
+  const vocab = (unit?.vocabulary || []).slice(0, 14);
+  for (const item of vocab) {
+    if (!item.audioUrl) {
+      fetchHumanAudioEntry(item.word);
+    }
+  }
+}
+
+async function playWordAudio(vocabItem, rate = 1.0, triggerBtn = null) {
   stopListening();
   stopAllPlayback();
 
-  const audioUrl = (vocabItem.audioUrl || '').trim();
-  if (audioUrl) {
+  const token = state.playbackToken;
+  if (triggerBtn) triggerBtn.classList.add('is-playing');
+
+  // 1) ملف صوتي مخصص من الكتاب في units_data.json
+  const customUrl = (vocabItem.audioUrl || '').trim();
+  if (customUrl) {
     try {
-      const audio = new Audio(audioUrl);
-      audio.playbackRate = rate;
-      state.activeAudio = audio;
-      if (triggerBtn) triggerBtn.classList.add('is-playing');
-
-      audio.addEventListener('ended', () => {
-        if (triggerBtn) triggerBtn.classList.remove('is-playing');
-        if (state.activeAudio === audio) state.activeAudio = null;
-      });
-
-      audio.addEventListener('error', () => {
-        if (triggerBtn) triggerBtn.classList.remove('is-playing');
-        speakWithTTS(vocabItem.word, rate, triggerBtn);
-      });
-
-      audio.play().catch(() => {
-        if (triggerBtn) triggerBtn.classList.remove('is-playing');
-        speakWithTTS(vocabItem.word, rate, triggerBtn);
-      });
+      await playSingleAudioUrl(customUrl, rate, token);
+      if (triggerBtn) triggerBtn.classList.remove('is-playing');
       return;
     } catch {
-      // fallback to SpeechSynthesis
+      // استكمال إلى التسجيل البشري
     }
   }
 
+  // 2) تسجيل استوديو بشري حقيقي لناطق أصلي (US / UK) عبر Free Dictionary API
+  try {
+    const urls = await resolveHumanAudioSequence(vocabItem.word);
+    if (token !== state.playbackToken) {
+      if (triggerBtn) triggerBtn.classList.remove('is-playing');
+      return;
+    }
+    if (urls.length) {
+      for (const u of urls) {
+        await playSingleAudioUrl(u, rate, token);
+        if (token !== state.playbackToken) break;
+      }
+      if (triggerBtn) triggerBtn.classList.remove('is-playing');
+      return;
+    }
+  } catch {
+    // fallback إلى الصوت الطبيعي للمتصفح
+  }
+
+  if (token !== state.playbackToken) {
+    if (triggerBtn) triggerBtn.classList.remove('is-playing');
+    return;
+  }
+
+  // 3) خيار احتياطي: أفضل صوت طبيعي/عصبي في المتصفح (عند عدم توفر الإنترنت)
   speakWithTTS(vocabItem.word, rate, triggerBtn);
 }
 
@@ -761,12 +961,16 @@ function openUnit(unitId, tab = 'vocab') {
     el.speechUnsupportedBanner.classList.add('hidden');
   }
 
-  // تحديث أزرار الفلترة
+  // تحديث أزرار الفلترة واللهجة
   document.querySelectorAll('[data-filter]').forEach((pill) => {
     pill.classList.toggle('active', pill.dataset.filter === 'all');
   });
+  document.querySelectorAll('[data-accent]').forEach((pill) => {
+    pill.classList.toggle('active', pill.dataset.accent === state.accent);
+  });
 
   switchUnitTab(tab);
+  prefetchUnitHumanAudio(unit);
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -972,8 +1176,17 @@ function renderVocabList() {
           <p class="word-meaning-ar">${escapeHtml(item.arabic)}</p>
 
           <div class="example-box">
-            <p class="example-en ltr" dir="ltr">${escapeHtml(item.exampleEn)}</p>
-            <p class="example-ar">${escapeHtml(item.exampleAr)}</p>
+            <div class="example-box-row">
+              <div class="example-box-text">
+                <p class="example-en ltr" dir="ltr">${escapeHtml(item.exampleEn)}</p>
+                <p class="example-ar">${escapeHtml(item.exampleAr)}</p>
+              </div>
+              <button type="button" class="icon-btn" data-action="listen-example" data-word-id="${item.id}" aria-label="استماع للمثال" title="استماع للمثال">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                </svg>
+              </button>
+            </div>
           </div>
 
           <div class="vocab-actions">
@@ -1017,6 +1230,10 @@ function renderVocabList() {
         playWordAudio(item, 1.0, btn);
       } else if (action === 'slow') {
         playWordAudio(item, 0.75, btn);
+      } else if (action === 'listen-example') {
+        stopListening();
+        stopAllPlayback();
+        speakWithTTS(item.exampleEn, 0.94, btn);
       } else if (action === 'mic') {
         startPronunciationCheck(item);
       } else if (action === 'toggle-save') {
@@ -1036,8 +1253,25 @@ function renderVocabList() {
 }
 
 /* ==========================================================================
-   ب) قسم القواعد وربط الكتاب وروابط البحث الجاهزة
+   ب) قسم القواعد وربط الكتاب وفيديوهات الشرح المختارة
    ========================================================================== */
+
+function openVideoModal(video) {
+  if (!video || !video.youtubeId) return;
+  stopListening();
+  stopAllPlayback();
+  el.videoModalTitle.textContent = video.title || 'فيديو شرح القاعدة';
+  el.videoModalChannel.textContent = video.channel || 'شرح منهج الصف الثاني المتوسط';
+  el.videoModalIframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.youtubeId)}?autoplay=1&rel=0`;
+  el.videoModalExternalLink.href = video.url || `https://www.youtube.com/watch?v=${encodeURIComponent(video.youtubeId)}`;
+  el.videoModal.classList.remove('hidden');
+}
+
+function closeVideoModal() {
+  if (!el.videoModal) return;
+  el.videoModalIframe.src = '';
+  el.videoModal.classList.add('hidden');
+}
 
 function renderGrammarList() {
   const unit = getCurrentUnit();
@@ -1048,14 +1282,14 @@ function renderGrammarList() {
     el.grammarList.innerHTML = `
       <div class="empty-template-card">
         <h3>هيكل القواعد جاهز لـ ${escapeHtml(unit.number)}</h3>
-        <p>أضف قواعد الوحدة وأرقام الصفحات وروابط البحث في مصفوفة <code>grammar</code> داخل ملف <code>units_data.json</code> وستظهر هنا تلقائياً.</p>
+        <p>أضف قواعد الوحدة وأرقام الصفحات وروابط الفيديو في مصفوفة <code>grammar</code> داخل ملف <code>units_data.json</code> وستظهر هنا تلقائياً.</p>
       </div>
     `;
     return;
   }
 
   el.grammarList.innerHTML = grammarItems
-    .map((g) => {
+    .map((g, gIdx) => {
       const examplesHtml = (g.examples || [])
         .map(
           (ex, idx) => `
@@ -1079,6 +1313,45 @@ function renderGrammarList() {
           `
         )
         .join('');
+
+      const videos = g.videos || [];
+      const videosHtml = videos.length
+        ? `
+          <div class="videos-grid">
+            ${videos
+              .map(
+                (v, vIdx) => `
+                  <div class="video-card">
+                    <button
+                      type="button"
+                      class="video-thumb-btn"
+                      data-play-video="${gIdx}:${vIdx}"
+                      aria-label="تشغيل فيديو: ${escapeHtml(v.title)}"
+                    >
+                      <img src="https://i.ytimg.com/vi/${escapeHtml(v.youtubeId)}/hqdefault.jpg" alt="" loading="lazy" />
+                      <span class="video-play-badge">
+                        <span class="video-play-circle">
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <polygon points="6 4 20 12 6 20 6 4"/>
+                          </svg>
+                        </span>
+                      </span>
+                    </button>
+                    <div class="video-card-body">
+                      <h4 class="video-card-title">${escapeHtml(v.title)}</h4>
+                      <div class="video-card-channel">${escapeHtml(v.channel || '')}</div>
+                      <div class="video-card-actions">
+                        <button type="button" class="btn btn-primary btn-sm" data-play-video="${gIdx}:${vIdx}">▶ تشغيل هنا</button>
+                        <a class="btn btn-outline btn-sm" href="${escapeHtml(v.url)}" target="_blank" rel="noopener noreferrer">يوتيوب ↗</a>
+                      </div>
+                    </div>
+                  </div>
+                `
+              )
+              .join('')}
+          </div>
+        `
+        : '';
 
       const links = g.searchLinks || {};
 
@@ -1104,26 +1377,20 @@ function renderGrammarList() {
           <div class="grammar-examples">${examplesHtml}</div>
 
           <div class="grammar-links-section">
-            <p class="grammar-links-title">شرح إضافي (روابط بحث جاهزة وموجّهة):</p>
+            <p class="grammar-links-title">${videos.length ? 'فيديوهات شرح مختارة للمنهج (تشغيل مباشر داخل التطبيق):' : 'شرح إضافي:'}</p>
+            ${videosHtml}
             <div class="search-links-row">
-              ${
-                links.youtube
-                  ? `<a class="search-link-btn yt" href="${escapeHtml(links.youtube)}" target="_blank" rel="noopener noreferrer">
-                      <span>▶ شرح فيديو على يوتيوب</span>
-                    </a>`
-                  : ''
-              }
               ${
                 links.googleAr
                   ? `<a class="search-link-btn" href="${escapeHtml(links.googleAr)}" target="_blank" rel="noopener noreferrer">
-                      <span>🔍 بحث جوجل (شرح عربي)</span>
+                      <span>🔍 شرح مكتوب بالعربية</span>
                     </a>`
                   : ''
               }
               ${
                 links.googleEn
                   ? `<a class="search-link-btn" href="${escapeHtml(links.googleEn)}" target="_blank" rel="noopener noreferrer">
-                      <span>🌐 بحث جوجل (أمثلة بالإنجليزية)</span>
+                      <span>🌐 أمثلة وتمارين بالإنجليزية</span>
                     </a>`
                   : ''
               }
@@ -1144,7 +1411,15 @@ function renderGrammarList() {
     btn.addEventListener('click', () => {
       stopListening();
       stopAllPlayback();
-      speakWithTTS(btn.dataset.speakText, 0.95, btn);
+      speakWithTTS(btn.dataset.speakText, 0.94, btn);
+    });
+  });
+
+  el.grammarList.querySelectorAll('[data-play-video]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const [gIdx, vIdx] = btn.dataset.playVideo.split(':').map(Number);
+      const video = grammarItems[gIdx]?.videos?.[vIdx];
+      if (video) openVideoModal(video);
     });
   });
 }
@@ -1616,10 +1891,32 @@ function bindGlobalEvents() {
     if (e.target === el.resourcesModal) closeResourcesModal();
   });
 
+  el.closeVideoModalBtn?.addEventListener('click', closeVideoModal);
+  el.videoModal?.addEventListener('click', (e) => {
+    if (e.target === el.videoModal) closeVideoModal();
+  });
+
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !el.resourcesModal.classList.contains('hidden')) {
-      closeResourcesModal();
+    if (e.key === 'Escape') {
+      if (!el.resourcesModal.classList.contains('hidden')) closeResourcesModal();
+      if (el.videoModal && !el.videoModal.classList.contains('hidden')) closeVideoModal();
     }
+  });
+
+  document.querySelectorAll('[data-accent]').forEach((pill) => {
+    pill.addEventListener('click', () => {
+      const accent = pill.dataset.accent === 'uk' ? 'uk' : 'us';
+      state.accent = accent;
+      try {
+        localStorage.setItem('en_review_g8_accent_v1', accent);
+      } catch {
+        // ignore
+      }
+      document.querySelectorAll('[data-accent]').forEach((p) => {
+        p.classList.toggle('active', p.dataset.accent === accent);
+      });
+      showToast(accent === 'uk' ? 'تم التبديل إلى النطق البريطاني (UK) ✓' : 'تم التبديل إلى النطق الأمريكي (US) ✓');
+    });
   });
 
   el.pickLocalBookBtn?.addEventListener('click', () => {
