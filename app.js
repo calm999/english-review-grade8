@@ -4,7 +4,7 @@
  */
 
 const STORAGE_KEY = 'en_review_g8_progress_v1';
-const DATA_URL = './units_data.json?v=11';
+const DATA_URL = './units_data.json?v=12';
 
 const SpeechRecognitionAPI =
   window.SpeechRecognition || window.webkitSpeechRecognition || null;
@@ -13,6 +13,12 @@ const AUDIO_CACHE_KEY = 'en_review_g8_human_audio_v1';
 const ARABIC_VOICE_KEY = 'en_review_g8_ar_voice_v1';
 const RATING_STORAGE_KEY = 'en_review_g8_rating_v1';
 const FEEDBACK_LOG_KEY = 'en_review_g8_feedback_log_v1';
+const REGISTER_STORAGE_KEY = 'en_review_g8_registrations_v1';
+const MY_PROFILE_KEY = 'en_review_g8_my_profile_v1';
+const NEWSLETTER_STORAGE_KEY = 'en_review_g8_newsletter_v1';
+const LOCAL_VISITS_KEY = 'en_review_g8_local_visits_v1';
+const SESSION_VISIT_KEY = 'en_review_g8_session_counted_v1';
+const COUNTER_NAMESPACE = 'sg2-g8-ah2002';
 
 // حالة التطبيق المركزية
 const state = {
@@ -45,7 +51,10 @@ const state = {
   feedbackRecordTimer: null,
   feedbackRecordSeconds: 0,
   feedbackDictation: null,
-  selectedRating: 0
+  selectedRating: 0,
+  selectedRole: 'طالب',
+  ownerBadgeTaps: 0,
+  ownerBadgeTapTimer: null
 };
 
 // عناصر DOM الرئيسية
@@ -72,6 +81,7 @@ const el = {
   statPronouncedWords: document.getElementById('statPronouncedWords'),
   statQuizAverage: document.getElementById('statQuizAverage'),
   heroResourcesBtn: document.getElementById('heroResourcesBtn'),
+  heroRegisterBtn: document.getElementById('heroRegisterBtn'),
   resetProgressBtn: document.getElementById('resetProgressBtn'),
   unitsGrid: document.getElementById('unitsGrid'),
 
@@ -134,8 +144,14 @@ const el = {
   videoModalExternalLink: document.getElementById('videoModalExternalLink'),
   closeVideoModalBtn: document.getElementById('closeVideoModalBtn'),
 
+  newsletterForm: document.getElementById('newsletterForm'),
+  newsletterEmailInput: document.getElementById('newsletterEmailInput'),
+  newsletterSubmitBtn: document.getElementById('newsletterSubmitBtn'),
+  newsletterStatusMsg: document.getElementById('newsletterStatusMsg'),
+
   openFeedbackBtn: document.getElementById('openFeedbackBtn'),
   openRatingBtn: document.getElementById('openRatingBtn'),
+  footerRegisterBtn: document.getElementById('footerRegisterBtn'),
   footerRatingBadge: document.getElementById('footerRatingBadge'),
   footerMetaText: document.getElementById('footerMetaText'),
 
@@ -162,6 +178,26 @@ const el = {
   ratingCommentInput: document.getElementById('ratingCommentInput'),
   sendRatingEmailBtn: document.getElementById('sendRatingEmailBtn'),
   saveRatingOnlyBtn: document.getElementById('saveRatingOnlyBtn'),
+
+  registerModal: document.getElementById('registerModal'),
+  closeRegisterBtn: document.getElementById('closeRegisterBtn'),
+  registerForm: document.getElementById('registerForm'),
+  registerRoleRow: document.getElementById('registerRoleRow'),
+  registerNameInput: document.getElementById('registerNameInput'),
+  registerEmailInput: document.getElementById('registerEmailInput'),
+  registerPhoneInput: document.getElementById('registerPhoneInput'),
+  registerNewsletterCheck: document.getElementById('registerNewsletterCheck'),
+  submitRegisterBtn: document.getElementById('submitRegisterBtn'),
+  skipRegisterBtn: document.getElementById('skipRegisterBtn'),
+
+  ownerStatsModal: document.getElementById('ownerStatsModal'),
+  closeOwnerStatsBtn: document.getElementById('closeOwnerStatsBtn'),
+  ownerTotalVisits: document.getElementById('ownerTotalVisits'),
+  ownerTotalRegistrations: document.getElementById('ownerTotalRegistrations'),
+  ownerTotalNewsletter: document.getElementById('ownerTotalNewsletter'),
+  ownerLocalSummary: document.getElementById('ownerLocalSummary'),
+  refreshOwnerStatsBtn: document.getElementById('refreshOwnerStatsBtn'),
+  exportOwnerCsvBtn: document.getElementById('exportOwnerCsvBtn'),
 
   toast: document.getElementById('toast')
 };
@@ -372,7 +408,7 @@ async function openBookAtPage(pageNumber = null) {
     return;
   }
 
-  // 2) رابط مخصص للوحدة الحالية أو رابط الكتاب العام (Google Drive / GitHub Releases / PDF مباشر)
+  // 2) رابط مخصص للوحدة الحالية أو رابط الكتاب العام (Google Drive / PDF مباشر)
   const unit = getCurrentUnit();
   const url = (unit?.unitBookUrl || getEffectiveBookUrl()).trim();
   if (!url) {
@@ -2824,6 +2860,17 @@ function submitFeedbackViaEmail() {
     hasAudio
   });
 
+  if (isSupabaseConfigured()) {
+    supabaseInsert('feedback_entries', {
+      entry_kind: 'feedback',
+      category: el.feedbackTypeSelect?.value || null,
+      unit_label: el.feedbackUnitSelect?.value || null,
+      message: text || null,
+      has_voice_note: hasAudio,
+      app_version: getAppVersionLabel()
+    }).catch(() => {});
+  }
+
   openMailtoLink(payload.subject, payload.body);
   showToast(
     hasAudio
@@ -2941,6 +2988,15 @@ function submitRating(sendEmail = false) {
   const comment = (el.ratingCommentInput?.value || '').trim();
   saveRatingLocal(stars, comment);
 
+  if (isSupabaseConfigured()) {
+    supabaseInsert('feedback_entries', {
+      entry_kind: 'rating',
+      stars,
+      message: comment || null,
+      app_version: getAppVersionLabel()
+    }).catch(() => {});
+  }
+
   if (sendEmail) {
     const appVer = getAppVersionLabel();
     const starIcons = '★'.repeat(stars) + '☆'.repeat(5 - stars);
@@ -2956,6 +3012,440 @@ function submitRating(sendEmail = false) {
     showToast(`شكراً لك! تم حفظ تقييمك (${stars} من 5) ⭐`);
   }
   closeRatingModal();
+}
+
+/* ==========================================================================
+   قاعدة البيانات (Supabase) + النشرة البريدية الخاصة + تسجيل الطلاب والمعلمين + عدّاد الزيارات
+   ========================================================================== */
+
+function getSupabaseConfig() {
+  const url = (state.data?.meta?.supabaseUrl || '').trim().replace(/\/+$/, '');
+  const anonKey = (state.data?.meta?.supabaseAnonKey || '').trim();
+  return { url, anonKey };
+}
+
+function isSupabaseConfigured() {
+  const { url, anonKey } = getSupabaseConfig();
+  return Boolean(url && anonKey);
+}
+
+async function supabaseInsert(table, row) {
+  const { url, anonKey } = getSupabaseConfig();
+  if (!url || !anonKey) return false;
+  const res = await fetch(`${url}/rest/v1/${encodeURIComponent(table)}`, {
+    method: 'POST',
+    headers: {
+      apikey: anonKey,
+      Authorization: `Bearer ${anonKey}`,
+      'Content-Type': 'application/json',
+      Prefer: 'return=minimal'
+    },
+    body: JSON.stringify(row)
+  });
+  // 201 Created أو 409 Conflict (مثلاً إيميل مشترك مسبقاً) تُعامل بنجاح
+  return res.ok || res.status === 409;
+}
+
+async function supabaseRpc(fnName, payload = {}) {
+  const { url, anonKey } = getSupabaseConfig();
+  if (!url || !anonKey) return null;
+  const res = await fetch(`${url}/rest/v1/rpc/${encodeURIComponent(fnName)}`, {
+    method: 'POST',
+    headers: {
+      apikey: anonKey,
+      Authorization: `Bearer ${anonKey}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(payload)
+  });
+  if (!res.ok) return null;
+  return res.json();
+}
+
+async function sendPrivateToOwnerInbox(subject, fields) {
+  const email = getFeedbackEmail();
+  if (!email) return false;
+  try {
+    const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(email)}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json'
+      },
+      body: JSON.stringify({
+        _subject: subject,
+        _template: 'table',
+        _captcha: 'false',
+        ...fields
+      })
+    });
+    if (!res.ok) return false;
+    const data = await res.json().catch(() => ({}));
+    return data.success === true || data.success === 'true';
+  } catch {
+    return false;
+  }
+}
+
+async function hitAbacusCounter(key) {
+  try {
+    const res = await fetch(
+      `https://abacus.jasoncameron.dev/hit/${COUNTER_NAMESPACE}/${encodeURIComponent(key)}`
+    );
+    if (!res.ok) return null;
+    const data = await res.json();
+    return typeof data?.value === 'number' ? data.value : null;
+  } catch {
+    return null;
+  }
+}
+
+async function getAbacusCounter(key) {
+  try {
+    const res = await fetch(
+      `https://abacus.jasoncameron.dev/get/${COUNTER_NAMESPACE}/${encodeURIComponent(key)}`
+    );
+    if (!res.ok) return null;
+    const data = await res.json();
+    return typeof data?.value === 'number' ? data.value : null;
+  } catch {
+    return null;
+  }
+}
+
+function incrementLocalVisits() {
+  try {
+    const next = Number(localStorage.getItem(LOCAL_VISITS_KEY) || '0') + 1;
+    localStorage.setItem(LOCAL_VISITS_KEY, String(next));
+    return next;
+  } catch {
+    return 1;
+  }
+}
+
+function getLocalVisits() {
+  try {
+    return Number(localStorage.getItem(LOCAL_VISITS_KEY) || '0');
+  } catch {
+    return 0;
+  }
+}
+
+async function trackVisitOncePerSession() {
+  try {
+    if (sessionStorage.getItem(SESSION_VISIT_KEY)) return;
+    sessionStorage.setItem(SESSION_VISIT_KEY, '1');
+  } catch {
+    // continue even if sessionStorage is unavailable
+  }
+
+  incrementLocalVisits();
+
+  if (isSupabaseConfigured()) {
+    await supabaseRpc('increment_visit').catch(() => null);
+  } else {
+    await hitAbacusCounter('visits');
+  }
+}
+
+function loadLocalList(key) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function appendLocalList(key, item, maxItems = 100) {
+  try {
+    const list = loadLocalList(key);
+    list.unshift(item);
+    localStorage.setItem(key, JSON.stringify(list.slice(0, maxItems)));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function loadMyProfile() {
+  try {
+    const raw = localStorage.getItem(MY_PROFILE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function updateRegisterButtonLabels() {
+  const profile = loadMyProfile();
+  if (el.heroRegisterBtn) {
+    el.heroRegisterBtn.querySelector('span').textContent = profile
+      ? `✓ مسجّل (${profile.role || 'عضو'}) — تعديل`
+      : '👤 تسجيل اختياري (طالب / معلم)';
+  }
+  if (el.footerRegisterBtn) {
+    el.footerRegisterBtn.querySelector('span').textContent = profile
+      ? `✓ بياناتي المسجلة (${profile.role || 'عضو'})`
+      : '👤 تسجيل (طالب / معلم — اختياري)';
+  }
+}
+
+function selectRegisterRole(role) {
+  state.selectedRole = role === 'معلم' ? 'معلم' : 'طالب';
+  el.registerRoleRow?.querySelectorAll('[data-role]').forEach((btn) => {
+    btn.classList.toggle('is-selected', btn.dataset.role === state.selectedRole);
+  });
+}
+
+function openRegisterModal() {
+  const existing = loadMyProfile();
+  selectRegisterRole(existing?.role || 'طالب');
+  if (el.registerNameInput) el.registerNameInput.value = existing?.name || '';
+  if (el.registerEmailInput) el.registerEmailInput.value = existing?.email || '';
+  if (el.registerPhoneInput) el.registerPhoneInput.value = existing?.phone || '';
+  if (el.registerNewsletterCheck) {
+    el.registerNewsletterCheck.checked = existing ? Boolean(existing.newsletter) : true;
+  }
+  el.registerModal?.classList.remove('hidden');
+}
+
+function closeRegisterModal() {
+  el.registerModal?.classList.add('hidden');
+}
+
+function isValidEmailAddress(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(email || '').trim());
+}
+
+async function handleRegisterSubmit(e) {
+  e.preventDefault();
+  const role = state.selectedRole || 'طالب';
+  const name = (el.registerNameInput?.value || '').trim();
+  const email = (el.registerEmailInput?.value || '').trim();
+  const phone = (el.registerPhoneInput?.value || '').trim();
+  const newsletter = Boolean(el.registerNewsletterCheck?.checked);
+
+  if (email && !isValidEmailAddress(email)) {
+    showToast('صيغة البريد الإلكتروني غير صحيحة — عدّله أو اتركه فارغاً لأنه اختياري.');
+    return;
+  }
+
+  const record = {
+    role,
+    name,
+    email,
+    phone,
+    newsletter,
+    createdAt: new Date().toISOString()
+  };
+
+  if (el.submitRegisterBtn) {
+    el.submitRegisterBtn.disabled = true;
+    el.submitRegisterBtn.textContent = 'جاري الحفظ...';
+  }
+
+  try {
+    try {
+      localStorage.setItem(MY_PROFILE_KEY, JSON.stringify(record));
+    } catch {
+      // ignore
+    }
+    appendLocalList(REGISTER_STORAGE_KEY, record);
+
+    let savedRemotely = false;
+    if (isSupabaseConfigured()) {
+      savedRemotely = await supabaseInsert('registrations', {
+        role,
+        full_name: name || null,
+        email: email || null,
+        phone: phone || null,
+        newsletter_opt_in: newsletter,
+        app_version: getAppVersionLabel()
+      });
+      if (newsletter && email) {
+        await supabaseInsert('newsletter_subscribers', {
+          email,
+          source: 'registration',
+          app_version: getAppVersionLabel()
+        }).catch(() => {});
+      }
+    } else {
+      await hitAbacusCounter('registrations');
+      if (newsletter && email) {
+        await hitAbacusCounter('newsletter');
+      }
+      savedRemotely = await sendPrivateToOwnerInbox(
+        `[${getAppVersionLabel()}] تسجيل جديد (${role})`,
+        {
+          الصفة: role,
+          الاسم: name || '—',
+          البريد_الإلكتروني: email || '—',
+          رقم_الجوال: phone || '—',
+          اشتراك_النشرة_البريدية: newsletter ? 'نعم' : 'لا',
+          الإصدار: getAppVersionLabel()
+        }
+      );
+    }
+
+    if (newsletter && email) {
+      appendLocalList(NEWSLETTER_STORAGE_KEY, { email, source: 'registration', createdAt: record.createdAt });
+    }
+
+    updateRegisterButtonLabels();
+    closeRegisterModal();
+    showToast(
+      savedRemotely
+        ? 'تم حفظ بياناتك وإرسالها بسرية للمشرف ✓ شكراً لك!'
+        : 'تم حفظ بياناتك بنجاح ✓ شكراً لمشاركتك!'
+    );
+  } finally {
+    if (el.submitRegisterBtn) {
+      el.submitRegisterBtn.disabled = false;
+      el.submitRegisterBtn.textContent = '✓ حفظ وإرسال البيانات';
+    }
+  }
+}
+
+async function handleNewsletterSubmit(e) {
+  e.preventDefault();
+  const email = (el.newsletterEmailInput?.value || '').trim();
+
+  if (!isValidEmailAddress(email)) {
+    if (el.newsletterStatusMsg) {
+      el.newsletterStatusMsg.textContent = 'يرجى إدخال بريد إلكتروني صحيح للاشتراك.';
+      el.newsletterStatusMsg.classList.remove('hidden');
+      el.newsletterStatusMsg.classList.add('is-error');
+    }
+    return;
+  }
+
+  if (el.newsletterSubmitBtn) {
+    el.newsletterSubmitBtn.disabled = true;
+    el.newsletterSubmitBtn.textContent = 'جاري الاشتراك...';
+  }
+
+  try {
+    const entry = { email, source: 'footer', createdAt: new Date().toISOString() };
+    appendLocalList(NEWSLETTER_STORAGE_KEY, entry);
+
+    if (isSupabaseConfigured()) {
+      await supabaseInsert('newsletter_subscribers', {
+        email,
+        source: 'footer',
+        app_version: getAppVersionLabel()
+      });
+    } else {
+      await hitAbacusCounter('newsletter');
+      await sendPrivateToOwnerInbox(
+        `[${getAppVersionLabel()}] اشتراك جديد في النشرة البريدية`,
+        {
+          البريد_الإلكتروني: email,
+          المصدر: 'النشرة البريدية أسفل الصفحة',
+          الإصدار: getAppVersionLabel()
+        }
+      );
+    }
+
+    if (el.newsletterEmailInput) el.newsletterEmailInput.value = '';
+    if (el.newsletterStatusMsg) {
+      el.newsletterStatusMsg.textContent =
+        'تم تسجيل اشتراكك في النشرة البريدية بنجاح ✓ بريدك محفوظ بسرية تامة ولا يظهر للآخرين.';
+      el.newsletterStatusMsg.classList.remove('hidden', 'is-error');
+    }
+    showToast('تم الاشتراك في النشرة البريدية بنجاح ✓');
+  } finally {
+    if (el.newsletterSubmitBtn) {
+      el.newsletterSubmitBtn.disabled = false;
+      el.newsletterSubmitBtn.textContent = 'اشتراك';
+    }
+  }
+}
+
+async function refreshOwnerStats() {
+  if (el.ownerTotalVisits) el.ownerTotalVisits.textContent = '...';
+  if (el.ownerTotalRegistrations) el.ownerTotalRegistrations.textContent = '...';
+  if (el.ownerTotalNewsletter) el.ownerTotalNewsletter.textContent = '...';
+
+  const localVisits = getLocalVisits();
+  const localRegs = loadLocalList(REGISTER_STORAGE_KEY);
+  const localNews = loadLocalList(NEWSLETTER_STORAGE_KEY);
+  const localFeedback = loadLocalList(FEEDBACK_LOG_KEY);
+  const savedRating = loadSavedRating();
+
+  let visits = null;
+  let regs = null;
+  let news = null;
+  let sourceLabel = 'عدّاد الزيارات المباشر (Abacus) + البريد الخاص';
+
+  if (isSupabaseConfigured()) {
+    sourceLabel = 'قاعدة بيانات Supabase المتصلة';
+    const counts = await supabaseRpc('get_owner_counts').catch(() => null);
+    if (counts) {
+      visits = counts.visits;
+      regs = counts.registrations;
+      news = counts.newsletter;
+    }
+  } else {
+    const [v, r, n] = await Promise.all([
+      getAbacusCounter('visits'),
+      getAbacusCounter('registrations'),
+      getAbacusCounter('newsletter')
+    ]);
+    visits = v;
+    regs = r;
+    news = n;
+  }
+
+  if (el.ownerTotalVisits) {
+    el.ownerTotalVisits.textContent = visits !== null ? visits.toLocaleString('en-US') : String(localVisits);
+  }
+  if (el.ownerTotalRegistrations) {
+    el.ownerTotalRegistrations.textContent = regs !== null ? regs.toLocaleString('en-US') : String(localRegs.length);
+  }
+  if (el.ownerTotalNewsletter) {
+    el.ownerTotalNewsletter.textContent = news !== null ? news.toLocaleString('en-US') : String(localNews.length);
+  }
+
+  if (el.ownerLocalSummary) {
+    el.ownerLocalSummary.innerHTML = `
+      <strong>مصدر الإحصائيات:</strong> ${escapeHtml(sourceLabel)}<br />
+      <strong>بريد استقبال البيانات الخاص بك:</strong> <span class="ltr" dir="ltr">${escapeHtml(getFeedbackEmail() || 'غير محدد')}</span><br />
+      <strong>على هذا الجهاز:</strong> ${localVisits} زيارة • ${localRegs.length} تسجيل • ${localNews.length} اشتراك نشرة • ${localFeedback.length} ملاحظة${savedRating ? ` • تقييم ${savedRating.stars}/5` : ''}
+    `;
+  }
+}
+
+function openOwnerStatsModal() {
+  el.ownerStatsModal?.classList.remove('hidden');
+  refreshOwnerStats();
+}
+
+function closeOwnerStatsModal() {
+  el.ownerStatsModal?.classList.add('hidden');
+}
+
+function exportOwnerCsv() {
+  const regs = loadLocalList(REGISTER_STORAGE_KEY);
+  const news = loadLocalList(NEWSLETTER_STORAGE_KEY);
+  const rows = [['Type', 'Role', 'Name', 'Email', 'Phone', 'Newsletter', 'Date']];
+  regs.forEach((r) => {
+    rows.push(['Registration', r.role || '', r.name || '', r.email || '', r.phone || '', r.newsletter ? 'Yes' : 'No', r.createdAt || '']);
+  });
+  news.forEach((n) => {
+    rows.push(['Newsletter', '', '', n.email || '', '', 'Yes', n.createdAt || '']);
+  });
+
+  const csv = '\uFEFF' + rows.map((row) => row.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `super-goal-2-subscribers-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast('تم تصدير ملف CSV بنجاح ✓');
 }
 
 /* ==========================================================================
@@ -2986,9 +3476,15 @@ async function loadAppData() {
       el.footerMetaText.textContent = `${getAppVersionLabel()} • الصف الثاني المتوسط • يُحفظ تقدمك تلقائياً على جهازك`;
     }
     updateFooterRatingBadge();
+    updateRegisterButtonLabels();
+    trackVisitOncePerSession();
 
     el.loadingState.classList.add('hidden');
     showHome();
+
+    if (window.location.hash === '#stats') {
+      openOwnerStatsModal();
+    }
   } catch (err) {
     el.loadingState.classList.add('hidden');
     el.errorState.classList.remove('hidden');
@@ -3043,12 +3539,54 @@ function bindGlobalEvents() {
   el.sendRatingEmailBtn?.addEventListener('click', () => submitRating(true));
   el.saveRatingOnlyBtn?.addEventListener('click', () => submitRating(false));
 
+  el.heroRegisterBtn?.addEventListener('click', openRegisterModal);
+  el.footerRegisterBtn?.addEventListener('click', openRegisterModal);
+  el.closeRegisterBtn?.addEventListener('click', closeRegisterModal);
+  el.skipRegisterBtn?.addEventListener('click', () => {
+    closeRegisterModal();
+    showToast('تم التخطي — يمكنك استخدام البرنامج بحرية في أي وقت.');
+  });
+  el.registerModal?.addEventListener('click', (e) => {
+    if (e.target === el.registerModal) closeRegisterModal();
+  });
+  el.registerRoleRow?.querySelectorAll('[data-role]').forEach((btn) => {
+    btn.addEventListener('click', () => selectRegisterRole(btn.dataset.role));
+  });
+  el.registerForm?.addEventListener('submit', handleRegisterSubmit);
+
+  el.newsletterForm?.addEventListener('submit', handleNewsletterSubmit);
+
+  // فتح لوحة إحصائيات المالك عبر 5 ضغطات سريعة على شارة الإصدار أو عبر #stats
+  el.brandEditionBadge?.addEventListener('click', () => {
+    state.ownerBadgeTaps += 1;
+    clearTimeout(state.ownerBadgeTapTimer);
+    if (state.ownerBadgeTaps >= 5) {
+      state.ownerBadgeTaps = 0;
+      openOwnerStatsModal();
+      return;
+    }
+    state.ownerBadgeTapTimer = setTimeout(() => {
+      state.ownerBadgeTaps = 0;
+    }, 1500);
+  });
+  window.addEventListener('hashchange', () => {
+    if (window.location.hash === '#stats') openOwnerStatsModal();
+  });
+  el.closeOwnerStatsBtn?.addEventListener('click', closeOwnerStatsModal);
+  el.ownerStatsModal?.addEventListener('click', (e) => {
+    if (e.target === el.ownerStatsModal) closeOwnerStatsModal();
+  });
+  el.refreshOwnerStatsBtn?.addEventListener('click', refreshOwnerStats);
+  el.exportOwnerCsvBtn?.addEventListener('click', exportOwnerCsv);
+
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       if (!el.resourcesModal.classList.contains('hidden')) closeResourcesModal();
       if (el.videoModal && !el.videoModal.classList.contains('hidden')) closeVideoModal();
       if (el.feedbackModal && !el.feedbackModal.classList.contains('hidden')) closeFeedbackModal();
       if (el.ratingModal && !el.ratingModal.classList.contains('hidden')) closeRatingModal();
+      if (el.registerModal && !el.registerModal.classList.contains('hidden')) closeRegisterModal();
+      if (el.ownerStatsModal && !el.ownerStatsModal.classList.contains('hidden')) closeOwnerStatsModal();
     }
   });
 
@@ -3085,7 +3623,7 @@ function bindGlobalEvents() {
       await openResourcesModal();
       showToast(`تم حفظ "${file.name}" (${formatFileSizeMb(file.size)}) بنجاح ✓`);
     } catch {
-      showToast('تعذر حفظ الملف في المتصفح. جرّب استخدام رابط Google Drive أو GitHub Releases.');
+      showToast('تعذر حفظ الملف في المتصفح. جرّب استخدام رابط Google Drive أو رابط PDF مباشر.');
     } finally {
       el.localBookFileInput.value = '';
     }

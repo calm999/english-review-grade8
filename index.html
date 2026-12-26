@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=11" />
+  <link rel="stylesheet" href="./styles.css?v=12" />
 </head>
 <body>
   <!-- الشريط العلوي -->
@@ -103,6 +103,9 @@
               <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
             </svg>
             <span>فتح الكتاب والملفات الصوتية</span>
+          </button>
+          <button type="button" class="btn btn-secondary" id="heroRegisterBtn">
+            <span>👤 تسجيل اختياري (طالب / معلم)</span>
           </button>
           <button type="button" class="btn btn-ghost btn-sm" id="resetProgressBtn">إعادة تعيين التقدم</button>
         </div>
@@ -250,7 +253,7 @@
             <h3>ملف الكتاب المدرسي (PDF)</h3>
             <span class="status-pill" id="bookStatusBadge">غير مرتبط بعد</span>
           </div>
-          <p class="resource-desc">للكتب كبيرة الحجم (+90 ميجا): يمكنك إما <strong>اختيار ملف PDF مباشرة من جهازك</strong> (يُحفظ محلياً في المتصفح بدون حد للحجم ويعمل بدون إنترنت)، أو لصق رابط مباشر من <strong>Google Drive</strong> أو <strong>GitHub Releases</strong>:</p>
+          <p class="resource-desc">للكتب كبيرة الحجم (+90 ميجا): يمكنك إما <strong>اختيار ملف PDF مباشرة من جهازك</strong> (يُحفظ محلياً في المتصفح بدون حد للحجم ويعمل بدون إنترنت)، أو لصق رابط مباشر من <strong>Google Drive</strong> أو أي رابط <strong>PDF</strong> مباشر:</p>
 
           <div class="local-pdf-picker">
             <input type="file" id="localBookFileInput" accept="application/pdf,.pdf" class="hidden" />
@@ -473,10 +476,142 @@
     </div>
   </div>
 
+  <!-- نافذة التسجيل الاختياري للطلاب والمعلمين -->
+  <div class="modal-backdrop hidden" id="registerModal" role="dialog" aria-modal="true" aria-labelledby="registerModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h2 id="registerModalTitle">تسجيل اختياري (طالب / معلم)</h2>
+          <p class="modal-subtitle">جميع الحقول اختيارية — يمكنك تخطي التسجيل أو تعبئة ما تريده فقط</p>
+        </div>
+        <button type="button" class="icon-btn" id="closeRegisterBtn" aria-label="إغلاق">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <form class="modal-body feedback-modal-body" id="registerForm" novalidate>
+        <div class="field-group">
+          <span class="field-label">الصفة (اختياري):</span>
+          <div class="role-choice-row" id="registerRoleRow">
+            <button type="button" class="role-choice-btn is-selected" data-role="طالب">🎓 طالب</button>
+            <button type="button" class="role-choice-btn" data-role="معلم">👨‍🏫 معلم</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="registerNameInput" class="field-label">الاسم (اختياري):</label>
+          <input type="text" id="registerNameInput" class="text-input" placeholder="مثال: أحمد محمد" autocomplete="name" />
+        </div>
+
+        <div class="feedback-grid-2">
+          <div class="field-group">
+            <label for="registerEmailInput" class="field-label">البريد الإلكتروني (اختياري):</label>
+            <input type="email" id="registerEmailInput" class="text-input ltr" dir="ltr" placeholder="name@example.com" autocomplete="email" />
+          </div>
+          <div class="field-group">
+            <label for="registerPhoneInput" class="field-label">رقم الجوال (اختياري):</label>
+            <input type="tel" id="registerPhoneInput" class="text-input ltr" dir="ltr" placeholder="05XXXXXXXX" autocomplete="tel" />
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="registerNewsletterCheck" checked />
+          <span>أرغب بالاشتراك في النشرة البريدية للتحديثات والدروس الجديدة</span>
+        </label>
+
+        <p class="privacy-note-box">
+          🔒 خصوصيتك محفوظة: بياناتك اختيارية تماماً وتُرسل بسرية إلى مشرف البرنامج فقط ولا تظهر لأي طالب أو مستخدم آخر.
+        </p>
+
+        <div class="feedback-submit-row">
+          <button type="submit" class="btn btn-primary" id="submitRegisterBtn">
+            ✓ حفظ وإرسال البيانات
+          </button>
+          <button type="button" class="btn btn-outline" id="skipRegisterBtn">
+            تخطي بدون تسجيل
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- لوحة إحصائيات المالك وعدّاد الزيارات (مخفية عن الطلاب) -->
+  <div class="modal-backdrop hidden" id="ownerStatsModal" role="dialog" aria-modal="true" aria-labelledby="ownerStatsTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h2 id="ownerStatsTitle">📊 لوحة إحصائيات المالك (خاصة)</h2>
+          <p class="modal-subtitle">عدّاد الزيارات وإحصائيات التسجيل والنشرة البريدية</p>
+        </div>
+        <button type="button" class="icon-btn" id="closeOwnerStatsBtn" aria-label="إغلاق">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body feedback-modal-body">
+        <div class="owner-stats-grid">
+          <div class="owner-stat-card">
+            <span class="owner-stat-label">إجمالي الزيارات</span>
+            <strong class="owner-stat-value ltr" dir="ltr" id="ownerTotalVisits">...</strong>
+          </div>
+          <div class="owner-stat-card">
+            <span class="owner-stat-label">التسجيلات (طلاب/معلمون)</span>
+            <strong class="owner-stat-value ltr" dir="ltr" id="ownerTotalRegistrations">...</strong>
+          </div>
+          <div class="owner-stat-card">
+            <span class="owner-stat-label">مشتركو النشرة</span>
+            <strong class="owner-stat-value ltr" dir="ltr" id="ownerTotalNewsletter">...</strong>
+          </div>
+        </div>
+
+        <div class="owner-local-summary" id="ownerLocalSummary">
+          جاري تحميل الإحصائيات...
+        </div>
+
+        <p class="privacy-note-box">
+          🔒 جميع إيميلات النشرة البريدية وبيانات الطلاب والمعلمين (الإيميلات والجوالات) من كافة الأجهزة تُرسل مباشرة وبسرية إلى بريدك الإلكتروني المسجل ولا تُعرض أبداً للزوار الآخرين.
+        </p>
+
+        <div class="feedback-submit-row">
+          <button type="button" class="btn btn-primary" id="refreshOwnerStatsBtn">
+            🔄 تحديث العدّاد
+          </button>
+          <button type="button" class="btn btn-outline" id="exportOwnerCsvBtn">
+            ⬇️ تصدير سجل هذا الجهاز (CSV)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- إشعار عائم مختصر -->
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
   <footer class="app-footer container">
+    <section class="newsletter-card" aria-labelledby="newsletterHeading">
+      <div class="newsletter-head">
+        <h3 class="newsletter-title" id="newsletterHeading">📬 الاشتراك في النشرة البريدية</h3>
+        <p class="newsletter-desc">اشترك ببريدك الإلكتروني لتصلك التحديثات والدروس الجديدة — بريدك يُحفظ بسرية تامة ولا يظهر للآخرين.</p>
+      </div>
+      <form class="newsletter-form" id="newsletterForm" novalidate>
+        <input
+          type="email"
+          id="newsletterEmailInput"
+          class="text-input ltr"
+          dir="ltr"
+          placeholder="أدخل بريدك الإلكتروني (example@email.com)"
+          aria-label="البريد الإلكتروني للاشتراك في النشرة البريدية"
+          required
+        />
+        <button type="submit" class="btn btn-primary btn-sm" id="newsletterSubmitBtn">اشتراك</button>
+      </form>
+      <p class="newsletter-status hidden" id="newsletterStatusMsg" role="status"></p>
+    </section>
+
     <div class="footer-actions-card">
       <button type="button" class="btn btn-outline footer-action-btn" id="openFeedbackBtn">
         <span>💬 إرسال ملاحظات</span>
@@ -485,10 +620,13 @@
         <span>⭐ اضغط هنا إذا أعجبك البرنامج</span>
         <span class="footer-rating-badge hidden ltr" dir="ltr" id="footerRatingBadge">5 / 5 ★</span>
       </button>
+      <button type="button" class="btn btn-outline footer-action-btn" id="footerRegisterBtn">
+        <span>👤 تسجيل (طالب / معلم — اختياري)</span>
+      </button>
     </div>
     <p class="footer-meta-text" id="footerMetaText">Super Goal 2 (تجريبي — v1.0) • الصف الثاني المتوسط • يُحفظ تقدمك تلقائياً على جهازك</p>
   </footer>
 
-  <script src="./app.js?v=11" defer></script>
+  <script src="./app.js?v=12" defer></script>
 </body>
 </html>
