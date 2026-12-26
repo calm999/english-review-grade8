@@ -1,13 +1,14 @@
 {
   "meta": {
     "appTitleAr": "Super Goal 2",
-    "editionBadgeAr": "(المستقر — v1.0)",
+    "editionBadgeAr": "(المستقر — v1.1)",
     "channel": "stable",
     "gradeAr": "الصف الثاني المتوسط",
     "subtitleAr": "الوحدات من 1 إلى 6 • المفردات، النطق، القواعد، والاختبارات",
-    "version": "1.0",
+    "version": "1.1",
     "companyName": "AMZ Labs",
     "feedbackEmail": "c.ahmad2030@gmail.com",
+    "newsletterSheetWebhookUrl": "",
     "supabaseUrl": "https://qvdgtvhrqqcotyhonpyk.supabase.co",
     "supabaseAnonKey": "sb_publishable_z1NxN5zWdYUuczViv-ObUg_qOjo4a9i"
   },
