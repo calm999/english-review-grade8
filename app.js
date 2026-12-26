@@ -4,7 +4,7 @@
  */
 
 const STORAGE_KEY = 'en_review_g8_progress_v1';
-const DATA_URL = './units_data.json?v=16';
+const DATA_URL = './units_data.json?v=17';
 
 const SpeechRecognitionAPI =
   window.SpeechRecognition || window.webkitSpeechRecognition || null;
@@ -54,7 +54,8 @@ const state = {
   selectedRating: 0,
   selectedRole: 'طالب',
   ownerBadgeTaps: 0,
-  ownerBadgeTapTimer: null
+  ownerBadgeTapTimer: null,
+  renderedVocabAudioUnitId: null
 };
 
 // عناصر DOM الرئيسية
@@ -111,11 +112,13 @@ const el = {
   audioSourceLabel: document.getElementById('audioSourceLabel'),
   posFilterGroup: document.getElementById('posFilterGroup'),
   vocabMiniStats: document.getElementById('vocabMiniStats'),
+  vocabBookAudioBox: document.getElementById('vocabBookAudioBox'),
   vocabList: document.getElementById('vocabList'),
   grammarVoiceBar: document.getElementById('grammarVoiceBar'),
   arabicVoiceSelect: document.getElementById('arabicVoiceSelect'),
   testArabicVoiceBtn: document.getElementById('testArabicVoiceBtn'),
   arabicVoiceHint: document.getElementById('arabicVoiceHint'),
+  grammarBookAudioBox: document.getElementById('grammarBookAudioBox'),
   grammarList: document.getElementById('grammarList'),
   conversationContainer: document.getElementById('conversationContainer'),
   quizContainer: document.getElementById('quizContainer'),
@@ -466,18 +469,97 @@ function renderSyllablePills(syllablesStr, stressedIndex = -1) {
    الصوت والنطق (audioUrl مع SpeechSynthesis كخيار احتياطي + 0.75x)
    ========================================================================== */
 
-function stopAllPlayback() {
+function pauseAllBookAudio(exceptAudio = null) {
+  document.querySelectorAll('audio.book-audio-player').forEach((audioEl) => {
+    if (audioEl !== exceptAudio && !audioEl.paused) {
+      audioEl.pause();
+    }
+  });
+}
+
+function stopAllPlayback(exceptBookAudio = null) {
   state.playbackToken += 1;
   if (state.activeAudio) {
     state.activeAudio.pause();
     state.activeAudio.currentTime = 0;
     state.activeAudio = null;
   }
+  pauseAllBookAudio(exceptBookAudio);
   if ('speechSynthesis' in window) {
     window.speechSynthesis.cancel();
   }
   document.querySelectorAll('.action-btn.is-playing, .icon-btn.is-playing, .btn.is-playing').forEach((btn) => {
     btn.classList.remove('is-playing');
+  });
+}
+
+function getUnitAudioTracks(unit, kinds = null) {
+  const tracks = unit?.audioTracks || [];
+  if (!kinds) return tracks;
+  return tracks.filter((t) => kinds.includes(t.kind));
+}
+
+function renderBookAudioTrackRowHtml(track) {
+  return `
+    <div class="book-audio-track" data-book-audio-track>
+      <div class="book-audio-track-top">
+        <div class="book-audio-track-info">
+          <div class="book-audio-track-ar">${escapeHtml(track.titleAr)}</div>
+          <div class="book-audio-track-en ltr" dir="ltr">${escapeHtml(track.titleEn)}</div>
+        </div>
+        <div class="book-audio-meta-row">
+          ${track.cdCode ? `<span class="audio-cd-pill ltr" dir="ltr">${escapeHtml(track.cdCode)}${track.duration ? ` • ${escapeHtml(track.duration)}` : ''}</span>` : ''}
+          <div class="audio-speed-row" role="group" aria-label="سرعة تشغيل الصوت">
+            <button type="button" class="speed-pill active" data-audio-rate="1">1.0x</button>
+            <button type="button" class="speed-pill" data-audio-rate="0.75">0.75x</button>
+            <button type="button" class="speed-pill" data-audio-rate="0.6">0.6x</button>
+          </div>
+        </div>
+      </div>
+      <audio class="book-audio-player" controls preload="none" src="${escapeHtml(track.url)}"></audio>
+    </div>
+  `;
+}
+
+function renderBookAudioSectionHtml(tracks, titleAr, subtitleAr = '', embedded = false) {
+  if (!tracks || !tracks.length) return '';
+  return `
+    <div class="book-audio-card${embedded ? ' is-embedded' : ''}">
+      <div class="book-audio-head">
+        <div>
+          <h3 class="book-audio-title">${escapeHtml(titleAr)}</h3>
+          ${subtitleAr ? `<p class="book-audio-sub">${escapeHtml(subtitleAr)}</p>` : ''}
+        </div>
+      </div>
+      <div class="book-audio-tracks">
+        ${tracks.map(renderBookAudioTrackRowHtml).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function bindBookAudioPlayers(container) {
+  if (!container) return;
+  container.querySelectorAll('[data-book-audio-track]').forEach((wrap) => {
+    const audioEl = wrap.querySelector('audio.book-audio-player');
+    if (!audioEl) return;
+
+    audioEl.addEventListener('play', () => {
+      stopListening();
+      stopAllPlayback(audioEl);
+    });
+
+    wrap.querySelectorAll('[data-audio-rate]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const rate = Number(btn.dataset.audioRate) || 1;
+        audioEl.playbackRate = rate;
+        if ('preservesPitch' in audioEl) audioEl.preservesPitch = true;
+        if ('webkitPreservesPitch' in audioEl) audioEl.webkitPreservesPitch = true;
+        wrap.querySelectorAll('[data-audio-rate]').forEach((b) => {
+          b.classList.toggle('active', b === btn);
+        });
+      });
+    });
   });
 }
 
@@ -1151,6 +1233,18 @@ function renderPosFilters(vocab) {
 function renderVocabList() {
   const unit = getCurrentUnit();
   if (!unit) return;
+
+  if (el.vocabBookAudioBox && state.renderedVocabAudioUnitId !== unit.id) {
+    state.renderedVocabAudioUnitId = unit.id;
+    const vocabTracks = getUnitAudioTracks(unit, ['listen_discuss', 'pronunciation']);
+    el.vocabBookAudioBox.innerHTML = renderBookAudioSectionHtml(
+      vocabTracks,
+      '🎧 الصوتيات الأصلية للكتاب — الاستماع والنطق',
+      'تسجيلات كتاب Super Goal 2 الرسمية (مع خيار الإبطاء 0.75x و 0.6x)'
+    );
+    bindBookAudioPlayers(el.vocabBookAudioBox);
+  }
+
   const vocab = unit.vocabulary || [];
 
   if (!vocab.length) {
@@ -1654,6 +1748,20 @@ function renderGrammarList() {
   const unit = getCurrentUnit();
   if (!unit) return;
   populateArabicVoiceSelect();
+
+  if (el.grammarBookAudioBox) {
+    let grammarTracks = getUnitAudioTracks(unit, ['pair_work', 'listening']);
+    if (!grammarTracks.some((t) => t.kind === 'pair_work')) {
+      grammarTracks = getUnitAudioTracks(unit, ['listen_discuss', 'listening']);
+    }
+    el.grammarBookAudioBox.innerHTML = renderBookAudioSectionHtml(
+      grammarTracks,
+      '🎧 الصوتيات الأصلية للكتاب — التطبيق والاستماع للقواعد',
+      'استمع للتطبيق الثنائي (Pair Work) والاستماع الأصلي للوحدة مباشرة'
+    );
+    bindBookAudioPlayers(el.grammarBookAudioBox);
+  }
+
   const grammarItems = unit.grammar || [];
 
   if (!grammarItems.length) {
@@ -2039,6 +2147,9 @@ function renderConversationSection() {
     )
     .join('');
 
+  const convTracks = getUnitAudioTracks(unit, ['conversation']);
+  const readingTracks = getUnitAudioTracks(unit, ['reading']);
+
   el.conversationContainer.innerHTML = `
     <article class="dialogue-card">
       <div class="dialogue-header">
@@ -2057,6 +2168,13 @@ function renderConversationSection() {
         </div>
       </div>
 
+      ${renderBookAudioSectionHtml(
+        convTracks,
+        '🎧 التسجيل الصوتي الأصلي للمحادثة من كتاب Super Goal 2',
+        'استمع للنطق الأصلي للكتاب بسرعة عادية أو بطيئة (0.75x / 0.6x)',
+        true
+      )}
+
       <div class="dialogue-voices-note">
         ${speakers[0] ? `<span class="voice-chip">🎙️ صوت 1: <span class="ltr" dir="ltr">${escapeHtml(speakers[0])}</span></span>` : ''}
         ${speakers[1] ? `<span class="voice-chip speaker-2">🎙️ صوت 2: <span class="ltr" dir="ltr">${escapeHtml(speakers[1])}</span></span>` : ''}
@@ -2071,6 +2189,12 @@ function renderConversationSection() {
       <div class="dialogue-lines">${dialogueHtml}</div>
     </article>
 
+    ${renderBookAudioSectionHtml(
+      readingTracks,
+      '📖 التسجيل الصوتي الأصلي لدرس القراءة (Reading)',
+      'استمع لقراءة الوحدة الأصلية من كتاب الطالب مع خيار الإبطاء'
+    )}
+
     ${
       videos.length
         ? `
@@ -2083,6 +2207,8 @@ function renderConversationSection() {
         : ''
     }
   `;
+
+  bindBookAudioPlayers(el.conversationContainer);
 
   document.getElementById('openConvBookPageBtn')?.addEventListener('click', () => {
     openBookAtPage(conv.bookPage);
@@ -2493,8 +2619,9 @@ function advanceQuiz() {
    نافذة الكتاب والملفات الصوتية
    ========================================================================== */
 
-async function openResourcesModal() {
+async function openResourcesModal(focusUnitId = null) {
   if (!state.data) return;
+  const targetUnitId = typeof focusUnitId === 'number' ? focusUnitId : null;
   el.modalBookTitle.textContent = state.data.bookTitle || 'كتاب اللغة الإنجليزية - الصف الثاني المتوسط';
 
   const localRecord = await loadLocalBookPdf();
@@ -2512,7 +2639,7 @@ async function openResourcesModal() {
   el.bookStatusBadge.textContent = state.localBookMeta
     ? 'ملف محلي جاهز ✓'
     : effectiveUrl
-      ? 'الكتاب مرتبط وجاهز'
+      ? 'الكتاب مرتبط وجاهز ✓'
       : 'غير مرتبط بعد';
   el.bookStatusBadge.classList.toggle('ready', hasBook);
   el.clearCustomBookUrlBtn.classList.toggle('hidden', !state.progress.customBookUrl);
@@ -2521,36 +2648,41 @@ async function openResourcesModal() {
     el.localBookFileMeta.textContent = `✓ ${state.localBookMeta.name} (${formatFileSizeMb(state.localBookMeta.size)}) — محفوظ على جهازك`;
     el.removeLocalBookBtn.classList.remove('hidden');
   } else {
-    el.localBookFileMeta.textContent = 'لم يتم اختيار ملف محلي بعد (يعمل مع الملفات الأكبر من 90 ميجا)';
+    el.localBookFileMeta.textContent = 'لم يتم اختيار ملف محلي بعد (الكتاب الرسمي مرتبط بالفعل عبر Google Drive ويمكنك أيضاً حفظ نسخة محلية)';
     el.removeLocalBookBtn.classList.add('hidden');
   }
 
   el.modalUnitAudioList.innerHTML = (state.data.units || [])
     .map((u) => {
-      const hasTrack = Boolean((u.audioTrackUrl || '').trim());
+      const tracks = u.audioTracks || [];
       const hasGuide = Boolean((u.guidePdfUrl || '').trim());
+      const isOpen = targetUnitId === u.id ? ' open' : '';
       return `
-        <div class="unit-audio-row">
-          <div class="unit-audio-info">
-            <div class="unit-audio-title"><span class="ltr" dir="ltr">${escapeHtml(u.number)}</span> — ${escapeHtml(u.titleAr)}</div>
-            <div class="unit-audio-sub">صفحات الكتاب: ${escapeHtml(u.bookPageRange)} • ${hasTrack ? 'ملف صوتي جاهز' : 'صوتيات الكلمات عبر المتصفح'}</div>
+        <details class="unit-audio-accordion" id="modalAudioUnit_${u.id}"${isOpen}>
+          <summary class="unit-audio-summary">
+            <div class="unit-audio-info">
+              <div class="unit-audio-title"><span class="ltr" dir="ltr">${escapeHtml(u.number)}</span> — ${escapeHtml(u.titleAr)}</div>
+              <div class="unit-audio-sub">صفحات الكتاب: ${escapeHtml(u.bookPageRange)} • 🎧 ${tracks.length} مقاطع صوتية أصلية من الكتاب</div>
+            </div>
+            <span class="status-pill ready">عرض الصوتيات ▾</span>
+          </summary>
+          <div class="unit-audio-accordion-body">
+            ${tracks.map(renderBookAudioTrackRowHtml).join('')}
+            <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:4px;">
+              ${
+                hasGuide
+                  ? `<a class="btn btn-secondary btn-sm" href="${escapeHtml(u.guidePdfUrl)}" target="_blank" rel="noopener noreferrer">دليل المفردات PDF</a>`
+                  : ''
+              }
+              <button type="button" class="btn btn-outline btn-sm" data-modal-go-unit="${u.id}">فتح ${escapeHtml(u.number)}</button>
+            </div>
           </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            ${
-              hasGuide
-                ? `<a class="btn btn-secondary btn-sm" href="${escapeHtml(u.guidePdfUrl)}" target="_blank" rel="noopener noreferrer">دليل PDF</a>`
-                : ''
-            }
-            ${
-              hasTrack
-                ? `<a class="btn btn-secondary btn-sm" href="${escapeHtml(u.audioTrackUrl)}" target="_blank" rel="noopener noreferrer">تشغيل الصوت</a>`
-                : `<button type="button" class="btn btn-outline btn-sm" data-modal-go-unit="${u.id}">فتح الوحدة</button>`
-            }
-          </div>
-        </div>
+        </details>
       `;
     })
     .join('');
+
+  bindBookAudioPlayers(el.modalUnitAudioList);
 
   el.modalUnitAudioList.querySelectorAll('[data-modal-go-unit]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -2560,9 +2692,16 @@ async function openResourcesModal() {
   });
 
   el.resourcesModal.classList.remove('hidden');
+
+  if (targetUnitId) {
+    requestAnimationFrame(() => {
+      document.getElementById(`modalAudioUnit_${targetUnitId}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
 }
 
 function closeResourcesModal() {
+  pauseAllBookAudio();
   el.resourcesModal.classList.add('hidden');
 }
 
@@ -3699,12 +3838,7 @@ function bindGlobalEvents() {
   el.unitAudioBtn.addEventListener('click', () => {
     const unit = getCurrentUnit();
     if (!unit) return;
-    if ((unit.audioTrackUrl || '').trim()) {
-      window.open(unit.audioTrackUrl, '_blank', 'noopener,noreferrer');
-    } else {
-      openResourcesModal();
-      showToast('أضف رابط صوتيات الوحدة في audioTrackUrl داخل units_data.json، أو استخدم أزرار الاستماع داخل البطاقات.');
-    }
+    openResourcesModal(unit.id);
   });
 
   el.resetProgressBtn.addEventListener('click', () => {

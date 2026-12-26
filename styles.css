@@ -2666,6 +2666,157 @@ code {
   }
 }
 
+/* مشغّل الصوتيات الأصلية للكتاب */
+.book-audio-card {
+  background: var(--bg-surface);
+  border: 1px solid rgba(15, 110, 110, 0.24);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-card);
+}
+
+.book-audio-card.is-embedded {
+  background: var(--bg-teal-soft);
+  margin: 12px 0 14px;
+  box-shadow: none;
+}
+
+.book-audio-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.book-audio-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--brand);
+}
+
+.book-audio-sub {
+  margin: 2px 0 0;
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+}
+
+.book-audio-tracks {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.book-audio-track {
+  background: var(--bg-page);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.book-audio-card.is-embedded .book-audio-track {
+  background: var(--bg-surface);
+}
+
+.book-audio-track-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+}
+
+.book-audio-track-info {
+  min-width: 0;
+  flex: 1 1 180px;
+}
+
+.book-audio-track-ar {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--ink-primary);
+  line-height: 1.35;
+}
+
+.book-audio-track-en {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--brand);
+  text-align: right;
+  margin-top: 2px;
+}
+
+.book-audio-meta-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.audio-cd-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-teal-soft);
+  color: var(--brand);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.audio-speed-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.book-audio-player {
+  width: 100%;
+  height: 38px;
+}
+
+.unit-audio-accordion {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.unit-audio-accordion[open] {
+  border-color: rgba(15, 110, 110, 0.35);
+}
+
+.unit-audio-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.unit-audio-summary::-webkit-details-marker {
+  display: none;
+}
+
+.unit-audio-accordion-body {
+  padding: 0 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+
 /* ==========================================================================
    الاستجابة للأجهزة اللوحية وأجهزة الكمبيوتر
    ========================================================================== */

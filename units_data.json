@@ -11,7 +11,7 @@
     "supabaseAnonKey": "sb_publishable_z1NxN5zWdYUuczViv-ObUg_qOjo4a9i"
   },
   "bookTitle": "كتاب اللغة الإنجليزية - الصف الثاني المتوسط (Super Goal 2)",
-  "bookUrl": "",
+  "bookUrl": "https://drive.google.com/file/d/18ZKKxZCwmcVL_bCNrELWJkTocQXeqmEM/view",
   "units": [
     {
       "id": 1,
@@ -20,7 +20,7 @@
       "titleAr": "هل أنت هنا في إجازة؟",
       "summaryAr": "التحيات والتعارف، مفردات السفر والفنادق والمتاحف، فعل الكينونة والمضارع البسيط.",
       "bookPageRange": "2 - 9",
-      "audioTrackUrl": "",
+      "audioTrackUrl": "./assets/audio/u1_listen_discuss.mp3",
       "vocabulary": [
         {
           "id": "u1_v1",
@@ -436,8 +436,53 @@
             "url": "https://www.youtube.com/watch?v=dtk5c6j8oq0"
           }
         ],
-        "bookPage": 6
-      }
+        "bookPage": 6,
+        "audioUrl": "./assets/audio/u1_conversation.mp3",
+        "audioCdCode": "CD1 • Track 05",
+        "audioDuration": "00:55"
+      },
+      "audioTracks": [
+        {
+          "kind": "listen_discuss",
+          "cdCode": "CD1 • Track 02",
+          "duration": "01:21",
+          "titleAr": "الاستماع والمناقشة (Listen & Discuss)",
+          "titleEn": "1. Listen and Discuss",
+          "url": "./assets/audio/u1_listen_discuss.mp3"
+        },
+        {
+          "kind": "listening",
+          "cdCode": "CD1 • Track 03",
+          "duration": "00:44",
+          "titleAr": "الاستماع التطبيقي: معلومات الإقامة بالفندق",
+          "titleEn": "4. Listening — Hotel Stay Info",
+          "url": "./assets/audio/u1_listening.mp3"
+        },
+        {
+          "kind": "pronunciation",
+          "cdCode": "CD1 • Track 04",
+          "duration": "00:27",
+          "titleAr": "تدريب النطق الأصلي: نغمة الأسئلة",
+          "titleEn": "5. Pronunciation — Intonation of Yes/No & Wh- Questions",
+          "url": "./assets/audio/u1_pronunciation.mp3"
+        },
+        {
+          "kind": "conversation",
+          "cdCode": "CD1 • Track 05",
+          "duration": "00:55",
+          "titleAr": "محادثة الوحدة الأصلية",
+          "titleEn": "6. Conversation (Original Book Audio)",
+          "url": "./assets/audio/u1_conversation.mp3"
+        },
+        {
+          "kind": "reading",
+          "cdCode": "CD1 • Track 06",
+          "duration": "02:00",
+          "titleAr": "القراءة الأصلية: The Place to Stay",
+          "titleEn": "8. Reading — The Place to Stay",
+          "url": "./assets/audio/u1_reading.mp3"
+        }
+      ]
     },
     {
       "id": 2,
@@ -446,7 +491,7 @@
       "titleAr": "ماذا يصنعون؟",
       "summaryAr": "الأنشطة الجارية الآن، المضارع المستمر (Present Progressive)، ومفردات التصوير والعمل الجماعي.",
       "bookPageRange": "10 - 17",
-      "audioTrackUrl": "",
+      "audioTrackUrl": "./assets/audio/u2_listen_discuss.mp3",
       "vocabulary": [
         {
           "id": "u2_v1",
@@ -1011,8 +1056,61 @@
             "url": "https://www.youtube.com/watch?v=C7DzVTM4o6Q"
           }
         ],
-        "bookPage": 14
-      }
+        "bookPage": 14,
+        "audioUrl": "./assets/audio/u2_conversation.mp3",
+        "audioCdCode": "CD1 • Track 11",
+        "audioDuration": "00:56"
+      },
+      "audioTracks": [
+        {
+          "kind": "listen_discuss",
+          "cdCode": "CD1 • Track 07",
+          "duration": "00:53",
+          "titleAr": "الاستماع والمناقشة (Listen & Discuss)",
+          "titleEn": "1. Listen and Discuss",
+          "url": "./assets/audio/u2_listen_discuss.mp3"
+        },
+        {
+          "kind": "pair_work",
+          "cdCode": "CD1 • Track 08",
+          "duration": "00:25",
+          "titleAr": "التطبيق الثنائي للقواعد (Pair Work)",
+          "titleEn": "2. Pair Work",
+          "url": "./assets/audio/u2_pair_work.mp3"
+        },
+        {
+          "kind": "listening",
+          "cdCode": "CD1 • Track 09",
+          "duration": "00:50",
+          "titleAr": "الاستماع التطبيقي: التعرف على المتحدثين",
+          "titleEn": "4. Listening — Identify Speakers",
+          "url": "./assets/audio/u2_listening.mp3"
+        },
+        {
+          "kind": "pronunciation",
+          "cdCode": "CD1 • Track 10",
+          "duration": "00:32",
+          "titleAr": "تدريب النطق الأصلي: الفرق بين /i/ و /ɪ/",
+          "titleEn": "5. Pronunciation — /i/ and /ɪ/",
+          "url": "./assets/audio/u2_pronunciation.mp3"
+        },
+        {
+          "kind": "conversation",
+          "cdCode": "CD1 • Track 11",
+          "duration": "00:56",
+          "titleAr": "محادثة الوحدة الأصلية",
+          "titleEn": "6. Conversation (Original Book Audio)",
+          "url": "./assets/audio/u2_conversation.mp3"
+        },
+        {
+          "kind": "reading",
+          "cdCode": "CD1 • Track 12",
+          "duration": "01:56",
+          "titleAr": "القراءة الأصلية: E-Learning Is Easy!",
+          "titleEn": "8. Reading — E-Learning Is Easy!",
+          "url": "./assets/audio/u2_reading.mp3"
+        }
+      ]
     },
     {
       "id": 3,
@@ -1021,7 +1119,7 @@
       "titleAr": "من يكون؟",
       "summaryAr": "وصف الأشخاص والوظائف، المضارع البسيط (Simple Present)، والأسئلة باستخدام do / does.",
       "bookPageRange": "18 - 25",
-      "audioTrackUrl": "",
+      "audioTrackUrl": "./assets/audio/u3_listen_discuss.mp3",
       "vocabulary": [
         {
           "id": "u3_v1",
@@ -1593,8 +1691,61 @@
             "url": "https://www.youtube.com/watch?v=BNq17ed4Bc8"
           }
         ],
-        "bookPage": 22
-      }
+        "bookPage": 22,
+        "audioUrl": "./assets/audio/u3_conversation.mp3",
+        "audioCdCode": "CD1 • Track 17",
+        "audioDuration": "01:05"
+      },
+      "audioTracks": [
+        {
+          "kind": "listen_discuss",
+          "cdCode": "CD1 • Track 13",
+          "duration": "04:32",
+          "titleAr": "الاستماع والمناقشة (Listen & Discuss)",
+          "titleEn": "1. Listen and Discuss",
+          "url": "./assets/audio/u3_listen_discuss.mp3"
+        },
+        {
+          "kind": "pair_work",
+          "cdCode": "CD1 • Track 14",
+          "duration": "00:37",
+          "titleAr": "التطبيق الثنائي للقواعد (Pair Work)",
+          "titleEn": "2. Pair Work",
+          "url": "./assets/audio/u3_pair_work.mp3"
+        },
+        {
+          "kind": "listening",
+          "cdCode": "CD1 • Track 15",
+          "duration": "01:07",
+          "titleAr": "الاستماع التطبيقي: المهن والأهداف الوظيفية",
+          "titleEn": "4. Listening — Professions & Career Goals",
+          "url": "./assets/audio/u3_listening.mp3"
+        },
+        {
+          "kind": "pronunciation",
+          "cdCode": "CD1 • Track 16",
+          "duration": "00:24",
+          "titleAr": "تدريب النطق الأصلي: اختصار want to",
+          "titleEn": "5. Pronunciation — Reduction of want to",
+          "url": "./assets/audio/u3_pronunciation.mp3"
+        },
+        {
+          "kind": "conversation",
+          "cdCode": "CD1 • Track 17",
+          "duration": "01:05",
+          "titleAr": "محادثة الوحدة الأصلية",
+          "titleEn": "6. Conversation (Original Book Audio)",
+          "url": "./assets/audio/u3_conversation.mp3"
+        },
+        {
+          "kind": "reading",
+          "cdCode": "CD1 • Track 18",
+          "duration": "02:02",
+          "titleAr": "القراءة الأصلية: Jobs & Employment in Saudi Arabia",
+          "titleEn": "8. Reading — Jobs and Employment in Saudi Arabia",
+          "url": "./assets/audio/u3_reading.mp3"
+        }
+      ]
     },
     {
       "id": 4,
@@ -1603,7 +1754,7 @@
       "titleAr": "الهوايات المفضلة",
       "summaryAr": "أوقات الفراغ والهوايات، ظروف التكرار (always / usually / sometimes)، والفعل know how to.",
       "bookPageRange": "26 - 33",
-      "audioTrackUrl": "",
+      "audioTrackUrl": "./assets/audio/u4_listen_discuss.mp3",
       "vocabulary": [
         {
           "id": "u4_v1",
@@ -2171,8 +2322,61 @@
             "url": "https://www.youtube.com/watch?v=-z4AplnZbL4"
           }
         ],
-        "bookPage": 30
-      }
+        "bookPage": 30,
+        "audioUrl": "./assets/audio/u4_conversation.mp3",
+        "audioCdCode": "CD1 • Track 23",
+        "audioDuration": "00:49"
+      },
+      "audioTracks": [
+        {
+          "kind": "listen_discuss",
+          "cdCode": "CD1 • Track 19",
+          "duration": "01:06",
+          "titleAr": "الاستماع والمناقشة (Listen & Discuss)",
+          "titleEn": "1. Listen and Discuss",
+          "url": "./assets/audio/u4_listen_discuss.mp3"
+        },
+        {
+          "kind": "pair_work",
+          "cdCode": "CD1 • Track 20",
+          "duration": "00:32",
+          "titleAr": "التطبيق الثنائي للقواعد (Pair Work)",
+          "titleEn": "2. Pair Work",
+          "url": "./assets/audio/u4_pair_work.mp3"
+        },
+        {
+          "kind": "listening",
+          "cdCode": "CD1 • Track 21",
+          "duration": "01:27",
+          "titleAr": "الاستماع التطبيقي: أنشطة وقت الفراغ",
+          "titleEn": "4. Listening — Free-Time Activities",
+          "url": "./assets/audio/u4_listening.mp3"
+        },
+        {
+          "kind": "pronunciation",
+          "cdCode": "CD1 • Track 22",
+          "duration": "00:27",
+          "titleAr": "تدريب النطق الأصلي: اختصار do you",
+          "titleEn": "5. Pronunciation — Reduction of do you",
+          "url": "./assets/audio/u4_pronunciation.mp3"
+        },
+        {
+          "kind": "conversation",
+          "cdCode": "CD1 • Track 23",
+          "duration": "00:49",
+          "titleAr": "محادثة الوحدة الأصلية",
+          "titleEn": "6. Conversation (Original Book Audio)",
+          "url": "./assets/audio/u4_conversation.mp3"
+        },
+        {
+          "kind": "reading",
+          "cdCode": "CD1 • Track 24",
+          "duration": "02:25",
+          "titleAr": "القراءة الأصلية: Sky High!",
+          "titleEn": "8. Reading — Sky High!",
+          "url": "./assets/audio/u4_reading.mp3"
+        }
+      ]
     },
     {
       "id": 5,
@@ -2181,7 +2385,7 @@
       "titleAr": "هل يوجد أي آيس كريم؟",
       "summaryAr": "الأطعمة والمشروبات، الأسماء المعدودة وغير المعدودة (Count / Noncount Nouns)، و some / any.",
       "bookPageRange": "40 - 47",
-      "audioTrackUrl": "",
+      "audioTrackUrl": "./assets/audio/u5_listen_discuss.mp3",
       "vocabulary": [
         {
           "id": "u5_v1",
@@ -2779,8 +2983,61 @@
             "url": "https://www.youtube.com/watch?v=bVRIpmjTSxM"
           }
         ],
-        "bookPage": 44
-      }
+        "bookPage": 44,
+        "audioUrl": "./assets/audio/u5_conversation.mp3",
+        "audioCdCode": "CD2 • Track 06",
+        "audioDuration": "01:06"
+      },
+      "audioTracks": [
+        {
+          "kind": "listen_discuss",
+          "cdCode": "CD2 • Track 02",
+          "duration": "01:31",
+          "titleAr": "الاستماع والمناقشة (Listen & Discuss)",
+          "titleEn": "1. Listen and Discuss",
+          "url": "./assets/audio/u5_listen_discuss.mp3"
+        },
+        {
+          "kind": "pair_work",
+          "cdCode": "CD2 • Track 03",
+          "duration": "00:33",
+          "titleAr": "التطبيق الثنائي للقواعد (Pair Work)",
+          "titleEn": "2. Pair Work",
+          "url": "./assets/audio/u5_pair_work.mp3"
+        },
+        {
+          "kind": "listening",
+          "cdCode": "CD2 • Track 04",
+          "duration": "00:48",
+          "titleAr": "الاستماع التطبيقي: طلب وجبة طعام",
+          "titleEn": "4. Listening — Meal Order",
+          "url": "./assets/audio/u5_listening.mp3"
+        },
+        {
+          "kind": "pronunciation",
+          "cdCode": "CD2 • Track 05",
+          "duration": "00:33",
+          "titleAr": "تدريب النطق الأصلي: نهايات الجمع /s/, /z/, /əz/",
+          "titleEn": "5. Pronunciation — Plural Endings /s/, /z/, /əz/",
+          "url": "./assets/audio/u5_pronunciation.mp3"
+        },
+        {
+          "kind": "conversation",
+          "cdCode": "CD2 • Track 06",
+          "duration": "01:06",
+          "titleAr": "محادثة الوحدة الأصلية",
+          "titleEn": "6. Conversation (Original Book Audio)",
+          "url": "./assets/audio/u5_conversation.mp3"
+        },
+        {
+          "kind": "reading",
+          "cdCode": "CD2 • Track 07",
+          "duration": "02:01",
+          "titleAr": "القراءة الأصلية: Globalization of Foods",
+          "titleEn": "8. Reading — Globalization of Foods",
+          "url": "./assets/audio/u5_reading.mp3"
+        }
+      ]
     },
     {
       "id": 6,
@@ -2789,7 +3046,7 @@
       "titleAr": "كيف كان الأمر؟",
       "summaryAr": "السؤال والوصف عن الأنشطة الماضية، التعبير عن الرأي، الماضي البسيط (was/were والأفعال)، وكلمات التوكيد (51 مفردة + التقطيع الصوتي).",
       "bookPageRange": "48 - 55",
-      "audioTrackUrl": "",
+      "audioTrackUrl": "./assets/audio/u6_listen_discuss.mp3",
       "vocabulary": [
         {
           "id": "u6_v1",
@@ -3739,8 +3996,61 @@
             "url": "https://www.youtube.com/watch?v=r6wRWsbgtQQ"
           }
         ],
-        "bookPage": 52
-      }
+        "bookPage": 52,
+        "audioUrl": "./assets/audio/u6_conversation.mp3",
+        "audioCdCode": "CD2 • Track 12",
+        "audioDuration": "00:58"
+      },
+      "audioTracks": [
+        {
+          "kind": "listen_discuss",
+          "cdCode": "CD2 • Track 08",
+          "duration": "02:25",
+          "titleAr": "الاستماع والمناقشة (Listen & Discuss)",
+          "titleEn": "1. Listen and Discuss",
+          "url": "./assets/audio/u6_listen_discuss.mp3"
+        },
+        {
+          "kind": "pair_work",
+          "cdCode": "CD2 • Track 09",
+          "duration": "00:25",
+          "titleAr": "التطبيق الثنائي للقواعد (Pair Work)",
+          "titleEn": "2. Pair Work",
+          "url": "./assets/audio/u6_pair_work.mp3"
+        },
+        {
+          "kind": "listening",
+          "cdCode": "CD2 • Track 10",
+          "duration": "02:47",
+          "titleAr": "الاستماع التطبيقي: مراجعات إذاعية",
+          "titleEn": "4. Listening — Radio Reviews",
+          "url": "./assets/audio/u6_listening.mp3"
+        },
+        {
+          "kind": "pronunciation",
+          "cdCode": "CD2 • Track 11",
+          "duration": "00:31",
+          "titleAr": "تدريب النطق الأصلي: نهايات الماضي /t/, /d/, /ɪd/",
+          "titleEn": "5. Pronunciation — Past Tense Endings /t/, /d/, /ɪd/",
+          "url": "./assets/audio/u6_pronunciation.mp3"
+        },
+        {
+          "kind": "conversation",
+          "cdCode": "CD2 • Track 12",
+          "duration": "00:58",
+          "titleAr": "محادثة الوحدة الأصلية",
+          "titleEn": "6. Conversation (Original Book Audio)",
+          "url": "./assets/audio/u6_conversation.mp3"
+        },
+        {
+          "kind": "reading",
+          "cdCode": "CD2 • Track 13",
+          "duration": "02:10",
+          "titleAr": "القراءة الأصلية: فن الخط العربي (Arabic Calligraphy)",
+          "titleEn": "8. Reading — Art of the Pen: Arabic Calligraphy",
+          "url": "./assets/audio/u6_reading.mp3"
+        }
+      ]
     }
   ],
   "defaultPdfPageOffset": 6
