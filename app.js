@@ -4,7 +4,7 @@
  */
 
 const STORAGE_KEY = 'en_review_g8_progress_v1';
-const DATA_URL = './units_data.json?v=14';
+const DATA_URL = './units_data.json?v=15';
 
 const SpeechRecognitionAPI =
   window.SpeechRecognition || window.webkitSpeechRecognition || null;
@@ -18,7 +18,7 @@ const MY_PROFILE_KEY = 'en_review_g8_my_profile_v1';
 const NEWSLETTER_STORAGE_KEY = 'en_review_g8_newsletter_v1';
 const LOCAL_VISITS_KEY = 'en_review_g8_local_visits_v1';
 const SESSION_VISIT_KEY = 'en_review_g8_session_counted_v1';
-const COUNTER_NAMESPACE = 'sg2-g8-ah2002';
+const COUNTER_NAMESPACE = 'amzlabs-sg2-g8';
 
 // حالة التطبيق المركزية
 const state = {
