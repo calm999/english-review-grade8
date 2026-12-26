@@ -2281,8 +2281,48 @@ code {
 }
 
 .footer-meta-text {
-  margin: 0;
+  margin: 0 0 10px;
   line-height: 1.6;
+}
+
+.footer-brand-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+}
+
+.footer-company-name {
+  font-family: var(--font-en);
+  font-weight: 800;
+  color: var(--ink-primary);
+  letter-spacing: 0.01em;
+}
+
+.footer-connect-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-teal-soft);
+  border: 1px solid rgba(15, 110, 110, 0.25);
+  color: var(--brand);
+  font-weight: 800;
+  font-size: 0.82rem;
+  text-decoration: none;
+  transition: var(--transition);
+}
+
+.footer-connect-link:hover {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #FFFFFF;
 }
 
 /* نافذة الملاحظات والتقييم */

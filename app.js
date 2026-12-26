@@ -4,7 +4,7 @@
  */
 
 const STORAGE_KEY = 'en_review_g8_progress_v1';
-const DATA_URL = './units_data.json?v=12';
+const DATA_URL = './units_data.json?v=13';
 
 const SpeechRecognitionAPI =
   window.SpeechRecognition || window.webkitSpeechRecognition || null;
@@ -3474,6 +3474,16 @@ async function loadAppData() {
     if (data.meta?.subtitleAr) el.heroSubtitle.textContent = data.meta.subtitleAr;
     if (el.footerMetaText) {
       el.footerMetaText.textContent = `${getAppVersionLabel()} • الصف الثاني المتوسط • يُحفظ تقدمك تلقائياً على جهازك`;
+    }
+    const companyName = data.meta?.companyName || 'AMZ Labs';
+    const connectEmail = getFeedbackEmail();
+    const companyEl = document.getElementById('footerCompanyName');
+    const connectLinkEl = document.getElementById('footerConnectLink');
+    const connectEmailEl = document.getElementById('footerConnectEmail');
+    if (companyEl) companyEl.textContent = companyName;
+    if (connectEmailEl && connectEmail) connectEmailEl.textContent = connectEmail;
+    if (connectLinkEl && connectEmail) {
+      connectLinkEl.href = `mailto:${encodeURIComponent(connectEmail)}?subject=${encodeURIComponent(`التواصل مع ${companyName} — ${getAppVersionLabel()}`)}`;
     }
     updateFooterRatingBadge();
     updateRegisterButtonLabels();
