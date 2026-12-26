@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=17" />
+  <link rel="stylesheet" href="./styles.css?v=18" />
 </head>
 <body>
   <!-- الشريط العلوي -->
@@ -166,8 +166,8 @@
           <span class="tab-count" id="tabCountGrammar">0</span>
         </button>
         <button type="button" role="tab" class="tab-btn" id="tabBtnConversation" data-tab="conversation" aria-selected="false" aria-controls="panelConversation">
-          <span>المحادثة</span>
-          <span class="tab-count" id="tabCountConversation">0</span>
+          <span>الاستماع والمحادثة</span>
+          <span class="tab-count" id="tabCountConversation">3</span>
         </button>
         <button type="button" role="tab" class="tab-btn" id="tabBtnQuiz" data-tab="quiz" aria-selected="false" aria-controls="panelQuiz">
           <span>الاختبار</span>
@@ -640,6 +640,13 @@
     </div>
   </footer>
 
-  <script src="./app.js?v=17" defer></script>
+  <!-- نافذة تكبير صور الكتاب -->
+  <div class="lightbox-backdrop hidden" id="imageLightbox" role="dialog" aria-modal="true" aria-label="عرض صورة الكتاب بحجم أكبر">
+    <button type="button" class="lightbox-close-btn" id="closeLightboxBtn" aria-label="إغلاق الصورة">×</button>
+    <img src="" alt="" class="lightbox-img" id="lightboxImg" />
+    <p class="lightbox-caption" id="lightboxCaption"></p>
+  </div>
+
+  <script src="./app.js?v=18" defer></script>
 </body>
 </html>

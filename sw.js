@@ -1,10 +1,10 @@
-const CACHE_NAME = 'en-review-g8-v17';
+const CACHE_NAME = 'en-review-g8-v18';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=17',
-  './app.js?v=17',
-  './units_data.json?v=17',
+  './styles.css?v=18',
+  './app.js?v=18',
+  './units_data.json?v=18',
   './manifest.json',
   './icon.svg'
 ];
@@ -27,6 +27,11 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  // لا تعترض طلبات النطاق (Range) أو ملفات الصوت والصور حتى يعمل التقديم والقفز بسلاسة
+  if (event.request.headers.has('range') || url.pathname.includes('/assets/')) {
+    return;
+  }
   event.respondWith(
     fetch(event.request, { cache: 'no-cache' })
       .then((response) => {

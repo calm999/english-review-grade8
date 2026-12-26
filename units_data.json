@@ -378,39 +378,160 @@
         }
       ],
       "conversation": {
-        "titleEn": "At the Hotel Reception — Checking In",
-        "titleAr": "محادثة الوحدة: في مكتب استقبال الفندق (التعارف والإجازة)",
-        "situationAr": "استمع إلى الحوار بالإنجليزية وتدرّب على نطق كل جملة كما ينطقها المتحدث الأصلي، ثم شاهد فيديوهات المحادثة الحقيقية بالأسفل.",
+        "titleAr": "المحادثة: تسجيل الوصول في الفندق",
+        "titleEn": "6 Conversation — Hotel Check-In",
+        "bookPage": "6",
+        "audioUrl": "./assets/audio/u1_conversation.mp3",
+        "audioCdCode": "CD1 06",
+        "audioDuration": "0:54",
+        "sceneImage": "./assets/book_images/u1_conv.webp",
+        "avatars": {
+          "Desk clerk": "./assets/book_images/u1_av_clerk.webp",
+          "Ibrahim": "./assets/book_images/u1_av_ibrahim.webp"
+        },
         "dialogue": [
           {
-            "speaker": "Receptionist",
-            "en": "Good afternoon! Welcome to the City Grand Hotel. How can I help you?",
-            "ar": "مساء الخير! أهلاً بك في فندق سيتي جراند. كيف يمكنني مساعدتك؟"
+            "speaker": "Desk clerk",
+            "speakerAr": "موظف الاستقبال",
+            "en": "Can I help you?",
+            "ar": "هل يمكنني مساعدتك؟",
+            "start": 4.4,
+            "end": 5.8
           },
           {
-            "speaker": "Khalid",
-            "en": "Hello! I have a reservation under the name Khalid Al-Harbi.",
-            "ar": "مرحباً! لدي حجز باسم خالد الحربي."
+            "speaker": "Ibrahim",
+            "speakerAr": "إبراهيم",
+            "en": "Yes, please. I have a reservation. My name's Ibrahim Ghazali.",
+            "ar": "نعم من فضلك. لدي حجز. اسمي إبراهيم غزالي.",
+            "start": 5.8,
+            "end": 11.1
           },
           {
-            "speaker": "Receptionist",
-            "en": "Yes, I see your reservation. Are you here on vacation?",
-            "ar": "نعم، أرى حجزك. هل أنت هنا في إجازة؟"
+            "speaker": "Desk clerk",
+            "speakerAr": "موظف الاستقبال",
+            "en": "Are you here for the conference?",
+            "ar": "هل أنت هنا لحضور المؤتمر؟",
+            "start": 11.1,
+            "end": 13.0
           },
           {
-            "speaker": "Khalid",
-            "en": "Yes, I am! My family and I want to visit the national museum and the winter festival.",
-            "ar": "نعم! أريد أنا وعائلتي زيارة المتحف الوطني والمهرجان الشتوي."
+            "speaker": "Ibrahim",
+            "speakerAr": "إبراهيم",
+            "en": "No, I'm here on vacation with my family.",
+            "ar": "لا، أنا هنا في إجازة مع عائلتي.",
+            "start": 13.0,
+            "end": 15.8
           },
           {
-            "speaker": "Receptionist",
-            "en": "That sounds wonderful! Here is your room key and the city bus schedule.",
-            "ar": "يبدو ذلك رائعاً! تفضل مفتاح غرفتك وجدول مواعيد حافلات المدينة."
+            "speaker": "Desk clerk",
+            "speakerAr": "موظف الاستقبال",
+            "en": "How do you spell your last name?",
+            "ar": "كيف تتهجّى اسم عائلتك؟",
+            "start": 15.8,
+            "end": 17.8
           },
           {
-            "speaker": "Khalid",
-            "en": "Thank you very much! Where can we leave our luggage for a few minutes?",
-            "ar": "شكراً جزيلاً! أين يمكننا ترك أمتعتنا لبضع دقائق؟"
+            "speaker": "Ibrahim",
+            "speakerAr": "إبراهيم",
+            "en": "G-H-A-Z-A-L-I.",
+            "ar": "G-H-A-Z-A-L-I.",
+            "start": 17.8,
+            "end": 24.8
+          },
+          {
+            "speaker": "Desk clerk",
+            "speakerAr": "موظف الاستقبال",
+            "en": "Yes, Mr. Ghazali. How long are you staying with us?",
+            "ar": "نعم، أستاذ غزالي. كم المدة التي ستقيمها معنا؟",
+            "start": 24.8,
+            "end": 29.0
+          },
+          {
+            "speaker": "Ibrahim",
+            "speakerAr": "إبراهيم",
+            "en": "Four days.",
+            "ar": "أربعة أيام.",
+            "start": 29.0,
+            "end": 31.0
+          },
+          {
+            "speaker": "Desk clerk",
+            "speakerAr": "موظف الاستقبال",
+            "en": "Please fill in this form. May I have your credit card, please?",
+            "ar": "من فضلك املأ هذه الاستمارة. هل لي ببطاقتك الائتمانية من فضلك؟",
+            "start": 31.0,
+            "end": 35.4
+          },
+          {
+            "speaker": "Ibrahim",
+            "speakerAr": "إبراهيم",
+            "en": "Here you are.",
+            "ar": "تفضل.",
+            "start": 35.4,
+            "end": 37.0
+          },
+          {
+            "speaker": "Desk clerk",
+            "speakerAr": "موظف الاستقبال",
+            "en": "Thank you. Room seven-oh-five. Here's your key card. Have a nice stay.",
+            "ar": "شكراً لك. الغرفة 705. تفضل بطاقة مفتاحك. إقامة سعيدة.",
+            "start": 37.0,
+            "end": 43.3
+          },
+          {
+            "speaker": "Ibrahim",
+            "speakerAr": "إبراهيم",
+            "en": "Thank you. Oh, excuse me. Where can I find out about city tours?",
+            "ar": "شكراً لك. أوه، عذراً، أين يمكنني معرفة تفاصيل جولات المدينة؟",
+            "start": 43.3,
+            "end": 49.0
+          },
+          {
+            "speaker": "Desk clerk",
+            "speakerAr": "موظف الاستقبال",
+            "en": "With the concierge. He's at the desk to the right.",
+            "ar": "لدى موظف الخدمات (الكونسيرج). إنه في المكتب على اليمين.",
+            "start": 49.0,
+            "end": 53.0
+          }
+        ],
+        "realTalk": [
+          {
+            "expr": "Here you are.",
+            "meaningEn": "an expression used when you give something to someone",
+            "meaningAr": "تفضل — تُقال عندما تعطي شخصاً شيئاً ما."
+          },
+          {
+            "expr": "Have a nice stay.",
+            "meaningEn": "an expression used to wish someone a good time in a place",
+            "meaningAr": "إقامة سعيدة — تُقال لتمنّي وقت ممتع لشخص في مكان إقامته."
+          }
+        ],
+        "aboutQuestions": [
+          {
+            "q": "1. What's Ibrahim's last name?",
+            "answerEn": "Ghazali (G-H-A-Z-A-L-I).",
+            "answerAr": "اسمه الأخير غزالي (Ghazali)."
+          },
+          {
+            "q": "2. Is Ibrahim at the hotel on business?",
+            "answerEn": "No, he's on vacation with his family.",
+            "answerAr": "لا، إنه في إجازة مع عائلته."
+          },
+          {
+            "q": "3. How is he paying for the hotel?",
+            "answerEn": "By credit card.",
+            "answerAr": "عن طريق البطاقة الائتمانية (credit card)."
+          },
+          {
+            "q": "4. How long is he staying in the hotel?",
+            "answerEn": "For four days.",
+            "answerAr": "لمدة أربعة أيام."
+          },
+          {
+            "q": "5. What's his room number?",
+            "answerEn": "Room 705 (seven-oh-five).",
+            "answerAr": "غرفة رقم 705."
           }
         ],
         "videos": [
@@ -435,11 +556,7 @@
             "youtubeId": "dtk5c6j8oq0",
             "url": "https://www.youtube.com/watch?v=dtk5c6j8oq0"
           }
-        ],
-        "bookPage": 6,
-        "audioUrl": "./assets/audio/u1_conversation.mp3",
-        "audioCdCode": "CD1 • Track 05",
-        "audioDuration": "00:55"
+        ]
       },
       "audioTracks": [
         {
@@ -482,7 +599,431 @@
           "titleEn": "8. Reading — The Place to Stay",
           "url": "./assets/audio/u1_reading.mp3"
         }
-      ]
+      ],
+      "listenDiscuss": {
+        "titleAr": "الاستماع والمناقشة: مهرجان الكُتّاب الدولي",
+        "titleEn": "1 Listen and Discuss — International Writers Festival",
+        "bookPage": "2 - 3",
+        "audioUrl": "./assets/audio/u1_listen_discuss.mp3",
+        "audioCdCode": "CD1 02",
+        "audioDuration": "1:21",
+        "introAr": "استمع لمحادثات مهرجان الكُتّاب الدولي مع الصور الأصلية من الكتاب؛ يتلوّن كل مشهد وجملة تلقائياً أثناء القراءة، ويمكنك الضغط على أي جملة لسماعها فوراً.",
+        "spreadImages": [
+          "./assets/book_images/u1_ld_1.webp",
+          "./assets/book_images/u1_ld_2.webp"
+        ],
+        "scenes": [
+          {
+            "id": "u1_s0",
+            "titleAr": "الترحيب بمهرجان الكُتّاب الدولي",
+            "titleEn": "International Writers Festival",
+            "image": "./assets/book_images/u1_ld_1.webp",
+            "start": 5.0,
+            "end": 10.2,
+            "lines": [
+              {
+                "speaker": "Announcer",
+                "speakerAr": "المُعلن",
+                "en": "International Writers Festival. Welcome all participants!",
+                "ar": "مهرجان الكُتّاب الدولي. أهلاً بجميع المشاركين!",
+                "start": 5.0,
+                "end": 10.2
+              }
+            ]
+          },
+          {
+            "id": "u1_s1",
+            "titleAr": "تسجيل الدخول في الفندق — جان فورنييه",
+            "titleEn": "Hotel Check-In — Jean Fournier",
+            "image": "./assets/book_images/u1_s1_jean.webp",
+            "start": 11.2,
+            "end": 26.2,
+            "lines": [
+              {
+                "speaker": "Clerk",
+                "speakerAr": "موظف الاستقبال",
+                "en": "Are you here for the festival?",
+                "ar": "هل أنت هنا لحضور المهرجان؟",
+                "start": 11.2,
+                "end": 13.2
+              },
+              {
+                "speaker": "Jean",
+                "speakerAr": "جان",
+                "en": "Yes, I am. My name is Jean Fournier.",
+                "ar": "نعم. اسمي جان فورنييه.",
+                "start": 13.2,
+                "end": 16.5
+              },
+              {
+                "speaker": "Clerk",
+                "speakerAr": "موظف الاستقبال",
+                "en": "How do you spell your last name?",
+                "ar": "كيف تتهجّى اسم عائلتك؟",
+                "start": 16.5,
+                "end": 19.0
+              },
+              {
+                "speaker": "Jean",
+                "speakerAr": "جان",
+                "en": "F-O-U-R-N-I-E-R.",
+                "ar": "F-O-U-R-N-I-E-R.",
+                "start": 19.0,
+                "end": 26.2
+              }
+            ]
+          },
+          {
+            "id": "u1_s2",
+            "titleAr": "التحية بين الأصدقاء — كولن",
+            "titleEn": "Greeting a Friend — Colin",
+            "image": "./assets/book_images/u1_s2_colin.webp",
+            "start": 27.8,
+            "end": 34.2,
+            "lines": [
+              {
+                "speaker": "Friend",
+                "speakerAr": "صديق",
+                "en": "It's good to see you, Colin. How are you?",
+                "ar": "يسعدني رؤيتك يا كولن. كيف حالك؟",
+                "start": 27.8,
+                "end": 30.8
+              },
+              {
+                "speaker": "Colin",
+                "speakerAr": "كولن",
+                "en": "Fine, thanks. How about you?",
+                "ar": "بخير، شكراً. وماذا عنك؟",
+                "start": 30.8,
+                "end": 34.2
+              }
+            ]
+          },
+          {
+            "id": "u1_s3",
+            "titleAr": "السؤال عن مكان المطعم",
+            "titleEn": "Asking for the Restaurant",
+            "image": "./assets/book_images/u1_s3_rest.webp",
+            "start": 35.8,
+            "end": 41.2,
+            "lines": [
+              {
+                "speaker": "Guest",
+                "speakerAr": "نزيل",
+                "en": "Excuse me. Where's the restaurant?",
+                "ar": "عذراً، أين المطعم؟",
+                "start": 35.8,
+                "end": 38.2
+              },
+              {
+                "speaker": "Staff",
+                "speakerAr": "موظف",
+                "en": "Behind the elevators, on your right.",
+                "ar": "خلف المصاعد، على يمينك.",
+                "start": 38.2,
+                "end": 41.2
+              }
+            ]
+          },
+          {
+            "id": "u1_s4",
+            "titleAr": "تقديم الأصدقاء — لي وجو",
+            "titleEn": "Introducing Friends — Lee & Joe",
+            "image": "./assets/book_images/u1_s4_lee_joe.webp",
+            "start": 42.8,
+            "end": 49.4,
+            "lines": [
+              {
+                "speaker": "Friend",
+                "speakerAr": "صديق",
+                "en": "Lee, I'd like to introduce you to Joe.",
+                "ar": "لي، أودّ أن أعرّفك على جو.",
+                "start": 42.8,
+                "end": 45.6
+              },
+              {
+                "speaker": "Joe",
+                "speakerAr": "جو",
+                "en": "Nice to meet you, Lee.",
+                "ar": "سررت بلقائك يا لي.",
+                "start": 45.6,
+                "end": 47.4
+              },
+              {
+                "speaker": "Lee",
+                "speakerAr": "لي",
+                "en": "Nice to meet you, too.",
+                "ar": "وأنا سررت بلقائك أيضاً.",
+                "start": 47.4,
+                "end": 49.4
+              }
+            ]
+          },
+          {
+            "id": "u1_s5",
+            "titleAr": "الوداع — تصبح على خير",
+            "titleEn": "Saying Goodbye",
+            "image": "./assets/book_images/u1_s5_goodbye.webp",
+            "start": 49.4,
+            "end": 54.6,
+            "lines": [
+              {
+                "speaker": "Man 1",
+                "speakerAr": "المتحدث 1",
+                "en": "Good night. See you tomorrow.",
+                "ar": "تصبح على خير. أراك غداً.",
+                "start": 49.4,
+                "end": 51.8
+              },
+              {
+                "speaker": "Man 2",
+                "speakerAr": "المتحدث 2",
+                "en": "Bye. Take care.",
+                "ar": "وداعاً. اعتنِ بنفسك.",
+                "start": 51.8,
+                "end": 54.6
+              }
+            ]
+          },
+          {
+            "id": "u1_s6",
+            "titleAr": "التعارف والجنسيات — فارس وكيتان",
+            "titleEn": "Where Are You From? — Faris & Ketan",
+            "image": "./assets/book_images/u1_s6_faris.webp",
+            "start": 56.0,
+            "end": 68.2,
+            "lines": [
+              {
+                "speaker": "Faris",
+                "speakerAr": "فارس",
+                "en": "I'm Faris. I'm from Saudi Arabia. Where are you from, Ketan?",
+                "ar": "أنا فارس، أنا من المملكة العربية السعودية. من أين أنت يا كيتان؟",
+                "start": 56.0,
+                "end": 61.4
+              },
+              {
+                "speaker": "Ketan",
+                "speakerAr": "كيتان",
+                "en": "Well, I was born in Mumbai, but I was raised in New Delhi and I still live there.",
+                "ar": "حسناً، وُلدت في مومباي، لكنني نشأت في نيودلهي وما زلت أعيش هناك.",
+                "start": 61.4,
+                "end": 68.2
+              }
+            ]
+          },
+          {
+            "id": "u1_s7",
+            "titleAr": "الأسماء والألقاب — بوب وبانشو",
+            "titleEn": "Nicknames — Bob & Pancho",
+            "image": "./assets/book_images/u1_s7_bob.webp",
+            "start": 69.8,
+            "end": 79.5,
+            "lines": [
+              {
+                "speaker": "Bob",
+                "speakerAr": "بوب",
+                "en": "My name is Robert Atkinson, but everyone calls me Bob.",
+                "ar": "اسمي روبرت أتكينسون، لكن الجميع ينادونني بوب.",
+                "start": 69.8,
+                "end": 73.6
+              },
+              {
+                "speaker": "Pancho",
+                "speakerAr": "بانشو",
+                "en": "Hi, Bob. I'm Francisco Ramirez. But my nickname is Pancho.",
+                "ar": "مرحباً يا بوب. أنا فرانسيسكو راميريز، لكن لقبي هو بانشو.",
+                "start": 73.6,
+                "end": 79.5
+              }
+            ]
+          }
+        ],
+        "quickCheck": [
+          {
+            "q": "1. He's from India.",
+            "answerEn": "Ketan",
+            "answerAr": "كيتان (Ketan) — وُلد في مومباي ويعيش في نيودلهي."
+          },
+          {
+            "q": "2. His nickname is Pancho.",
+            "answerEn": "Francisco Ramirez",
+            "answerAr": "فرانسيسكو راميريز (Francisco Ramirez)."
+          },
+          {
+            "q": "3. He's checking into the hotel.",
+            "answerEn": "Jean Fournier",
+            "answerAr": "جان فورنييه (Jean Fournier)."
+          },
+          {
+            "q": "4. His friend is introducing him to Joe.",
+            "answerEn": "Lee",
+            "answerAr": "لي (Lee)."
+          },
+          {
+            "q": "5. He's from Saudi Arabia.",
+            "answerEn": "Faris",
+            "answerAr": "فارس (Faris)."
+          }
+        ]
+      },
+      "reading": {
+        "titleAr": "القراءة: المكان المناسب للإقامة",
+        "titleEn": "8 Reading — The Place to Stay",
+        "bookPage": "7",
+        "audioUrl": "./assets/audio/u1_reading.mp3",
+        "audioCdCode": "CD1 07",
+        "audioDuration": "2:00",
+        "beforeReadingEn": "What do you know about youth hostels? What do you know about S.A.Y.H.A.?",
+        "beforeReadingAr": "ماذا تعرف عن بيوت الشباب؟ وماذا تعرف عن الجمعية العربية السعودية لبيوت الشباب (S.A.Y.H.A.)؟",
+        "sections": [
+          {
+            "id": "u1_r1",
+            "headingEn": "The Place to Stay",
+            "headingAr": "بيوت الشباب حول العالم وفي المملكة",
+            "image": "./assets/book_images/u1_r1_village.webp",
+            "imageCaptionAr": "قرية تراثية جبلية في المملكة العربية السعودية",
+            "start": 4.0,
+            "end": 42.5,
+            "sentences": [
+              {
+                "en": "The Place to Stay",
+                "ar": "المكان المناسب للإقامة",
+                "start": 4.0,
+                "end": 6.2
+              },
+              {
+                "en": "Many young people traveling around the world are backpackers or students on a low budget.",
+                "ar": "كثير من الشباب المسافرين حول العالم هم رحّالة أو طلاب بميزانية محدودة.",
+                "start": 6.2,
+                "end": 13.0
+              },
+              {
+                "en": "They want to see the world, but they can't afford to pay for regular hotels.",
+                "ar": "يريدون رؤية العالم، لكنهم لا يستطيعون تحمّل تكلفة الفنادق العادية.",
+                "start": 13.0,
+                "end": 19.0
+              },
+              {
+                "en": "So youth hostels are the perfect solution for travelers without a lot of money to spend.",
+                "ar": "لذلك فإن بيوت الشباب هي الحل المثالي للمسافرين الذين لا يملكون الكثير من المال للإنفاق.",
+                "start": 19.0,
+                "end": 26.0
+              },
+              {
+                "en": "Today there are more than 4000 hostels in over 80 countries, and the Saudi Arabian Youth Hostels Association (S.A.Y.H.A) offers accommodations in 21 cities across the Kingdom.",
+                "ar": "اليوم يوجد أكثر من 4000 بيت شباب في أكثر من 80 دولة، وتوفر الجمعية العربية السعودية لبيوت الشباب أماكن إقامة في 21 مدينة في أنحاء المملكة.",
+                "start": 26.0,
+                "end": 42.5
+              }
+            ]
+          },
+          {
+            "id": "u1_r2",
+            "headingEn": "Facilities & Historic Places",
+            "headingAr": "المرافق والأماكن التاريخية",
+            "image": "./assets/book_images/u1_r3_hostel.webp",
+            "secondaryImage": "./assets/book_images/u1_r2_night.webp",
+            "imageCaptionAr": "مرافق بيوت الشباب ومبانٍ تاريخية حول العالم",
+            "start": 43.0,
+            "end": 81.2,
+            "sentences": [
+              {
+                "en": "The accommodations in hostels are inexpensive because guests usually share rooms and bathrooms.",
+                "ar": "الإقامة في بيوت الشباب غير مكلفة لأن النزلاء يتشاركون الغرف والحمامات عادةً.",
+                "start": 43.0,
+                "end": 50.2
+              },
+              {
+                "en": "Most hostels have a laundry room, telephones, Internet connection, and a restaurant.",
+                "ar": "تحتوي معظم بيوت الشباب على غرفة غسيل وهواتف واتصال بالإنترنت ومطعم.",
+                "start": 50.2,
+                "end": 57.2
+              },
+              {
+                "en": "Some hostels also offer cooking facilities, such as a kitchen with pots and dishes.",
+                "ar": "كما توفر بعض بيوت الشباب مرافق للطهي مثل مطبخ مزوّد بالقدور والأطباق.",
+                "start": 57.2,
+                "end": 64.2
+              },
+              {
+                "en": "Youth hostels are usually in interesting places where young people can learn about the local monuments, history, and culture.",
+                "ar": "تقع بيوت الشباب عادةً في أماكن شيّقة حيث يتعرف الشباب على المعالم المحلية والتاريخ والثقافة.",
+                "start": 64.2,
+                "end": 73.5
+              },
+              {
+                "en": "Some hostels are even inside old historic buildings, castles, and on boats.",
+                "ar": "بل إن بعض بيوت الشباب تقع داخل مبانٍ تاريخية قديمة وقلاع وحتى على متن قوارب.",
+                "start": 73.5,
+                "end": 81.2
+              }
+            ]
+          },
+          {
+            "id": "u1_r3",
+            "headingEn": "Socializing & Activities",
+            "headingAr": "التعارف والأنشطة الاجتماعية",
+            "image": "./assets/book_images/u1_r4_castle.webp",
+            "imageCaptionAr": "بيت شباب في مبنى تاريخي — مكان مثالي للتعارف",
+            "start": 81.8,
+            "end": 118.0,
+            "sentences": [
+              {
+                "en": "Hostels are definitely the place for socializing.",
+                "ar": "بيوت الشباب هي بالتأكيد المكان المناسب للتعارف والاختلاط الاجتماعي.",
+                "start": 81.8,
+                "end": 86.0
+              },
+              {
+                "en": "The guests, who are from different cities or countries, have the opportunity to meet other young people and share experiences.",
+                "ar": "يملك النزلاء القادمون من مدن أو دول مختلفة فرصة للقاء شباب آخرين وتبادل الخبرات.",
+                "start": 86.0,
+                "end": 95.0
+              },
+              {
+                "en": "Many hostels organize tours and fun activities.",
+                "ar": "تنظم الكثير من بيوت الشباب جولات سياحية وأنشطة ممتعة.",
+                "start": 95.0,
+                "end": 99.6
+              },
+              {
+                "en": "For example, S.A.Y.H.A. holds sports and painting competitions, and there are also prizes for the best community projects.",
+                "ar": "فعلى سبيل المثال، تقيم جمعية بيوت الشباب مسابقات رياضية وفنية، وتقدم جوائز لأفضل المشاريع المجتمعية.",
+                "start": 99.6,
+                "end": 110.2
+              },
+              {
+                "en": "So when traveling, youth hostels are the best place to stay and make new friends.",
+                "ar": "لذلك عند السفر، تُعد بيوت الشباب أفضل مكان للإقامة وتكوين صداقات جديدة.",
+                "start": 110.2,
+                "end": 118.0
+              }
+            ]
+          }
+        ],
+        "afterReading": [
+          {
+            "q": "1. Young tourists are usually rich.",
+            "answerEn": "No",
+            "answerAr": "لا (No) — غالباً ما يكونون طلاباً أو مسافرين بميزانية محدودة."
+          },
+          {
+            "q": "2. The rooms in youth hostels are usually cheap.",
+            "answerEn": "Yes",
+            "answerAr": "نعم (Yes) — الإقامة غير مكلفة لأن النزلاء يتشاركون الغرف."
+          },
+          {
+            "q": "3. You are allowed to cook in all youth hostels.",
+            "answerEn": "No",
+            "answerAr": "لا (No) — بعض بيوت الشباب فقط (Some hostels) توفر مرافق للطهي."
+          },
+          {
+            "q": "4. Hostels are good places for meeting people.",
+            "answerEn": "Yes",
+            "answerAr": "نعم (Yes) — إنها المكان المثالي للتعارف وتكوين صداقات جديدة."
+          }
+        ]
+      }
     },
     {
       "id": 2,
@@ -993,44 +1534,157 @@
         }
       ],
       "conversation": {
-        "titleEn": "On the Film Set — Making a School Documentary",
-        "titleAr": "محادثة الوحدة: في موقع التصوير (صناعة فيلم وثائقي)",
-        "situationAr": "استمع إلى حوار بين مراسل ومخرج أثناء تصوير فيلم وثائقي باستخدام المضارع المستمر، ثم شاهد فيديوهات المحادثة لناطقين أصليين.",
+        "titleAr": "المحادثة: مقابلة مع نجم الفنون القتالية جيت تشانغ",
+        "titleEn": "6 Conversation — Interview with Jet Chang",
+        "bookPage": "14",
+        "audioUrl": "./assets/audio/u2_conversation.mp3",
+        "audioCdCode": "CD1 14",
+        "audioDuration": "0:55",
+        "sceneImage": "./assets/book_images/u2_conv.webp",
+        "avatars": {
+          "Reporter": "./assets/book_images/u2_av_reporter.webp",
+          "Jet Chang": "./assets/book_images/u2_av_jet.webp"
+        },
         "dialogue": [
           {
-            "speaker": "Yousef",
-            "en": "Hi Mazen! What are you guys making in the studio today?",
-            "ar": "مرحباً مازن! ماذا تصنعون في الاستوديو اليوم؟"
+            "speaker": "Reporter",
+            "speakerAr": "المذيع",
+            "en": "So, Jet, how's the new project going?",
+            "ar": "إذاً يا جيت، كيف يسير المشروع الجديد؟",
+            "start": 4.2,
+            "end": 7.2
           },
           {
-            "speaker": "Mazen",
-            "en": "Hey Yousef! We're making a short documentary about Saudi nature and volcanoes.",
-            "ar": "أهلاً يوسف! نحن نصنع فيلماً وثائقياً قصيراً عن الطبيعة والبراكين في السعودية."
+            "speaker": "Jet Chang",
+            "speakerAr": "جيت تشانغ",
+            "en": "It's going very well.",
+            "ar": "إنه يسير على ما يرام.",
+            "start": 7.2,
+            "end": 9.2
           },
           {
-            "speaker": "Yousef",
-            "en": "That sounds exciting! Who is directing the film?",
-            "ar": "يبدو ذلك مشوقاً! من يُخرج الفيلم؟"
+            "speaker": "Reporter",
+            "speakerAr": "المذيع",
+            "en": "Tell me about it.",
+            "ar": "أخبرني عنه.",
+            "start": 9.2,
+            "end": 10.6
           },
           {
-            "speaker": "Mazen",
-            "en": "Fahad is directing it, and Sami is the cameraman. Look, he is setting up the camera right now.",
-            "ar": "فهد يُخرجه، وسامي هو المصور. انظر، إنه يجهّز الكاميرا الآن."
+            "speaker": "Jet Chang",
+            "speakerAr": "جيت تشانغ",
+            "en": "Well, it's a documentary series about martial arts. We're filming the studio scenes here in Hong Kong and the rest in locations all over Asia.",
+            "ar": "حسناً، إنه مسلسل وثائقي عن الفنون القتالية. نصوّر مشاهد الاستوديو هنا في هونغ كونغ والبقية في مواقع مختلفة في أنحاء آسيا.",
+            "start": 10.6,
+            "end": 20.6
           },
           {
-            "speaker": "Yousef",
-            "en": "And what are those two students doing over there?",
-            "ar": "وماذا يفعل هذان الطالبان هناك؟"
+            "speaker": "Reporter",
+            "speakerAr": "المذيع",
+            "en": "Are you using a stuntman for the martial arts scenes?",
+            "ar": "هل تستخدم بديلاً للمشاهد الخطرة في مشاهد الفنون القتالية؟",
+            "start": 20.6,
+            "end": 24.0
           },
           {
-            "speaker": "Mazen",
-            "en": "They're rehearsing their interview script before we start recording.",
-            "ar": "إنهم يتدربون على سيناريو المقابلة قبل أن نبدأ التسجيل."
+            "speaker": "Jet Chang",
+            "speakerAr": "جيت تشانغ",
+            "en": "No, I'm doing the stunts all by myself.",
+            "ar": "لا، أنا أؤدي المشاهد الخطرة بنفسي تماماً.",
+            "start": 24.0,
+            "end": 27.6
           },
           {
-            "speaker": "Yousef",
-            "en": "Awesome! Good luck with the first episode!",
-            "ar": "رائع! بالتوفيق في الحلقة الأولى!"
+            "speaker": "Reporter",
+            "speakerAr": "المذيع",
+            "en": "Are the stunts dangerous?",
+            "ar": "هل المشاهد الخطرة خطيرة فعلاً؟",
+            "start": 27.6,
+            "end": 29.8
+          },
+          {
+            "speaker": "Jet Chang",
+            "speakerAr": "جيت تشانغ",
+            "en": "Not at all. I'm trained in karate. But without proper training, people shouldn't try the stunts.",
+            "ar": "على الإطلاق. أنا متدرب على الكاراتيه، لكن دون تدريب مناسب لا ينبغي للناس تجربة هذه الحركات.",
+            "start": 29.8,
+            "end": 36.8
+          },
+          {
+            "speaker": "Reporter",
+            "speakerAr": "المذيع",
+            "en": "Are there any fight scenes?",
+            "ar": "هل توجد أي مشاهد قتال؟",
+            "start": 36.8,
+            "end": 39.2
+          },
+          {
+            "speaker": "Jet Chang",
+            "speakerAr": "جيت تشانغ",
+            "en": "No. Today, karate is not about fighting like you see in films. It's about physical strength and balance.",
+            "ar": "لا. الكاراتيه اليوم ليست عن القتال كما تراه في الأفلام، بل عن القوة البدنية والتوازن.",
+            "start": 39.2,
+            "end": 47.2
+          },
+          {
+            "speaker": "Reporter",
+            "speakerAr": "المذيع",
+            "en": "Are you planning a lot of episodes?",
+            "ar": "هل تخططون لإنتاج الكثير من الحلقات؟",
+            "start": 47.2,
+            "end": 49.8
+          },
+          {
+            "speaker": "Jet Chang",
+            "speakerAr": "جيت تشانغ",
+            "en": "Yes, if this first episode is a success.",
+            "ar": "نعم، إذا حققت هذه الحلقة الأولى نجاحاً.",
+            "start": 49.8,
+            "end": 54.0
+          }
+        ],
+        "realTalk": [
+          {
+            "expr": "So",
+            "meaningEn": "a way to start a new topic in a conversation",
+            "meaningAr": "إذاً — كلمة لبدء موضوع جديد في المحادثة."
+          },
+          {
+            "expr": "all by myself",
+            "meaningEn": "with no one else's help",
+            "meaningAr": "بنفسي تماماً — دون مساعدة أحد."
+          },
+          {
+            "expr": "Not at all.",
+            "meaningEn": "a strong 'no' answer",
+            "meaningAr": "على الإطلاق — نفي قوي."
+          }
+        ],
+        "aboutQuestions": [
+          {
+            "q": "1. What kind of project is Jet working on?",
+            "answerEn": "A documentary series about martial arts.",
+            "answerAr": "مسلسل وثائقي عن الفنون القتالية."
+          },
+          {
+            "q": "2. Where are they filming the documentary?",
+            "answerEn": "Studio scenes in Hong Kong and other locations all over Asia.",
+            "answerAr": "مشاهد الاستوديو في هونغ كونغ وبقية المواقع في أنحاء آسيا."
+          },
+          {
+            "q": "3. Is Jet using a stuntman?",
+            "answerEn": "No, he is doing the stunts all by himself.",
+            "answerAr": "لا، يؤدي المشاهد الخطرة بنفسه."
+          },
+          {
+            "q": "4. What does Jet say about karate today?",
+            "answerEn": "It's not about fighting; it's about physical strength and balance.",
+            "answerAr": "ليست للقتال بل للقوة البدنية والتوازن."
+          },
+          {
+            "q": "5. Are they planning a lot of episodes?",
+            "answerEn": "Yes, if the first episode is a success.",
+            "answerAr": "نعم، إذا نجحت الحلقة الأولى."
           }
         ],
         "videos": [
@@ -1055,11 +1709,7 @@
             "youtubeId": "C7DzVTM4o6Q",
             "url": "https://www.youtube.com/watch?v=C7DzVTM4o6Q"
           }
-        ],
-        "bookPage": 14,
-        "audioUrl": "./assets/audio/u2_conversation.mp3",
-        "audioCdCode": "CD1 • Track 11",
-        "audioDuration": "00:56"
+        ]
       },
       "audioTracks": [
         {
@@ -1110,7 +1760,333 @@
           "titleEn": "8. Reading — E-Learning Is Easy!",
           "url": "./assets/audio/u2_reading.mp3"
         }
-      ]
+      ],
+      "listenDiscuss": {
+        "titleAr": "الاستماع والمناقشة: ماذا يصوّرون في الاستوديو؟",
+        "titleEn": "1 Listen and Discuss — At the TV Film Studio",
+        "bookPage": "10 - 11",
+        "audioUrl": "./assets/audio/u2_listen_discuss.mp3",
+        "audioCdCode": "CD1 10",
+        "audioDuration": "0:53",
+        "introAr": "تابع مشاهد تصوير الفيلم التلفزيوني في الاستوديو مع المخرج والممثلين بصوت الكتاب الأصلي والتحديد التلقائي.",
+        "spreadImages": [
+          "./assets/book_images/u2_ld_1.webp",
+          "./assets/book_images/u2_ld_2.webp"
+        ],
+        "scenes": [
+          {
+            "id": "u2_s1",
+            "titleAr": "المخرج يوجّه الممثلين في المشهد",
+            "titleEn": "The Director Gives Instructions",
+            "image": "./assets/book_images/u2_s2_director.webp",
+            "start": 4.2,
+            "end": 16.5,
+            "lines": [
+              {
+                "speaker": "Director",
+                "speakerAr": "المخرج",
+                "en": "Let's do it again.",
+                "ar": "هيا نعيد المشهد مرة أخرى.",
+                "start": 4.2,
+                "end": 6.2
+              },
+              {
+                "speaker": "Director",
+                "speakerAr": "المخرج",
+                "en": "Kim, Wang, what are you doing? It's not lunch time yet!",
+                "ar": "كيم، وانغ، ماذا تفعلان؟ لم يحن وقت الغداء بعد!",
+                "start": 6.2,
+                "end": 11.2
+              },
+              {
+                "speaker": "Director",
+                "speakerAr": "المخرج",
+                "en": "No, that's wrong, Lee. Why are you feeding the fish?",
+                "ar": "لا، هذا خطأ يا لي. لماذا تُطعم السمك؟",
+                "start": 11.2,
+                "end": 16.5
+              }
+            ]
+          },
+          {
+            "id": "u2_s2",
+            "titleAr": "مشهد الجدار — ياو وتشين",
+            "titleEn": "Over the Wall — Yao & Chen",
+            "image": "./assets/book_images/u2_s3_chen.webp",
+            "start": 16.8,
+            "end": 24.5,
+            "lines": [
+              {
+                "speaker": "Director",
+                "speakerAr": "المخرج",
+                "en": "Don't look around, Yao. Get over the wall.",
+                "ar": "لا تلتفت حولك يا ياو. اصعد فوق الجدار.",
+                "start": 16.8,
+                "end": 20.6
+              },
+              {
+                "speaker": "Director",
+                "speakerAr": "المخرج",
+                "en": "Chen, you're doing fine. That's great.",
+                "ar": "تشين، أنت تؤدي بشكل ممتاز. هذا رائع.",
+                "start": 20.6,
+                "end": 24.5
+              }
+            ]
+          },
+          {
+            "id": "u2_s3",
+            "titleAr": "كشك الطعام — البيتزا والحساء",
+            "titleEn": "At the Food Stand",
+            "image": "./assets/book_images/u2_s1_food.webp",
+            "start": 26.2,
+            "end": 34.2,
+            "lines": [
+              {
+                "speaker": "Actor 1",
+                "speakerAr": "الممثل 1",
+                "en": "I love pizza. It's excellent.",
+                "ar": "أحب البيتزا. إنها ممتازة.",
+                "start": 26.2,
+                "end": 29.8
+              },
+              {
+                "speaker": "Actor 2",
+                "speakerAr": "الممثل 2",
+                "en": "The soup smells good, but it tastes terrible.",
+                "ar": "رائحة الحساء طيبة، لكن طعمه فظيع.",
+                "start": 29.8,
+                "end": 34.2
+              }
+            ]
+          },
+          {
+            "id": "u2_s4",
+            "titleAr": "المطاردة والسلّم",
+            "titleEn": "Running Away & The Ladder",
+            "image": "./assets/book_images/u2_s4_ladder.webp",
+            "start": 35.8,
+            "end": 46.2,
+            "lines": [
+              {
+                "speaker": "Old man",
+                "speakerAr": "الرجل العجوز",
+                "en": "Why are you running away? Come back!",
+                "ar": "لماذا تهرب؟ عُد إلى هنا!",
+                "start": 35.8,
+                "end": 39.8
+              },
+              {
+                "speaker": "Man on ladder",
+                "speakerAr": "الرجل على السلّم",
+                "en": "Help! He's breaking my ladder.",
+                "ar": "النجدة! إنه يكسر سلّمي.",
+                "start": 41.2,
+                "end": 43.8
+              },
+              {
+                "speaker": "Actor",
+                "speakerAr": "الممثل",
+                "en": "Am I doing this right?",
+                "ar": "هل أفعل هذا بالشكل الصحيح؟",
+                "start": 43.8,
+                "end": 46.2
+              }
+            ]
+          },
+          {
+            "id": "u2_s5",
+            "titleAr": "كاتب السيناريو",
+            "titleEn": "The Scriptwriter",
+            "image": "./assets/book_images/u2_s5_script.webp",
+            "start": 46.2,
+            "end": 52.0,
+            "lines": [
+              {
+                "speaker": "Writer",
+                "speakerAr": "الكاتب",
+                "en": "Hmm. I'm writing a new script. This one isn't going well.",
+                "ar": "همم.. أنا أكتب نصاً جديداً. هذا النص لا يسير على ما يرام.",
+                "start": 46.2,
+                "end": 52.0
+              }
+            ]
+          }
+        ],
+        "quickCheck": [
+          {
+            "q": "1. The actor at the food stand ___",
+            "answerEn": "e. isn't enjoying the soup.",
+            "answerAr": "لا يستمتع بطعم الحساء (e)."
+          },
+          {
+            "q": "2. The director ___",
+            "answerEn": "c. is talking to the actors.",
+            "answerAr": "يتحدث إلى الممثلين ويوجههم (c)."
+          },
+          {
+            "q": "3. The man near the pond ___",
+            "answerEn": "d. is feeding the fish.",
+            "answerAr": "يُطعم السمك عند البركة (d)."
+          },
+          {
+            "q": "4. The man on the wall ___",
+            "answerEn": "a. is running away.",
+            "answerAr": "يهرب فوق الجدار (a)."
+          },
+          {
+            "q": "5. The old man ___",
+            "answerEn": "b. is shouting for help.",
+            "answerAr": "يصرخ طالباً النجدة (b)."
+          }
+        ]
+      },
+      "reading": {
+        "titleAr": "القراءة: التعليم الإلكتروني سهل!",
+        "titleEn": "8 Reading — E-Learning Is Easy!",
+        "bookPage": "15",
+        "audioUrl": "./assets/audio/u2_reading.mp3",
+        "audioCdCode": "CD1 15",
+        "audioDuration": "1:56",
+        "beforeReadingEn": "What do you know about web videos and e-learning?",
+        "beforeReadingAr": "ماذا تعرف عن مقاطع الفيديو التعليمية والتعليم الإلكتروني؟",
+        "sections": [
+          {
+            "id": "u2_r1",
+            "headingEn": "E-Learning Is Easy!",
+            "headingAr": "التواصل عبر الإنترنت والكاميرا",
+            "image": "./assets/book_images/u2_r1_videos.webp",
+            "imageCaptionAr": "فيديوهات تعليمية عبر الإنترنت عن العلوم والتقنية",
+            "start": 3.6,
+            "end": 40.8,
+            "sentences": [
+              {
+                "en": "E-Learning Is Easy!",
+                "ar": "التعليم الإلكتروني سهل!",
+                "start": 3.6,
+                "end": 5.8
+              },
+              {
+                "en": "You see a young executive in a public place staring into his laptop and you think: \"Oh, poor guy, he's working so hard.\"",
+                "ar": "ترى شاباً في مكان عام يحدّق في حاسوبه المحمول فتظن: «يا له من مسكين، إنه يعمل بجد كبير».",
+                "start": 6.4,
+                "end": 15.8
+              },
+              {
+                "en": "But, in fact, perhaps he's looking at Facebook or Skype.",
+                "ar": "لكن في الواقع، ربما يتصفح فيسبوك أو سكايب.",
+                "start": 15.8,
+                "end": 20.5
+              },
+              {
+                "en": "Perhaps he's chatting online with friends or watching a video from his family who live far away.",
+                "ar": "ربما يدردش عبر الإنترنت مع أصدقائه أو يشاهد فيديو من عائلته التي تعيش بعيداً.",
+                "start": 20.5,
+                "end": 26.8
+              },
+              {
+                "en": "The Internet makes it easy to communicate.",
+                "ar": "الإنترنت يجعل التواصل سهلاً.",
+                "start": 26.8,
+                "end": 30.2
+              },
+              {
+                "en": "Lots of people share photos and videos with their family and friends.",
+                "ar": "كثير من الناس يشاركون الصور والفيديوهات مع عائلاتهم وأصدقائهم.",
+                "start": 30.2,
+                "end": 35.0
+              },
+              {
+                "en": "Webcams also make it possible for others to see you when you are talking online.",
+                "ar": "كما تتيح كاميرات الويب للآخرين رؤيتك أثناء التحدث عبر الإنترنت.",
+                "start": 35.0,
+                "end": 40.8
+              }
+            ]
+          },
+          {
+            "id": "u2_r2",
+            "headingEn": "The Web as a Classroom",
+            "headingAr": "الإنترنت كفصل دراسي مفتوح ومجاني",
+            "image": "./assets/book_images/u2_r2_student.webp",
+            "imageCaptionAr": "طلاب يتعلمون دروسهم عبر الإنترنت بسهولة",
+            "start": 40.8,
+            "end": 115.0,
+            "sentences": [
+              {
+                "en": "But web videos and webcams are much more than that. They are becoming popular tools for e-learning.",
+                "ar": "لكن فيديوهات الويب والكاميرات أكثر من ذلك بكثير؛ إنها تصبح أدوات شائعة للتعليم الإلكتروني.",
+                "start": 40.8,
+                "end": 48.6
+              },
+              {
+                "en": "Many teachers today show web videos in their classrooms. What better way to help students understand geography or science.",
+                "ar": "يعرض كثير من المعلمين اليوم فيديوهات تعليمية في فصولهم؛ فما أفضل طريقة لمساعدة الطلاب على فهم الجغرافيا أو العلوم!",
+                "start": 48.6,
+                "end": 58.0
+              },
+              {
+                "en": "And there are thousands of video clips to choose from—you can see active volcanoes, the latest developments in technology, or learn more about global warming.",
+                "ar": "وهناك آلاف المقاطع للاختيار منها: يمكنك رؤية البراكين النشطة، أو أحدث التطورات التقنية، أو التعرف على الاحتباس الحراري.",
+                "start": 58.0,
+                "end": 69.8
+              },
+              {
+                "en": "For some students and teachers, the Web is their classroom. More and more students are taking online lessons.",
+                "ar": "لبعض الطلاب والمعلمين، الإنترنت هو فصلهم الدراسي، والمزيد من الطلاب يتلقون دروساً عبر الإنترنت.",
+                "start": 69.8,
+                "end": 78.6
+              },
+              {
+                "en": "Some language students, for example, learn on their own from websites, and others connect with their teacher online with the help of a webcam.",
+                "ar": "فبعض طلاب اللغات يتعلمون بمفردهم من المواقع، وآخرون يتواصلون مع معلمهم عبر الإنترنت باستخدام الكاميرا.",
+                "start": 78.6,
+                "end": 88.2
+              },
+              {
+                "en": "There are also online schools like the Khan Academy with over 3,000 video lessons in math, science, economics, and history—and it's absolutely free.",
+                "ar": "وهناك مدارس إلكترونية مثل أكاديمية خان تضم أكثر من 3000 درس فيديو في الرياضيات والعلوم والاقتصاد والتاريخ — ومجاناً بالكامل.",
+                "start": 88.2,
+                "end": 100.8
+              },
+              {
+                "en": "Do you want to know how to make a cheesecake or learn how to play golf? Free how-to videos online can teach you.",
+                "ar": "هل تريد معرفة كيف تصنع التشيز كيك أو تتعلم لعب الغولف؟ الفيديوهات التعليمية المجانية عبر الإنترنت تستطيع تعليمك.",
+                "start": 100.8,
+                "end": 109.6
+              },
+              {
+                "en": "Anyone can e-learn, and it's easy!",
+                "ar": "يمكن لأي شخص التعلم إلكترونياً، والأمر سهل!",
+                "start": 109.6,
+                "end": 115.0
+              }
+            ]
+          }
+        ],
+        "afterReading": [
+          {
+            "q": "1. Teachers usually use webcams in the classroom.",
+            "answerEn": "No",
+            "answerAr": "لا (No) — المعلمون يعرضون مقاطع فيديو الويب (web videos) في الفصل."
+          },
+          {
+            "q": "2. More and more people are learning online.",
+            "answerEn": "Yes",
+            "answerAr": "نعم (Yes)."
+          },
+          {
+            "q": "3. You need to pay to use video websites.",
+            "answerEn": "No",
+            "answerAr": "لا (No) — العديد منها مجاني تماماً مثل Khan Academy."
+          },
+          {
+            "q": "4. You can probably learn how to fix a bike on the Web.",
+            "answerEn": "Yes",
+            "answerAr": "نعم (Yes) — عبر مقاطع «كيف تفعل» (how-to videos) المجانية."
+          }
+        ]
+      }
     },
     {
       "id": 3,
@@ -1628,44 +2604,136 @@
         }
       ],
       "conversation": {
-        "titleEn": "What Do You Do? — Jobs & Dream Careers",
-        "titleAr": "محادثة الوحدة: السؤال عن الوظائف والمهن المستقبلية",
-        "situationAr": "حوار تفاعلي حول وظائف العائلة وطموح المستقبل باستخدام (What does he do? / who / want to be)، مع فيديوهات محادثة لناطقين أصليين من BBC و Easy English.",
+        "titleAr": "المحادثة: مهن الآباء وطموحات المستقبل",
+        "titleEn": "6 Conversation — Jobs & Future Dreams",
+        "bookPage": "22",
+        "audioUrl": "./assets/audio/u3_conversation.mp3",
+        "audioCdCode": "CD1 22",
+        "audioDuration": "1:05",
+        "sceneImage": "./assets/book_images/u3_conv.webp",
+        "avatars": {
+          "Ross": "./assets/book_images/u3_av_ross.webp",
+          "David": "./assets/book_images/u3_av_david.webp"
+        },
         "dialogue": [
           {
-            "speaker": "Sami",
-            "en": "Hi Tariq! Who is that man talking to your father?",
-            "ar": "مرحباً طارق! من ذلك الرجل الذي يتحدث مع والدك؟"
+            "speaker": "Ross",
+            "speakerAr": "روس",
+            "en": "What does your father do, David?",
+            "ar": "ماذا يعمل والدك يا ديفيد؟",
+            "start": 4.8,
+            "end": 7.0
           },
           {
-            "speaker": "Tariq",
-            "en": "That's my uncle Waleed. He's an architect who designs hospitals and schools.",
-            "ar": "ذاك عمي وليد. إنه مهندس معماري يصمم المستشفيات والمدارس."
+            "speaker": "David",
+            "speakerAr": "ديفيد",
+            "en": "My dad's a pilot. He flies those huge airplanes. You know, the ones that can carry over five hundred passengers.",
+            "ar": "والدي طيّار. يقود تلك الطائرات الضخمة، كما تعلم، التي تحمل أكثر من خمسمائة راكب.",
+            "start": 7.0,
+            "end": 15.8
           },
           {
-            "speaker": "Sami",
-            "en": "That's a great job! Where does he work?",
-            "ar": "يا لها من وظيفة رائعة! أين يعمل؟"
+            "speaker": "Ross",
+            "speakerAr": "روس",
+            "en": "Wow! That's cool.",
+            "ar": "واو! هذا رائع.",
+            "start": 15.8,
+            "end": 18.0
           },
           {
-            "speaker": "Tariq",
-            "en": "He works for an engineering company in Riyadh. What does your father do?",
-            "ar": "يعمل في شركة هندسية بالرياض. وماذا يعمل والدك؟"
+            "speaker": "David",
+            "speakerAr": "ديفيد",
+            "en": "Yeah. I want to be a pilot just like my dad. What about your father? What does he do?",
+            "ar": "نعم، أريد أن أصبح طياراً مثل والدي تماماً. وماذا عن والدك؟ ماذا يعمل؟",
+            "start": 18.0,
+            "end": 24.8
           },
           {
-            "speaker": "Sami",
-            "en": "My father is a pilot, and my older brother is a dentist.",
-            "ar": "والدي طيار، وأخي الأكبر طبيب أسنان."
+            "speaker": "Ross",
+            "speakerAr": "روس",
+            "en": "He's a writer. He writes for a sports magazine.",
+            "ar": "إنه كاتب. يكتب لمجلة رياضية.",
+            "start": 24.8,
+            "end": 28.6
           },
           {
-            "speaker": "Tariq",
-            "en": "Awesome! And what do you want to be in the future?",
-            "ar": "رائع! وماذا تريد أن تصبح في المستقبل؟"
+            "speaker": "David",
+            "speakerAr": "ديفيد",
+            "en": "Do you want to be a writer, too?",
+            "ar": "هل تريد أن تصبح كاتباً أيضاً؟",
+            "start": 28.6,
+            "end": 31.0
           },
           {
-            "speaker": "Sami",
-            "en": "I want to be a robotics engineer because I love technology!",
-            "ar": "أريد أن أصبح مهندس روبوتات لأنني أحب التكنولوجيا!"
+            "speaker": "Ross",
+            "speakerAr": "روس",
+            "en": "No. I want to be a chemistry teacher. I love doing experiments, and I like teaching kids.",
+            "ar": "لا، أريد أن أصبح معلم كيمياء. أحب إجراء التجارب وأحب تعليم الصغار.",
+            "start": 31.0,
+            "end": 38.4
+          }
+        ],
+        "yourEnding": {
+          "promptEn": "What is David's response?",
+          "promptAr": "ما هو رد ديفيد؟ استمع للخيارات الثلاثة واختر النهاية التي تفضلها:",
+          "start": 39.5,
+          "end": 43.8,
+          "options": [
+            {
+              "num": 1,
+              "en": "Yeah, teaching is an interesting job.",
+              "ar": "نعم، التدريس وظيفة ممتعة.",
+              "start": 44.8,
+              "end": 50.0
+            },
+            {
+              "num": 2,
+              "en": "Those students can make you proud.",
+              "ar": "هؤلاء الطلاب يمكن أن يجعلوك فخوراً.",
+              "start": 52.0,
+              "end": 56.2
+            },
+            {
+              "num": 3,
+              "en": "The good side is that you get lots of vacations.",
+              "ar": "الجانب الجميل هو أنك تحصل على الكثير من الإجازات.",
+              "start": 57.8,
+              "end": 62.6
+            }
+          ]
+        },
+        "realTalk": [
+          {
+            "expr": "You know…",
+            "meaningEn": "an expression used to explain something you just said",
+            "meaningAr": "كما تعلم... — لتوضيح شيء ذكرته للتو."
+          },
+          {
+            "expr": "yeah",
+            "meaningEn": "yes",
+            "meaningAr": "أجل / نعم (بأسلوب غير رسمي)."
+          }
+        ],
+        "aboutQuestions": [
+          {
+            "q": "1. What does David's father do?",
+            "answerEn": "He's a pilot.",
+            "answerAr": "إنه طيّار."
+          },
+          {
+            "q": "2. What does David want to be?",
+            "answerEn": "He wants to be a pilot just like his dad.",
+            "answerAr": "يريد أن يصبح طياراً مثل والده."
+          },
+          {
+            "q": "3. What does Ross's dad do?",
+            "answerEn": "He's a writer for a sports magazine.",
+            "answerAr": "إنه كاتب في مجلة رياضية."
+          },
+          {
+            "q": "4. What does Ross want to be? Why?",
+            "answerEn": "A chemistry teacher, because he loves doing experiments and teaching kids.",
+            "answerAr": "معلم كيمياء، لأنه يحب التجارب وتعليم الصغار."
           }
         ],
         "videos": [
@@ -1690,11 +2758,7 @@
             "youtubeId": "BNq17ed4Bc8",
             "url": "https://www.youtube.com/watch?v=BNq17ed4Bc8"
           }
-        ],
-        "bookPage": 22,
-        "audioUrl": "./assets/audio/u3_conversation.mp3",
-        "audioCdCode": "CD1 • Track 17",
-        "audioDuration": "01:05"
+        ]
       },
       "audioTracks": [
         {
@@ -1745,7 +2809,323 @@
           "titleEn": "8. Reading — Jobs and Employment in Saudi Arabia",
           "url": "./assets/audio/u3_reading.mp3"
         }
-      ]
+      ],
+      "listenDiscuss": {
+        "titleAr": "الاستماع والمناقشة: المهن وبطاقات الأعمال",
+        "titleEn": "1 Listen and Discuss — Occupations & Business Cards",
+        "bookPage": "18 - 19",
+        "audioUrl": "./assets/audio/u3_listen_discuss.mp3",
+        "audioCdCode": "CD1 18",
+        "audioDuration": "4:32",
+        "introAr": "تعرّف على 6 شخصيات ومهنهم وطموحاتهم وبطاقات أعمالهم مع صورهم الأصلية والتحديد المباشر للصوت.",
+        "spreadImages": [
+          "./assets/book_images/u3_ld_hussain.webp",
+          "./assets/book_images/u3_ld_yousef.webp"
+        ],
+        "scenes": [
+          {
+            "id": "u3_s1",
+            "titleAr": "حسين صالح — مندوب مبيعات (جدة)",
+            "titleEn": "Hussain Saleh — Salesperson",
+            "image": "./assets/book_images/u3_ld_hussain.webp",
+            "start": 4.8,
+            "end": 50.5,
+            "lines": [
+              {
+                "speaker": "Narrator",
+                "speakerAr": "الوصف",
+                "en": "Hussain Saleh is a salesperson. He works in a furniture store, but he would like to develop his abilities. So Hussain is studying business management in college at night. He wants to be a marketing manager.",
+                "ar": "حسين صالح مندوب مبيعات، يعمل في متجر أثاث لكنه يود تطوير قدراته، لذا يدرس إدارة الأعمال في الكلية مساءً، ويريد أن يصبح مدير تسويق.",
+                "start": 4.8,
+                "end": 18.8
+              },
+              {
+                "speaker": "Business Card",
+                "speakerAr": "بطاقة العمل",
+                "en": "Best Value Furniture — Hussain Saleh, Sales Representative. Medina Road, Kilo 12, Jeddah 23421. Tel: 966-2-516-9354 • h_saleh@bestvalue.com",
+                "ar": "أثاث بست فاليو — حسين صالح، ممثل مبيعات، طريق المدينة كيلو 12، جدة.",
+                "start": 19.5,
+                "end": 50.5
+              }
+            ]
+          },
+          {
+            "id": "u3_s2",
+            "titleAr": "جودي سيمبسون — ممرضة (سيدني)",
+            "titleEn": "Judy Simpson — Nurse",
+            "image": "./assets/book_images/u3_ld_judy.webp",
+            "start": 51.5,
+            "end": 94.5,
+            "lines": [
+              {
+                "speaker": "Narrator",
+                "speakerAr": "الوصف",
+                "en": "Judy Simpson is a nurse, and she's studying to be a child psychologist. She likes to help young children with their problems. Judy works long hours in the hospital, and she doesn't have a lot of free time.",
+                "ar": "جودي سيمبسون ممرضة، وتدرس لتصبح أخصائية نفسية للأطفال. تحب مساعدة الأطفال، وتعمل ساعات طويلة في المستشفى وليس لديها الكثير من وقت الفراغ.",
+                "start": 51.5,
+                "end": 67.5
+              },
+              {
+                "speaker": "Business Card",
+                "speakerAr": "بطاقة العمل",
+                "en": "Judy Simpson, Registered Nurse — Florence Nightingale Clinic, 347 Oxford Street, Sydney, Australia. Tel: 9631-0972 • jsimpson@hotmail.net.au",
+                "ar": "جودي سيمبسون، ممرضة مسجلة — عيادة فلورنس نايتنغيل، سيدني، أستراليا.",
+                "start": 68.0,
+                "end": 94.5
+              }
+            ]
+          },
+          {
+            "id": "u3_s3",
+            "titleAr": "أوسكار غوتيريز — وكيل سفر (مدريد)",
+            "titleEn": "Oscar Gutierrez — Travel Agent",
+            "image": "./assets/book_images/u3_ld_oscar.webp",
+            "start": 95.5,
+            "end": 138.0,
+            "lines": [
+              {
+                "speaker": "Narrator",
+                "speakerAr": "الوصف",
+                "en": "Oscar Gutierrez is a travel agent. He works in a travel agency. Oscar organizes tours. His job is very exciting. He travels to many exotic places for his job. Oscar wants to have his own business one day.",
+                "ar": "أوسكار غوتيريز وكيل سفر، يعمل في وكالة سفريات وينظم الجولات السياحية. وظيفته مشوّقة ويسافر لأماكن مميزة، ويريد امتلاك عمله الخاص يوماً ما.",
+                "start": 95.5,
+                "end": 113.0
+              },
+              {
+                "speaker": "Business Card",
+                "speakerAr": "بطاقة العمل",
+                "en": "Global Travel — Oscar Gutierrez, Travel Agent. Princesa 53, 12th Floor, Madrid 28008. Tel: (1) 9154 1830 • oscar@global.com.es",
+                "ar": "جلوبال ترافل — أوسكار غوتيريز، وكيل سفر، مدريد، إسبانيا.",
+                "start": 113.0,
+                "end": 138.0
+              }
+            ]
+          },
+          {
+            "id": "u3_s4",
+            "titleAr": "راجيش ناروال — ممثل مركز اتصال (الهند)",
+            "titleEn": "Rajesh Narwal — Call Center Representative",
+            "image": "./assets/book_images/u3_ld_rajesh.webp",
+            "start": 139.2,
+            "end": 179.5,
+            "lines": [
+              {
+                "speaker": "Narrator",
+                "speakerAr": "الوصف",
+                "en": "Rajesh Narwal is a call center representative. He works for a computer software company. He says the salary is good, but he would like to learn more things. He is studying computer science. Rajesh wants to be a computer programmer.",
+                "ar": "راجيش ناروال ممثل مركز اتصال في شركة برمجيات حاسوب. يقول إن الراتب جيد لكنه يريد تعلم المزيد، ويدرس علوم الحاسب ليصبح مبرمجاً.",
+                "start": 139.2,
+                "end": 157.0
+              },
+              {
+                "speaker": "Business Card",
+                "speakerAr": "بطاقة العمل",
+                "en": "TeleWorld — Rajesh Narwal, Customer Service. Trade Center Building, 17th Floor, Sankey Road, Bangalore, India. Tel: 2521-6973",
+                "ar": "تيلي وورلد — راجيش ناروال، خدمة العملاء، بنغالور، الهند.",
+                "start": 157.8,
+                "end": 179.5
+              }
+            ]
+          },
+          {
+            "id": "u3_s5",
+            "titleAr": "لي جينهو — مصمم جرافيك (كوريا)",
+            "titleEn": "Lee Jinho — Graphic Designer",
+            "image": "./assets/book_images/u3_ld_lee.webp",
+            "start": 181.2,
+            "end": 225.5,
+            "lines": [
+              {
+                "speaker": "Narrator",
+                "speakerAr": "الوصف",
+                "en": "Lee Jinho is a graphic designer. He works for an advertising firm. Lee produces advertisements and designs websites. He thinks his job is very stressful. He has a lot of deadlines. He needs to complete designs in a short time.",
+                "ar": "لي جينهو مصمم جرافيك في شركة إعلانات، ينتج الإعلانات ويصمم المواقع. يرى وظيفته مرهقة لكثرة المواعيد النهائية الضيقة.",
+                "start": 181.2,
+                "end": 198.5
+              },
+              {
+                "speaker": "Business Card",
+                "speakerAr": "بطاقة العمل",
+                "en": "Creative Solutions — Lee Jinho, Graphic Designer. 253-54 Changchung-Dong, Seoul, Korea 100-392. Tel: 82-2-275-6784",
+                "ar": "كرييتف سوليوشنز — لي جينهو، مصمم جرافيك، سيول، كوريا.",
+                "start": 199.5,
+                "end": 225.5
+              }
+            ]
+          },
+          {
+            "id": "u3_s6",
+            "titleAr": "يوسف قاسم — مهندس مدني (الرياض)",
+            "titleEn": "Yousef Qassim — Civil Engineer",
+            "image": "./assets/book_images/u3_ld_yousef.webp",
+            "start": 226.5,
+            "end": 270.0,
+            "lines": [
+              {
+                "speaker": "Narrator",
+                "speakerAr": "الوصف",
+                "en": "Yousef Qassim is an engineer. He works for a construction company. The company builds roads and bridges. Yousef is a good executive, and he hopes to be the president of the company one day.",
+                "ar": "يوسف قاسم مهندس مدني في شركة مقاولات تبني الطرق والجسور. إنه مدير تنفيذي بارع ويأمل أن يصبح رئيس الشركة يوماً ما.",
+                "start": 226.5,
+                "end": 241.0
+              },
+              {
+                "speaker": "Business Card",
+                "speakerAr": "بطاقة العمل",
+                "en": "Construmax — Yousef Qassim, Civil Engineer. P.O. Box 3925, Riyadh, Saudi Arabia 18411. Tel: 966-1-774-7874 • yousefqassim@construmax.com.sa",
+                "ar": "كونستروماكس — يوسف قاسم، مهندس مدني، الرياض، المملكة العربية السعودية.",
+                "start": 241.5,
+                "end": 270.0
+              }
+            ]
+          }
+        ],
+        "quickCheck": [
+          {
+            "q": "1. Helps customers on the phone",
+            "answerEn": "Call center representative (Rajesh Narwal)",
+            "answerAr": "ممثل مركز الاتصال (راجيش ناروال)."
+          },
+          {
+            "q": "2. Arranges trips",
+            "answerEn": "Travel agent (Oscar Gutierrez)",
+            "answerAr": "وكيل السفر (أوسكار غوتيريز)."
+          },
+          {
+            "q": "3. Takes care of sick people",
+            "answerEn": "Nurse (Judy Simpson)",
+            "answerAr": "الممرضة (جودي سيمبسون)."
+          },
+          {
+            "q": "4. Sells things to customers",
+            "answerEn": "Salesperson (Hussain Saleh)",
+            "answerAr": "مندوب المبيعات (حسين صالح)."
+          }
+        ]
+      },
+      "reading": {
+        "titleAr": "القراءة: الوظائف والتوظيف في المملكة العربية السعودية",
+        "titleEn": "8 Reading — Jobs and Employment in Saudi Arabia",
+        "bookPage": "23",
+        "audioUrl": "./assets/audio/u3_reading.mp3",
+        "audioCdCode": "CD1 23",
+        "audioDuration": "2:02",
+        "beforeReadingEn": "Look at headings in the text. What ideas do you think you will see in the text?",
+        "beforeReadingAr": "انظر إلى عناوين النص: ما الأفكار التي تتوقع قراءتها عن رؤية السعودية 2030 والوظائف؟",
+        "sections": [
+          {
+            "id": "u3_r1",
+            "headingEn": "The Assets of Saudi Arabia & Vision for the Future",
+            "headingAr": "مقوّمات المملكة ورؤية المستقبل 2030",
+            "image": "./assets/book_images/u3_r1_vision.webp",
+            "secondaryImage": "./assets/book_images/u3_r2_flag.webp",
+            "imageCaptionAr": "رؤية المملكة العربية السعودية 2030 وعلم المملكة",
+            "start": 3.8,
+            "end": 42.5,
+            "sentences": [
+              {
+                "en": "Jobs and Employment in Saudi Arabia",
+                "ar": "الوظائف والتوظيف في المملكة العربية السعودية",
+                "start": 3.8,
+                "end": 7.2
+              },
+              {
+                "en": "The assets of Saudi Arabia: Saudi Arabia has many assets. We have many advantages — our place, our society, our economy and our people.",
+                "ar": "مقوّمات المملكة: تمتلك السعودية الكثير من المقومات والمزايا — موقعنا ومجتمعنا واقتصادنا وشعبنا.",
+                "start": 8.5,
+                "end": 23.2
+              },
+              {
+                "en": "We will use these to build the best future for our country.",
+                "ar": "سنستخدم هذه المقومات لبناء أفضل مستقبل لوطننا.",
+                "start": 23.2,
+                "end": 28.5
+              },
+              {
+                "en": "A vision for the future: Our vision is built around three themes: A good society, a strong economy and a determined nation.",
+                "ar": "رؤية للمستقبل: تقوم رؤيتنا على ثلاثة محاور: مجتمع حيوي، واقتصاد مزدهر، ووطن طموح.",
+                "start": 30.2,
+                "end": 42.5
+              }
+            ]
+          },
+          {
+            "id": "u3_r2",
+            "headingEn": "A Strong Economy",
+            "headingAr": "اقتصاد مزدهر ودعم الشباب",
+            "image": "./assets/book_images/u3_r3_tech.webp",
+            "imageCaptionAr": "الكفاءات السعودية والتقنية الحديثة في سوق العمل",
+            "start": 44.0,
+            "end": 120.5,
+            "sentences": [
+              {
+                "en": "A strong economy needs people to have good jobs and to work hard. We started a 'Job Creation Team' to help people find jobs.",
+                "ar": "يحتاج الاقتصاد القوي إلى وظائف جيدة وعمل جاد، وقد أنشأنا «فريق توليد الوظائف» لمساعدة الناس في إيجاد فرص عمل.",
+                "start": 44.0,
+                "end": 57.2
+              },
+              {
+                "en": "We assist new businesses that give people jobs and training. We improve technology and digital systems to support businesses and we give training and advice to people who are looking for jobs.",
+                "ar": "ندعم الأعمال الجديدة التي توفر الوظائف والتدريب، ونطور التقنية والأنظمة الرقمية لدعم الأعمال ونقدم التدريب والمشورة للباحثين عن عمل.",
+                "start": 57.2,
+                "end": 71.0
+              },
+              {
+                "en": "We improved the education system to fit with the jobs that the economy needs.",
+                "ar": "وطوّرنا نظام التعليم ليتوافق مع الوظائف التي يحتاجها الاقتصاد.",
+                "start": 71.0,
+                "end": 77.0
+              },
+              {
+                "en": "Half of the people in Saudi Arabia are under the age of 25. This is a huge asset to our country and economy.",
+                "ar": "نصف سكان المملكة العربية السعودية تحت سن الخامسة والعشرين، وهذه ثروة هائلة لوطننا واقتصادنا.",
+                "start": 78.8,
+                "end": 87.2
+              },
+              {
+                "en": "We support young people in finding jobs they enjoy and that help the economy and society.",
+                "ar": "ندعم الشباب في إيجاد وظائف يستمتعون بها وتسهم في خدمة الاقتصاد والمجتمع.",
+                "start": 87.2,
+                "end": 93.8
+              },
+              {
+                "en": "We build and support a culture of determination and achieving goals.",
+                "ar": "نبني وندعم ثقافة العزيمة وتحقيق الأهداف.",
+                "start": 94.8,
+                "end": 100.0
+              },
+              {
+                "en": "Employment goals for 2030: Among our goals by 2030: To lower the rate of unemployment from 11.6% to 7%. To increase women's participation in the workforce from 22% to 30%.",
+                "ar": "أهداف التوظيف لعام 2030: خفض معدل البطالة من 11.6% إلى 7%، ورفع مشاركة المرأة في سوق العمل من 22% إلى 30%.",
+                "start": 100.8,
+                "end": 120.5
+              }
+            ]
+          }
+        ],
+        "afterReading": [
+          {
+            "q": "1. List 3 things Saudi Arabia does to support the economy.",
+            "answerEn": "Job Creation Team, assisting new businesses, improving technology & education.",
+            "answerAr": "إنشاء فريق توليد الوظائف، دعم المنشآت الجديدة، وتطوير التقنية والتعليم."
+          },
+          {
+            "q": "2. What percentage of people in Saudi Arabia are under the age of 25?",
+            "answerEn": "Half (50%).",
+            "answerAr": "النصف (50%)."
+          },
+          {
+            "q": "3. What kind of culture is the country building?",
+            "answerEn": "A culture of determination and achieving goals.",
+            "answerAr": "ثقافة العزيمة وتحقيق الأهداف."
+          },
+          {
+            "q": "4. Name one of Saudi Arabia's employment goals for 2030.",
+            "answerEn": "Lower unemployment from 11.6% to 7% (or increase women's participation from 22% to 30%).",
+            "answerAr": "خفض البطالة من 11.6% إلى 7% أو رفع مشاركة المرأة إلى 30%."
+          }
+        ]
+      }
     },
     {
       "id": 4,
@@ -2259,44 +3639,154 @@
         }
       ],
       "conversation": {
-        "titleEn": "What Do You Do in Your Free Time?",
-        "titleAr": "محادثة الوحدة: الحديث عن الهوايات وأوقات الفراغ",
-        "situationAr": "استمع وتدرّب على حوار طبيعي حول الهوايات وعدد مرات ممارستها، ثم شاهد فيديوهات المحادثة الحقيقية لناطقين أصليين.",
+        "titleAr": "المحادثة: هواية غير عادية — طيران النماذج",
+        "titleEn": "6 Conversation — An Unusual Hobby",
+        "bookPage": "30",
+        "audioUrl": "./assets/audio/u4_conversation.mp3",
+        "audioCdCode": "CD2 06",
+        "audioDuration": "0:49",
+        "sceneImage": "./assets/book_images/u4_conv.webp",
+        "avatars": {
+          "Jason": "./assets/book_images/u4_av_jason.webp",
+          "Rick": "./assets/book_images/u4_av_rick.webp"
+        },
         "dialogue": [
           {
-            "speaker": "Nasser",
-            "en": "Hey Bader! What do you usually do in your free time?",
-            "ar": "أهلاً بدر! ماذا تفعل عادةً في وقت فراغك؟"
+            "speaker": "Jason",
+            "speakerAr": "جيسون",
+            "en": "What do you usually do in your free time?",
+            "ar": "ماذا تفعل عادةً في وقت فراغك؟",
+            "start": 4.2,
+            "end": 7.2
           },
           {
-            "speaker": "Bader",
-            "en": "I love cycling and photography. I always take my camera to the park.",
-            "ar": "أحب ركوب الدراجات والتصوير الفوتوغرافي. آخذ كاميرتي دائماً إلى الحديقة."
+            "speaker": "Rick",
+            "speakerAr": "ريك",
+            "en": "I have an unusual hobby. I fly planes.",
+            "ar": "لدي هواية غير عادية. أنا أقود الطائرات.",
+            "start": 7.2,
+            "end": 11.2
           },
           {
-            "speaker": "Nasser",
-            "en": "Nice! How often do you go cycling?",
-            "ar": "جميل! كم مرة تذهب لركوب الدراجة؟"
+            "speaker": "Jason",
+            "speakerAr": "جيسون",
+            "en": "That sounds exciting. How often do you do it?",
+            "ar": "هذا يبدو مشوّقاً! كم مرة تفعل ذلك؟",
+            "start": 11.2,
+            "end": 14.8
           },
           {
-            "speaker": "Bader",
-            "en": "About three times a week. What about you? What's your favorite pastime?",
-            "ar": "حوالي ثلاث مرات في الأسبوع. وماذا عنك؟ ما هوايتك المفضلة؟"
+            "speaker": "Rick",
+            "speakerAr": "ريك",
+            "en": "I normally do it on the weekend. I really like to do aerobatics.",
+            "ar": "أمارسها عادة في عطلة نهاية الأسبوع. أحب حقاً أداء الاستعراضات الجوية.",
+            "start": 14.8,
+            "end": 20.0
           },
           {
-            "speaker": "Nasser",
-            "en": "I really enjoy playing chess and going swimming on weekends.",
-            "ar": "أستمتع حقاً بلعب الشطرنج والذهاب للسباحة في عطلة نهاية الأسبوع."
+            "speaker": "Jason",
+            "speakerAr": "جيسون",
+            "en": "You mean, you perform stunts and stuff like that?",
+            "ar": "تقصد أنك تؤدي حركات بهلوانية وأشياء من هذا القبيل؟",
+            "start": 20.0,
+            "end": 23.2
           },
           {
-            "speaker": "Bader",
-            "en": "Cool! Do you know how to play badminton too?",
-            "ar": "رائع! هل تعرف كيف تلعب تنس الريشة أيضاً؟"
+            "speaker": "Rick",
+            "speakerAr": "ريك",
+            "en": "Yeah.",
+            "ar": "أجل.",
+            "start": 23.2,
+            "end": 24.4
           },
           {
-            "speaker": "Nasser",
-            "en": "Yes, I do! Let's play a game together this Friday.",
-            "ar": "نعم، أعرف! لنلعب مباراة معاً يوم الجمعة هذا."
+            "speaker": "Jason",
+            "speakerAr": "جيسون",
+            "en": "Wow! But isn't it dangerous?",
+            "ar": "واو! لكن أليس الأمر خطيراً؟",
+            "start": 24.4,
+            "end": 27.6
+          },
+          {
+            "speaker": "Rick",
+            "speakerAr": "ريك",
+            "en": "No, not at all. It's really very safe. You should come along to the flying club sometime.",
+            "ar": "لا، على الإطلاق. إنه آمن جداً حقاً. ينبغي أن ترافقني إلى نادي الطيران يوماً ما.",
+            "start": 27.6,
+            "end": 34.2
+          },
+          {
+            "speaker": "Jason",
+            "speakerAr": "جيسون",
+            "en": "Sure. I'd love to go up in the air with you.",
+            "ar": "بالتأكيد! يسعدني التحليق في الجو معك.",
+            "start": 34.2,
+            "end": 37.8
+          },
+          {
+            "speaker": "Rick",
+            "speakerAr": "ريك",
+            "en": "Up in the air? I fly model airplanes.",
+            "ar": "التحليق في الجو؟! أنا أطيّر نماذج طائرات صغيرة!",
+            "start": 37.8,
+            "end": 42.0
+          },
+          {
+            "speaker": "Jason",
+            "speakerAr": "جيسون",
+            "en": "Oh, I see. That is an unusual hobby.",
+            "ar": "أوه، فهمت! إنها فعلاً هواية غير عادية.",
+            "start": 42.0,
+            "end": 47.0
+          }
+        ],
+        "realTalk": [
+          {
+            "expr": "You mean, + statement",
+            "meaningEn": "a way to confirm you understand correctly",
+            "meaningAr": "تقصد... — للتأكد من أنك فهمت الكلام بشكل صحيح."
+          },
+          {
+            "expr": "stuff like that",
+            "meaningEn": "that kind of thing",
+            "meaningAr": "أشياء من هذا القبيل."
+          },
+          {
+            "expr": "You should come along… sometime",
+            "meaningEn": "a way to make an invitation",
+            "meaningAr": "ينبغي أن تأتي معنا يوماً ما — أسلوب للدعوة."
+          },
+          {
+            "expr": "I see",
+            "meaningEn": "I understand",
+            "meaningAr": "فهمت."
+          }
+        ],
+        "aboutQuestions": [
+          {
+            "q": "1. What's Rick's pastime?",
+            "answerEn": "He flies model airplanes.",
+            "answerAr": "تطيير نماذج الطائرات."
+          },
+          {
+            "q": "2. How often does he do it?",
+            "answerEn": "Normally on the weekend.",
+            "answerAr": "عادةً في عطلة نهاية الأسبوع."
+          },
+          {
+            "q": "3. Does he perform stunts?",
+            "answerEn": "Yes, he likes to do aerobatics.",
+            "answerAr": "نعم، يحب أداء الاستعراضات الجوية."
+          },
+          {
+            "q": "4. What does he invite Jason to do?",
+            "answerEn": "To come along to the flying club sometime.",
+            "answerAr": "يدعوه للحضور إلى نادي الطيران يوماً ما."
+          },
+          {
+            "q": "5. What does Jason think Rick's hobby is at first?",
+            "answerEn": "He thinks Rick flies real full-size airplanes!",
+            "answerAr": "ظن في البداية أن ريك يقود طائرات حقيقية!"
           }
         ],
         "videos": [
@@ -2321,11 +3811,7 @@
             "youtubeId": "-z4AplnZbL4",
             "url": "https://www.youtube.com/watch?v=-z4AplnZbL4"
           }
-        ],
-        "bookPage": 30,
-        "audioUrl": "./assets/audio/u4_conversation.mp3",
-        "audioCdCode": "CD1 • Track 23",
-        "audioDuration": "00:49"
+        ]
       },
       "audioTracks": [
         {
@@ -2376,7 +3862,330 @@
           "titleEn": "8. Reading — Sky High!",
           "url": "./assets/audio/u4_reading.mp3"
         }
-      ]
+      ],
+      "listenDiscuss": {
+        "titleAr": "الاستماع والمناقشة: تفضيلات أوقات الفراغ لدى الشباب",
+        "titleEn": "1 Listen and Discuss — Young People's Leisure Preferences",
+        "bookPage": "26 - 27",
+        "audioUrl": "./assets/audio/u4_listen_discuss.mp3",
+        "audioCdCode": "CD2 02",
+        "audioDuration": "1:06",
+        "introAr": "تعرّف على أشهر هوايات الشباب في أوقات فراغهم ومحادثة علي وجوش مع صور الكتاب والتحديد الصوتي المباشر.",
+        "spreadImages": [
+          "./assets/book_images/u4_ld_1.webp",
+          "./assets/book_images/u4_ld_2.webp"
+        ],
+        "scenes": [
+          {
+            "id": "u4_s1",
+            "titleAr": "الخروج مع الأصدقاء",
+            "titleEn": "Hanging Out with Friends",
+            "image": "./assets/book_images/u4_s1_friends.webp",
+            "start": 3.6,
+            "end": 17.5,
+            "lines": [
+              {
+                "speaker": "Narrator",
+                "speakerAr": "المقدمة",
+                "en": "Young people's leisure preferences. What do youth usually do in their free time? Here are some answers.",
+                "ar": "تفضيلات أوقات الفراغ لدى الشباب. ماذا يفعل الشباب عادة في وقت فراغهم؟ إليك بعض الإجابات.",
+                "start": 3.6,
+                "end": 12.2
+              },
+              {
+                "speaker": "Activity 1",
+                "speakerAr": "النشاط 1",
+                "en": "They hang out with friends. They just meet and talk.",
+                "ar": "يقضون الوقت مع الأصدقاء؛ يجتمعون ويتحدثون فقط.",
+                "start": 12.8,
+                "end": 17.5
+              }
+            ]
+          },
+          {
+            "id": "u4_s2",
+            "titleAr": "تناول الطعام في المجمعات والمطاعم",
+            "titleEn": "Food Courts & Restaurants",
+            "image": "./assets/book_images/u4_s2_mall.webp",
+            "start": 18.0,
+            "end": 22.0,
+            "lines": [
+              {
+                "speaker": "Activity 2",
+                "speakerAr": "النشاط 2",
+                "en": "They eat in food courts or restaurants.",
+                "ar": "يتناولون الطعام في ساحات المطاعم أو المطاعم.",
+                "start": 18.0,
+                "end": 22.0
+              }
+            ]
+          },
+          {
+            "id": "u4_s3",
+            "titleAr": "ممارسة الرياضة والتمارين",
+            "titleEn": "Exercising & Sports",
+            "image": "./assets/book_images/u4_s3_exercise.webp",
+            "start": 22.2,
+            "end": 27.6,
+            "lines": [
+              {
+                "speaker": "Activity 3",
+                "speakerAr": "النشاط 3",
+                "en": "They exercise. They play sports or work out.",
+                "ar": "يتدربون؛ يمارسون الرياضة أو التمارين البدنية.",
+                "start": 22.2,
+                "end": 27.6
+              }
+            ]
+          },
+          {
+            "id": "u4_s4",
+            "titleAr": "ألعاب الفيديو والألعاب اللوحية",
+            "titleEn": "Video Games & Board Games",
+            "image": "./assets/book_images/u4_s4_games.webp",
+            "start": 28.0,
+            "end": 31.8,
+            "lines": [
+              {
+                "speaker": "Activity 4",
+                "speakerAr": "النشاط 4",
+                "en": "They play video games or board games.",
+                "ar": "يلعبون ألعاب الفيديو أو الألعاب اللوحية.",
+                "start": 28.0,
+                "end": 31.8
+              }
+            ]
+          },
+          {
+            "id": "u4_s5",
+            "titleAr": "السفر والتعرف على الناس",
+            "titleEn": "Travel & Meet People",
+            "image": "./assets/book_images/u4_s5_travel.webp",
+            "start": 32.2,
+            "end": 35.2,
+            "lines": [
+              {
+                "speaker": "Activity 5",
+                "speakerAr": "النشاط 5",
+                "en": "They travel and meet people.",
+                "ar": "يسافرون ويتعرفون على الناس.",
+                "start": 32.2,
+                "end": 35.2
+              }
+            ]
+          },
+          {
+            "id": "u4_s6",
+            "titleAr": "ممارسة الهوايات المتنوعة",
+            "titleEn": "Having a Hobby",
+            "image": "./assets/book_images/u4_s6_hobby.webp",
+            "start": 35.6,
+            "end": 44.0,
+            "lines": [
+              {
+                "speaker": "Activity 6",
+                "speakerAr": "النشاط 6",
+                "en": "They have a hobby. For example, they cook, paint, read, or make things.",
+                "ar": "يمارسون هواية؛ على سبيل المثال يطبخون أو يرسمون أو يقرؤون أو يصنعون أشياء.",
+                "start": 35.6,
+                "end": 44.0
+              }
+            ]
+          },
+          {
+            "id": "u4_s7",
+            "titleAr": "محادثة علي وجوش عن الهواية المفضلة",
+            "titleEn": "Ali & Josh Talk About Sports",
+            "image": "./assets/book_images/u4_s7_ali_josh.webp",
+            "start": 44.8,
+            "end": 64.5,
+            "lines": [
+              {
+                "speaker": "Friend",
+                "speakerAr": "صديق",
+                "en": "How often do you play basketball, Ali?",
+                "ar": "كم مرة تلعب كرة السلة يا علي؟",
+                "start": 44.8,
+                "end": 47.4
+              },
+              {
+                "speaker": "Ali",
+                "speakerAr": "علي",
+                "en": "I usually practice three times a week. It's my favorite thing to do in my free time.",
+                "ar": "عادةً أتدرب ثلاث مرات في الأسبوع. إنها هوايتي المفضلة في وقت فراغي.",
+                "start": 47.4,
+                "end": 53.8
+              },
+              {
+                "speaker": "Friend",
+                "speakerAr": "صديق",
+                "en": "What's your favorite pastime, Josh?",
+                "ar": "ما هي هوايتك المفضلة يا جوش؟",
+                "start": 54.2,
+                "end": 56.6
+              },
+              {
+                "speaker": "Josh",
+                "speakerAr": "جوش",
+                "en": "I like to play hockey. I know how to ice-skate very well. I usually go to the rink on weekends.",
+                "ar": "أحب لعب الهوكي. أتقن التزلج على الجليد جيداً، وعادةً أذهب إلى حلبة التزلج في عطلة نهاية الأسبوع.",
+                "start": 56.6,
+                "end": 64.5
+              }
+            ]
+          }
+        ],
+        "quickCheck": [
+          {
+            "q": "1. Ali often works out.",
+            "answerEn": "Yes",
+            "answerAr": "نعم (Yes) — يتدرب على كرة السلة 3 مرات أسبوعياً."
+          },
+          {
+            "q": "2. Josh knows how to ice-skate.",
+            "answerEn": "Yes",
+            "answerAr": "نعم (Yes) — يتقن التزلج على الجليد جيداً."
+          },
+          {
+            "q": "3. Teens seldom buy things online.",
+            "answerEn": "No",
+            "answerAr": "لا (No) — 43% منهم يشترون عبر الإنترنت."
+          },
+          {
+            "q": "4. Most teens are not interested in reading about current events.",
+            "answerEn": "No",
+            "answerAr": "لا (No) — 76% يتابعون الأخبار والأحداث الجارية."
+          }
+        ]
+      },
+      "reading": {
+        "titleAr": "القراءة: عالياً في السماء! (نماذج الطائرات)",
+        "titleEn": "8 Reading — Sky HIGH!",
+        "bookPage": "31",
+        "audioUrl": "./assets/audio/u4_reading.mp3",
+        "audioCdCode": "CD2 07",
+        "audioDuration": "2:25",
+        "beforeReadingEn": "Look at the photos. What do you know about this hobby?",
+        "beforeReadingAr": "انظر إلى الصور: ماذا تعرف عن هواية تطيير نماذج الطائرات اللاسلكية؟",
+        "sections": [
+          {
+            "id": "u4_r1",
+            "headingEn": "Sky HIGH! — Radio-Controlled Airplanes",
+            "headingAr": "هواية نماذج الطائرات والتقنية الحديثة",
+            "image": "./assets/book_images/u4_r1_boy_plane.webp",
+            "imageCaptionAr": "تطيير نماذج الطائرات بالتحكم عن بُعد",
+            "start": 3.6,
+            "end": 51.0,
+            "sentences": [
+              {
+                "en": "Sky HIGH!",
+                "ar": "عالياً في السماء!",
+                "start": 3.6,
+                "end": 5.8
+              },
+              {
+                "en": "Aeromodelling is an exciting hobby. It attracts people of all ages. They all have one common interest—the love of flying small-sized airplanes.",
+                "ar": "صناعة وتطيير نماذج الطائرات هواية مشوّقة تجذب الناس من كل الأعمار، ويجمعهم شغف واحد هو حب تطيير الطائرات الصغيرة.",
+                "start": 5.8,
+                "end": 17.6
+              },
+              {
+                "en": "Most people no longer fly the old elastic-propelled planes. They no longer fly planes that are attached to two cables and that fly in circles around them.",
+                "ar": "لم يعد معظم الناس يطيّرون الطائرات القديمة ذات المطاط أو تلك المربوطة بأسلاك وتدور حولهم.",
+                "start": 17.6,
+                "end": 29.0
+              },
+              {
+                "en": "Nowadays, with the advances in technology, the big thing is radio-controlled airplanes. These models fly like real aircraft and are an aeromodeller's ultimate dream.",
+                "ar": "في أيامنا هذه، ومع التقدم التقني، أصبحت الطائرات اللاسلكية هي الأبرز؛ فهي تطير مثل الطائرات الحقيقية وتُعد حلم كل هاوٍ.",
+                "start": 29.0,
+                "end": 42.0
+              },
+              {
+                "en": "People control the movement of the planes through radio signals. Aeromodels can even perform aerobatics in the sky!",
+                "ar": "يتحكم الناس بحركة الطائرات عبر إشارات لاسلكية، ويمكنها حتى أداء استعراضات جوية في السماء!",
+                "start": 42.0,
+                "end": 51.0
+              }
+            ]
+          },
+          {
+            "id": "u4_r2",
+            "headingEn": "Sizes, Engines, Speeds & Clubs",
+            "headingAr": "الأحجام والمحركات والسرعات والمسابقات",
+            "image": "./assets/book_images/u4_r2_model.webp",
+            "imageCaptionAr": "نموذج طائرة — تتفاوت الأحجام والسرعات حتى 380 كم/ساعة",
+            "start": 51.0,
+            "end": 143.0,
+            "sentences": [
+              {
+                "en": "Radio-controlled airplanes come in all shapes and sizes: from the Mini Flyer-plane with a wingspan of 9 inches (23 centimeters), to the huge passenger jet models with a 29 1/2-foot (9-meter) wingspan.",
+                "ar": "تأتي الطائرات اللاسلكية بكل الأشكال والأحجام: من الطائرة الصغيرة بباع جناح 23 سم إلى النماذج الضخمة بباع جناح 9 أمتار.",
+                "start": 51.0,
+                "end": 67.8
+              },
+              {
+                "en": "The price of the airplanes varies from $30 to several thousand dollars. There are different methods of propulsion, or ways to power the planes. These range from electric motors to expensive jet turbines.",
+                "ar": "تتراوح أسعارها من 30 دولاراً إلى عدة آلاف، وتختلف محركاتها من المحركات الكهربائية إلى التوربينات النفاثة الباهظة.",
+                "start": 67.8,
+                "end": 83.8
+              },
+              {
+                "en": "Jet-powered models are sophisticated aircraft. Their engines sound like those of full-size jet planes.",
+                "ar": "النماذج النفاثة طائرات متطورة، وأصوات محركاتها تشبه الطائرات النفاثة الحقيقية.",
+                "start": 83.8,
+                "end": 91.8
+              },
+              {
+                "en": "These jet models can travel at speeds of 236 miles (380 kilometers) per hour—that's more than the top speed of a Formula 1 race car.",
+                "ar": "يمكن لهذه النماذج النفاثة أن تطير بسرعة 380 كم/ساعة — أي أسرع من سيارة سباق فورمولا 1!",
+                "start": 91.8,
+                "end": 104.2
+              },
+              {
+                "en": "Jet models always attract large crowds at aeromodelling competitions. At these competitions, fliers usually do a series of actions with their planes, including launchings, landings, and doing maneuvers in the air.",
+                "ar": "تجذب النماذج النفاثة جماهير كبيرة في المسابقات، حيث يؤدي الهواة عمليات الإقلاع والهبوط والمناورات الجوية.",
+                "start": 104.2,
+                "end": 120.5
+              },
+              {
+                "en": "Aeromodelling is a popular hobby all over the world. In the United States, for example, the Academy of Model Aeronautics has more than 170,000 members in 250 model airplane clubs.",
+                "ar": "تنتشر هذه الهواية حول العالم؛ ففي الولايات المتحدة تضم أكاديمية نماذج الطيران أكثر من 170 ألف عضو في 250 نادياً.",
+                "start": 120.5,
+                "end": 136.0
+              },
+              {
+                "en": "The organization advertises the great things about aeromodelling as a sport.",
+                "ar": "وتروّج المنظمة للمزايا الرائعة لهذه الهواية كرياضة ممتعة.",
+                "start": 136.0,
+                "end": 143.0
+              }
+            ]
+          }
+        ],
+        "afterReading": [
+          {
+            "q": "Kinds of Aeromodels",
+            "answerEn": "elastic-propelled, cable-attached, radio-controlled, jet-powered",
+            "answerAr": "بالمطاط، بالأسلاك، بالتحكم اللاسلكي، وبالدفع النفاث."
+          },
+          {
+            "q": "Sizes (Wingspan)",
+            "answerEn": "From 9 inches (23 cm) to 29 1/2 feet (9 meters)",
+            "answerAr": "من 23 سم إلى 9 أمتار."
+          },
+          {
+            "q": "Prices",
+            "answerEn": "From $30 to several thousand dollars",
+            "answerAr": "من 30 دولاراً إلى عدة آلاف."
+          },
+          {
+            "q": "Kinds of Engines & Speeds",
+            "answerEn": "Electric motors to jet turbines • up to 236 mph (380 km/h)",
+            "answerAr": "محركات كهربائية وتوربينات نفاثة • سرعة تصل إلى 380 كم/ساعة."
+          }
+        ]
+      }
     },
     {
       "id": 5,
@@ -2920,44 +4729,205 @@
         }
       ],
       "conversation": {
-        "titleEn": "Ordering Food at a Restaurant — Would You Like Dessert?",
-        "titleAr": "محادثة الوحدة: طلب الطعام في المطعم",
-        "situationAr": "محادثة واقعية لطلب المقبلات والطبق الرئيسي والمشروب والحلوى باستخدام (Would you like / some / any)، مع فيديوهات محادثة لناطقين أصليين من Ellii و BBC.",
+        "titleAr": "المحادثة: طلب العشاء في المطعم (الروبيان العملاق!)",
+        "titleEn": "6 Conversation — Ordering at a Restaurant",
+        "bookPage": "44",
+        "audioUrl": "./assets/audio/u5_conversation.mp3",
+        "audioCdCode": "CD2 17",
+        "audioDuration": "1:06",
+        "sceneImage": "./assets/book_images/u5_conv.webp",
+        "avatars": {
+          "Server": "./assets/book_images/u5_av_server.webp",
+          "Brandon": "./assets/book_images/u5_av_brandon.webp"
+        },
         "dialogue": [
           {
-            "speaker": "Waiter",
-            "en": "Good evening! Are you ready to order, or would you like a few more minutes?",
-            "ar": "مساء الخير! هل أنت مستعد للطلب، أم تود بضع دقائق إضافية؟"
+            "speaker": "Server",
+            "speakerAr": "النادل",
+            "en": "Are you ready to order?",
+            "ar": "هل أنت مستعد للطلب؟",
+            "start": 4.5,
+            "end": 6.4
           },
           {
-            "speaker": "Customer",
-            "en": "I'm ready, thank you. For an appetizer, I'd like some mushroom soup and a green salad.",
-            "ar": "أنا مستعد، شكراً لك. للمقبلات، أود بعض شوربة الفطر وسلطة خضراء."
+            "speaker": "Brandon",
+            "speakerAr": "براندون",
+            "en": "Yes, please. I'd like to start with an appetizer. Do you have any calamari?",
+            "ar": "نعم من فضلك. أود البدء بالمقبلات. هل لديكم حبار (كالاماري)؟",
+            "start": 6.4,
+            "end": 12.6
           },
           {
-            "speaker": "Waiter",
-            "en": "Great choice! And what would you like for your main course?",
-            "ar": "اختيار رائع! وماذا تود للطبق الرئيسي؟"
+            "speaker": "Server",
+            "speakerAr": "النادل",
+            "en": "I'm afraid we don't have any, but we have some great grilled shrimp.",
+            "ar": "أخشى أنه لا يوجد لدينا، لكن لدينا روبيان مشوي رائع.",
+            "start": 12.6,
+            "end": 17.0
           },
           {
-            "speaker": "Customer",
-            "en": "Do you have any grilled shrimp or seafood pasta?",
-            "ar": "هل لديكم أي روبيان مشوي أو معكرونة بالمأكولات البحرية؟"
+            "speaker": "Brandon",
+            "speakerAr": "براندون",
+            "en": "How big are they?",
+            "ar": "كم حجمها؟",
+            "start": 17.0,
+            "end": 18.4
           },
           {
-            "speaker": "Waiter",
-            "en": "Yes, our grilled shrimp is very fresh today! Would you like a beverage with that?",
-            "ar": "نعم، الروبيان المشوي لدينا طازج جداً اليوم! هل تود مشروباً مع ذلك؟"
+            "speaker": "Server",
+            "speakerAr": "النادل",
+            "en": "Oh, they're giant, sir.",
+            "ar": "أوه، إنها عملاقة يا سيدي.",
+            "start": 18.4,
+            "end": 20.2
           },
           {
-            "speaker": "Customer",
-            "en": "I'll have some fresh strawberry juice, please. And is there any ice cream for dessert?",
-            "ar": "سآخذ بعض عصير الفراولة الطازج من فضلك. وهل يوجد أي آيس كريم للتحلية؟"
+            "speaker": "Brandon",
+            "speakerAr": "براندون",
+            "en": "OK. I'll have them.",
+            "ar": "حسناً، سأطلبها.",
+            "start": 20.2,
+            "end": 22.0
           },
           {
-            "speaker": "Waiter",
-            "en": "Of course! We have vanilla and chocolate ice cream. I'll bring your order right away.",
-            "ar": "بالتأكيد! لدينا آيس كريم فانيلا وشوكولاتة. سأحضر طلبك فوراً."
+            "speaker": "Server",
+            "speakerAr": "النادل",
+            "en": "And what would you like for your main dish?",
+            "ar": "وماذا ترغب للطبق الرئيسي؟",
+            "start": 22.0,
+            "end": 24.8
+          },
+          {
+            "speaker": "Brandon",
+            "speakerAr": "براندون",
+            "en": "Let me see. I'll have the steak. What does it come with?",
+            "ar": "دعني أرى.. سأطلب الستيك. ماذا يأتي معه؟",
+            "start": 24.8,
+            "end": 29.8
+          },
+          {
+            "speaker": "Server",
+            "speakerAr": "النادل",
+            "en": "It comes with a baked potato or a salad.",
+            "ar": "يأتي مع بطاطس مشوية أو سلطة.",
+            "start": 29.8,
+            "end": 32.6
+          },
+          {
+            "speaker": "Brandon",
+            "speakerAr": "براندون",
+            "en": "The salad, please.",
+            "ar": "السلطة، من فضلك.",
+            "start": 32.6,
+            "end": 34.0
+          },
+          {
+            "speaker": "Server",
+            "speakerAr": "النادل",
+            "en": "How do you want your steak?",
+            "ar": "كيف تفضل درجة استواء الستيك؟",
+            "start": 34.0,
+            "end": 35.6
+          },
+          {
+            "speaker": "Brandon",
+            "speakerAr": "براندون",
+            "en": "Medium rare.",
+            "ar": "نصف استواء (ميديوم رير).",
+            "start": 35.6,
+            "end": 37.0
+          },
+          {
+            "speaker": "Server",
+            "speakerAr": "النادل",
+            "en": "Anything to drink?",
+            "ar": "هل ترغب بشيء للشرب؟",
+            "start": 37.0,
+            "end": 38.2
+          },
+          {
+            "speaker": "Brandon",
+            "speakerAr": "براندون",
+            "en": "Some water. No ice, please.",
+            "ar": "بعض الماء، بدون ثلج من فضلك.",
+            "start": 38.2,
+            "end": 40.0
+          },
+          {
+            "speaker": "Server",
+            "speakerAr": "النادل",
+            "en": "Here are your shrimp, sir. Enjoy!",
+            "ar": "تفضل الروبيان يا سيدي. بالهناء والعافية!",
+            "start": 40.0,
+            "end": 42.8
+          }
+        ],
+        "yourEnding": {
+          "promptEn": "What's Brandon's response?",
+          "promptAr": "ما هو رد براندون عندما رأى حجم الروبيان الصغير جداً؟ استمع للخيارات الثلاثة:",
+          "start": 44.2,
+          "end": 48.5,
+          "options": [
+            {
+              "num": 1,
+              "en": "These are your large shrimp?",
+              "ar": "هل هذا هو الروبيان الكبير لديكم؟!",
+              "start": 49.5,
+              "end": 53.6
+            },
+            {
+              "num": 2,
+              "en": "If these are giant shrimp, imagine the small ones!",
+              "ar": "إذا كان هذا الروبيان عملاقاً، فتخيل حجم الصغير!",
+              "start": 54.4,
+              "end": 60.0
+            },
+            {
+              "num": 3,
+              "en": "How big is my steak?",
+              "ar": "كم سيكون حجم شريحة الستيك إذاً؟!",
+              "start": 60.8,
+              "end": 64.8
+            }
+          ]
+        },
+        "realTalk": [
+          {
+            "expr": "Let me see.",
+            "meaningEn": "I want to think. This is a way to have more time to answer.",
+            "meaningAr": "دعني أرى / أفكر — لكسب بعض الوقت قبل الإجابة."
+          },
+          {
+            "expr": "I'll have…",
+            "meaningEn": "I want, when ordering food",
+            "meaningAr": "سأطلب... — تُستخدم عند طلب الطعام في المطعم."
+          }
+        ],
+        "aboutQuestions": [
+          {
+            "q": "1. What does Brandon want as an appetizer?",
+            "answerEn": "Grilled shrimp (he first asked for calamari).",
+            "answerAr": "روبيان مشوي (طلب أولاً كالاماري)."
+          },
+          {
+            "q": "2. What does he order as a main dish?",
+            "answerEn": "Steak (medium rare).",
+            "answerAr": "ستيك (نصف استواء)."
+          },
+          {
+            "q": "3. What does he want with his steak?",
+            "answerEn": "A salad.",
+            "answerAr": "سلطة."
+          },
+          {
+            "q": "4. What would he like to drink?",
+            "answerEn": "Some water with no ice.",
+            "answerAr": "بعض الماء بدون ثلج."
+          },
+          {
+            "q": "5. Does he ask for any dessert?",
+            "answerEn": "No, he doesn't.",
+            "answerAr": "لا، لم يطلب حلوى."
           }
         ],
         "videos": [
@@ -2982,11 +4952,7 @@
             "youtubeId": "bVRIpmjTSxM",
             "url": "https://www.youtube.com/watch?v=bVRIpmjTSxM"
           }
-        ],
-        "bookPage": 44,
-        "audioUrl": "./assets/audio/u5_conversation.mp3",
-        "audioCdCode": "CD2 • Track 06",
-        "audioDuration": "01:06"
+        ]
       },
       "audioTracks": [
         {
@@ -3037,7 +5003,307 @@
           "titleEn": "8. Reading — Globalization of Foods",
           "url": "./assets/audio/u5_reading.mp3"
         }
-      ]
+      ],
+      "listenDiscuss": {
+        "titleAr": "الاستماع والمناقشة: قائمة مطعم سارة وطلب الطعام",
+        "titleEn": "1 Listen and Discuss — Sarah's Kitchen Menu & Ordering",
+        "bookPage": "40 - 41",
+        "audioUrl": "./assets/audio/u5_listen_discuss.mp3",
+        "audioCdCode": "CD2 13",
+        "audioDuration": "1:31",
+        "introAr": "تعرّف على أصناف قائمة مطعم سارة ومحادثتي طلب الطعام والحلوى مع الصور الأصلية والتحديد المباشر.",
+        "spreadImages": [
+          "./assets/book_images/u5_ld_1.webp",
+          "./assets/book_images/u5_ld_2.webp"
+        ],
+        "scenes": [
+          {
+            "id": "u5_s1",
+            "titleAr": "قائمة مطعم سارة — المقبلات والأطباق والمشروبات",
+            "titleEn": "Sarah's Kitchen Menu",
+            "image": "./assets/book_images/u5_s1_menu.webp",
+            "start": 4.4,
+            "end": 67.0,
+            "lines": [
+              {
+                "speaker": "Menu",
+                "speakerAr": "المقبلات",
+                "en": "Sarah's Kitchen Menu — Appetizers: Shrimp (grilled or fried), Soup (bean or vegetable).",
+                "ar": "قائمة مطعم سارة — المقبلات: روبيان (مشوي أو مقلي)، شوربة (فاصوليا أو خضار).",
+                "start": 4.4,
+                "end": 15.2
+              },
+              {
+                "speaker": "Menu",
+                "speakerAr": "السلطات",
+                "en": "Salads: Green salad (lettuce), Mixed salad (tomatoes, carrots, cucumbers, onions).",
+                "ar": "السلطات: سلطة خضراء (خس)، سلطة مشكلة (طماطم، جزر، خيار، بصل).",
+                "start": 15.2,
+                "end": 25.5
+              },
+              {
+                "speaker": "Menu",
+                "speakerAr": "الأطباق الرئيسية",
+                "en": "Main Courses: Steak (grilled Argentine style), Chicken (roasted), Fish (steamed Japanese style), Pasta (with tomato or meat sauce). All main courses come with baked potato or rice.",
+                "ar": "الأطباق الرئيسية: ستيك مشوي، دجاج مشوي، سمك على البخار، باستا بصلصة الطماطم أو اللحم — وتُقدّم مع بطاطس مشوية أو أرز.",
+                "start": 25.5,
+                "end": 45.8
+              },
+              {
+                "speaker": "Menu",
+                "speakerAr": "الحلويات",
+                "en": "Desserts: Apple pie, Cheesecake, Ice cream.",
+                "ar": "الحلويات: فطيرة التفاح، تشيز كيك، آيس كريم.",
+                "start": 46.0,
+                "end": 51.6
+              },
+              {
+                "speaker": "Menu",
+                "speakerAr": "المشروبات",
+                "en": "Beverages: Coffee/Tea (cup), Chocolate milk (glass), Fresh fruit juice (glass), Water (bottle), Soft drinks.",
+                "ar": "المشروبات: قهوة/شاي (كوب)، حليب بالشوكولاتة (كأس)، عصير فواكه طازج، ماء (زجاجة)، مشروبات غازية.",
+                "start": 51.6,
+                "end": 67.0
+              }
+            ]
+          },
+          {
+            "id": "u5_s2",
+            "titleAr": "المحادثة 1 — طلب وجبة سريعة",
+            "titleEn": "Dialogue 1 — At the Counter",
+            "image": "./assets/book_images/u5_s2_counter.webp",
+            "start": 68.5,
+            "end": 76.8,
+            "lines": [
+              {
+                "speaker": "Worker",
+                "speakerAr": "الموظف",
+                "en": "May I take your order?",
+                "ar": "هل يمكنني أخذ طلبك؟",
+                "start": 68.5,
+                "end": 71.2
+              },
+              {
+                "speaker": "Customer",
+                "speakerAr": "الزبون",
+                "en": "I'd like the chicken sandwich.",
+                "ar": "أرغب في شطيرة الدجاج.",
+                "start": 71.2,
+                "end": 73.2
+              },
+              {
+                "speaker": "Worker",
+                "speakerAr": "الموظف",
+                "en": "For here or to go?",
+                "ar": "للأكل هنا أم سفري (للخارج)؟",
+                "start": 73.2,
+                "end": 74.8
+              },
+              {
+                "speaker": "Customer",
+                "speakerAr": "الزبون",
+                "en": "To go, please.",
+                "ar": "سفري من فضلك.",
+                "start": 74.8,
+                "end": 76.8
+              }
+            ]
+          },
+          {
+            "id": "u5_s3",
+            "titleAr": "المحادثة 2 — طلب الحلوى في المطعم",
+            "titleEn": "Dialogue 2 — Ordering Dessert",
+            "image": "./assets/book_images/u5_s3_waiter.webp",
+            "start": 78.4,
+            "end": 89.5,
+            "lines": [
+              {
+                "speaker": "Waiter",
+                "speakerAr": "النادل",
+                "en": "Would you like some dessert?",
+                "ar": "هل ترغب ببعض الحلوى؟",
+                "start": 78.4,
+                "end": 81.2
+              },
+              {
+                "speaker": "Customer",
+                "speakerAr": "الزبون",
+                "en": "Yes, please. Do you have any cheesecake?",
+                "ar": "نعم من فضلك. هل لديكم تشيز كيك؟",
+                "start": 81.2,
+                "end": 84.0
+              },
+              {
+                "speaker": "Waiter",
+                "speakerAr": "النادل",
+                "en": "Sorry, sir. We don't have any today. How about a piece of apple pie?",
+                "ar": "عذراً سيدي، لا يوجد لدينا اليوم. ما رأيك بقطعة من فطيرة التفاح؟",
+                "start": 84.0,
+                "end": 89.5
+              }
+            ]
+          }
+        ],
+        "quickCheck": [
+          {
+            "q": "1. What's the name of the restaurant on the menu?",
+            "answerEn": "Sarah's Kitchen.",
+            "answerAr": "مطبخ سارة (Sarah's Kitchen)."
+          },
+          {
+            "q": "2. Is there any ethnic food on the menu?",
+            "answerEn": "Yes: Argentine style steak, Japanese style fish, Italian pasta.",
+            "answerAr": "نعم: ستيك أرجنتيني، سمك ياباني، وباستا."
+          },
+          {
+            "q": "3. Do any dishes come with French fries?",
+            "answerEn": "No, they come with baked potato or rice.",
+            "answerAr": "لا، تأتي مع بطاطس مشوية أو أرز."
+          },
+          {
+            "q": "4. What take-out food does the man want?",
+            "answerEn": "A chicken sandwich.",
+            "answerAr": "شطيرة دجاج."
+          },
+          {
+            "q": "5. Does the restaurant have any cheesecake?",
+            "answerEn": "No, they don't have any today.",
+            "answerAr": "لا، ليس لديهم اليوم."
+          }
+        ]
+      },
+      "reading": {
+        "titleAr": "القراءة: عولمة الأطعمة",
+        "titleEn": "8 Reading — Globalization of Foods",
+        "bookPage": "45",
+        "audioUrl": "./assets/audio/u5_reading.mp3",
+        "audioCdCode": "CD2 18",
+        "audioDuration": "2:01",
+        "beforeReadingEn": "What do you know about international foods? Discuss in a group.",
+        "beforeReadingAr": "ماذا تعرف عن الأطعمة العالمية وانتشارها بين الدول؟",
+        "sections": [
+          {
+            "id": "u5_r1",
+            "headingEn": "Globalization of Foods",
+            "headingAr": "انتشار سلاسل المطاعم العالمية وتكيّفها مع الثقافات",
+            "image": "./assets/book_images/u5_r1_food.webp",
+            "imageCaptionAr": "الأطعمة العالمية والوجبات السريعة حول العالم",
+            "start": 3.8,
+            "end": 50.8,
+            "sentences": [
+              {
+                "en": "Globalization of Foods",
+                "ar": "عولمة الأطعمة",
+                "start": 3.8,
+                "end": 6.8
+              },
+              {
+                "en": "International fast-food chains are becoming more and more popular everywhere! You can have burgers, sandwiches, pizza, ice cream, coffee, and soft drinks in restaurants in the Americas, Europe, and Asia.",
+                "ar": "أصبحت سلاسل الوجبات السريعة العالمية أكثر شعبية في كل مكان؛ يمكنك تناول البرجر والساندويتشات والبيتزا والآيس كريم والقهوة في أمريكا وأوروبا وآسيا.",
+                "start": 7.5,
+                "end": 22.8
+              },
+              {
+                "en": "In general, pizza in New York tastes more or less like a pizza in Italy or Hong Kong. However, there are some changes in the food according to the tastes and culture of the different countries.",
+                "ar": "عموماً، طعم البيتزا في نيويورك يشبه طعمها في إيطاليا أو هونغ كونغ، لكن هناك تغييرات حسب أذواق وثقافة كل دولة.",
+                "start": 22.8,
+                "end": 38.2
+              },
+              {
+                "en": "For example, in Japan, you can get a shrimp burger at McDonald's, and in KSA, the McArabia sandwich with chicken or beef is very popular.",
+                "ar": "فعلى سبيل المثال، يمكنك طلب برجر الروبيان في اليابان، وفي المملكة العربية السعودية تحظى شطيرة ماك أرابيا بالدجاج أو اللحم بشعبية كبيرة.",
+                "start": 38.2,
+                "end": 50.8
+              }
+            ]
+          },
+          {
+            "id": "u5_r2",
+            "headingEn": "Brands Around the World",
+            "headingAr": "تحديات العلامات التجارية في الأسواق الجديدة",
+            "image": "./assets/book_images/u5_r2_neon.webp",
+            "imageCaptionAr": "المأكولات والمشروبات العالمية في الصين وبيرو",
+            "start": 50.8,
+            "end": 85.8,
+            "sentences": [
+              {
+                "en": "Some famous brands had difficulty when they first entered certain countries.",
+                "ar": "واجهت بعض العلامات التجارية الشهيرة صعوبة عند دخولها بعض الدول لأول مرة.",
+                "start": 50.8,
+                "end": 56.2
+              },
+              {
+                "en": "For example, in Peru, the most popular soft drink was and still is Inca Kola. Coca Cola couldn't compete against Inca Kola, so they bought the factory. Now they produce Coca Cola and Inca Kola.",
+                "ar": "في بيرو مثلاً، كان المشروب الغازي الأشهر وما زال «إنكا كولا»، ولم تستطع كوكاكولا منافسته فاشترت المصنع وأصبحت تنتج الاثنين معاً.",
+                "start": 56.2,
+                "end": 73.2
+              },
+              {
+                "en": "In China, people usually drink tea, but coffee is becoming more and more popular. There are about 4,800 Starbucks coffee shops in the country.",
+                "ar": "في الصين، يشرب الناس الشاي عادةً، لكن القهوة تزداد شعبية وهناك نحو 4800 فرع لستاربكس في البلاد.",
+                "start": 73.2,
+                "end": 85.8
+              }
+            ]
+          },
+          {
+            "id": "u5_r3",
+            "headingEn": "Ethnic Foods Go Global",
+            "headingAr": "الأطعمة الشعبية تصبح عالمية (مثل الشاورما والبيتزا)",
+            "image": "./assets/book_images/u5_r3_mall.webp",
+            "imageCaptionAr": "انتشار الأطعمة الشعبية في المجمعات التجارية حول العالم",
+            "start": 86.2,
+            "end": 119.5,
+            "sentences": [
+              {
+                "en": "In the past, most ethnic foods were just local. Nowadays with globalization, ethnic foods are also becoming popular everywhere.",
+                "ar": "في الماضي كانت معظم الأطعمة التقليدية محلية فقط، أما اليوم مع العولمة فأصبحت شائعة في كل مكان.",
+                "start": 86.2,
+                "end": 96.8
+              },
+              {
+                "en": "Pizza is originally from Italy, but today there are over 78,000 pizzerias in the U.S., and the number is growing.",
+                "ar": "أصل البيتزا من إيطاليا، لكن اليوم يوجد أكثر من 78 ألف مطعم بيتزا في الولايات المتحدة والعدد في تزايد.",
+                "start": 96.8,
+                "end": 106.5
+              },
+              {
+                "en": "Asian food is found in food courts everywhere. And one of the most popular Middle Eastern foods around the world is shawarma, which is sometimes also called doner.",
+                "ar": "والطعام الآسيوي موجود في كل ساحات المطاعم، ومن أشهر أطعمة الشرق الأوسط عالمياً «الشاورما» التي تُسمى أحياناً دونر.",
+                "start": 106.5,
+                "end": 119.5
+              }
+            ]
+          }
+        ],
+        "afterReading": [
+          {
+            "q": "1. What are some foods you can have in restaurants all over the world?",
+            "answerEn": "Burgers, sandwiches, pizza, ice cream, coffee, and soft drinks.",
+            "answerAr": "البرجر، الساندويتشات، البيتزا، الآيس كريم، القهوة، والمشروبات الغازية."
+          },
+          {
+            "q": "2. Is pizza similar in Italy and New York?",
+            "answerEn": "Yes, it tastes more or less the same.",
+            "answerAr": "نعم، طعمها متشابه إلى حد كبير."
+          },
+          {
+            "q": "3. What is the most popular soft drink in Peru?",
+            "answerEn": "Inca Kola.",
+            "answerAr": "إنكا كولا (Inca Kola)."
+          },
+          {
+            "q": "4. Is Starbucks successful in China?",
+            "answerEn": "Yes, there are about 4,800 Starbucks coffee shops there.",
+            "answerAr": "نعم، يوجد نحو 4800 فرع هناك."
+          },
+          {
+            "q": "5. What is another name for shawarma?",
+            "answerEn": "Doner.",
+            "answerAr": "دونر (Doner)."
+          }
+        ]
+      }
     },
     {
       "id": 6,
@@ -3926,44 +6192,122 @@
       ],
       "guidePdfUrl": "./assets/unit6_syllables_vocabulary.pdf",
       "conversation": {
-        "titleEn": "After the Museum Trip — What Was It Like?",
-        "titleAr": "محادثة الوحدة: بعد زيارة المتحف (كيف كانت التجربة؟)",
-        "situationAr": "محادثة تطبيقية تستخدم مفردات وتعبيرات الوحدة السادسة (What was it like? / out of this world / I'm so sorry I missed it) مع فيديوهات محادثة لناطقين أصليين.",
+        "titleAr": "المحادثة: افتتاح مطعم البيتزا الإيطالي (فيزوفيوس)",
+        "titleEn": "6 Conversation — Opening of Vesuvius Pizzeria",
+        "bookPage": "52",
+        "audioUrl": "./assets/audio/u6_conversation.mp3",
+        "audioCdCode": "CD2 25",
+        "audioDuration": "0:58",
+        "sceneImage": "./assets/book_images/u6_conv.webp",
+        "avatars": {
+          "Majid": "./assets/book_images/u6_av_majid.webp",
+          "Walid": "./assets/book_images/u6_av_walid.webp"
+        },
         "dialogue": [
           {
-            "speaker": "Faisal",
-            "en": "Hey Omar! Did you go to the Science and Heritage Museum yesterday?",
-            "ar": "أهلاً عمر! هل ذهبت إلى متحف العلوم والتراث أمس؟"
+            "speaker": "Majid",
+            "speakerAr": "ماجد",
+            "en": "Where were you last night? I called you several times and left messages on your voice mail.",
+            "ar": "أين كنت الليلة الماضية؟ اتصلت بك عدة مرات وتركت رسائل على بريدك الصوتي.",
+            "start": 4.2,
+            "end": 10.0
           },
           {
-            "speaker": "Omar",
-            "en": "Yes, I did! I went with my cousin and we stayed for three hours.",
-            "ar": "نعم، فعلت! ذهبت مع ابن عمي وبقينا لثلاث ساعات."
+            "speaker": "Walid",
+            "speakerAr": "وليد",
+            "en": "I was at home studying, and my cell phone was turned off.",
+            "ar": "كنت في المنزل أذاكر، وكان هاتفي الجوال مغلقاً.",
+            "start": 10.0,
+            "end": 14.2
           },
           {
-            "speaker": "Faisal",
-            "en": "You did? What was it like?",
-            "ar": "حقاً فعلت؟ كيف كان الأمر؟"
+            "speaker": "Majid",
+            "speakerAr": "ماجد",
+            "en": "That's too bad. I had invitations for the opening of Vesuvius, the new Italian pizzeria.",
+            "ar": "يا للأسف! كانت لدي دعوات لافتتاح مطعم «فيزوفيوس» للبيتزا الإيطالية الجديد.",
+            "start": 14.2,
+            "end": 21.0
           },
           {
-            "speaker": "Omar",
-            "en": "It was out of this world! We explored the space shuttle exhibit and watched a show at the planetarium.",
-            "ar": "كان رائعاً للغاية! استكشفنا معرض مكوك الفضاء وشاهدنا عرضاً في القبة الفلكية."
+            "speaker": "Walid",
+            "speakerAr": "وليد",
+            "en": "You did? Oh, I heard about it. What was it like?",
+            "ar": "حقاً؟! أوه، سمعت عنه. كيف كان؟",
+            "start": 21.0,
+            "end": 26.2
           },
           {
-            "speaker": "Faisal",
-            "en": "I'm so sorry I missed it! Was the admission ticket expensive?",
-            "ar": "أنا آسف جداً أنه فاتني ذلك! هل كانت تذكرة الدخول غالية؟"
+            "speaker": "Majid",
+            "speakerAr": "ماجد",
+            "en": "Fantastic! The place is really awesome. It was like the inside of a volcano. The walls and the floor were red, and the lights made them look like they were red hot lava. The service was great. There were over 25 pizzas on the menu, and the Red Hot Volcano special was out of this world!",
+            "ar": "رائع! المكان مذهل حقاً، كان يشبه باطن بركان؛ الجدران والأرضية حمراء والأضواء تجعلها تبدو كالحمم البركانية! والخدمة كانت رائعة، وفي القائمة أكثر من 25 نوع بيتزا، وبيتزا «البركان الحار» كانت فوق الخيال!",
+            "start": 26.2,
+            "end": 48.0
           },
           {
-            "speaker": "Omar",
-            "en": "Not at all! Students got a big discount, and the calligraphy gallery was free.",
-            "ar": "أبداً! حصل الطلاب على خصم كبير، وكانت صالة فن الخط مجانية."
+            "speaker": "Walid",
+            "speakerAr": "وليد",
+            "en": "I'm so sorry I missed it. Maybe we can go next weekend.",
+            "ar": "أنا آسف جداً لأنه فاتني. ربما نذهب في عطلة نهاية الأسبوع القادمة.",
+            "start": 48.0,
+            "end": 52.8
           },
           {
-            "speaker": "Faisal",
-            "en": "That's awesome! Let's go together next weekend.",
-            "ar": "هذا رائع! لنذهب معاً في عطلة نهاية الأسبوع القادمة."
+            "speaker": "Majid",
+            "speakerAr": "ماجد",
+            "en": "Yeah, you can invite me anytime!",
+            "ar": "أجل، يمكنك دعوتي في أي وقت!",
+            "start": 52.8,
+            "end": 56.5
+          }
+        ],
+        "realTalk": [
+          {
+            "expr": "That's too bad.",
+            "meaningEn": "an expression to show you're sorry about what the speaker said",
+            "meaningAr": "يا للأسف — للتعبير عن الأسف لشيء قاله المتحدث."
+          },
+          {
+            "expr": "You did?",
+            "meaningEn": "a short question, used here to express surprise",
+            "meaningAr": "حقاً؟ / هل فعلت؟ — سؤال قصير للتعبير عن الدهشة."
+          },
+          {
+            "expr": "out of this world",
+            "meaningEn": "an expression used to say that something is very good",
+            "meaningAr": "فوق الخيال / مذهل للغاية — لمدح شيء رائع جداً."
+          }
+        ],
+        "aboutQuestions": [
+          {
+            "q": "1. Where was Walid?",
+            "answerEn": "He was at home studying.",
+            "answerAr": "كان في المنزل يذاكر."
+          },
+          {
+            "q": "2. Why didn't he get Majid's messages?",
+            "answerEn": "His cell phone was turned off.",
+            "answerAr": "لأن جواله كان مغلقاً."
+          },
+          {
+            "q": "3. Why did Majid call him?",
+            "answerEn": "He had invitations for the opening of Vesuvius, a new Italian pizzeria.",
+            "answerAr": "كانت لديه دعوات لافتتاح مطعم البيتزا الإيطالي الجديد فيزوفيوس."
+          },
+          {
+            "q": "4. What was the restaurant like?",
+            "answerEn": "Awesome — like the inside of a volcano with red walls, floor, and lava-like lights.",
+            "answerAr": "رائع — يشبه باطن بركان بجدران وأرضية حمراء وأضواء تشبه الحمم."
+          },
+          {
+            "q": "5. What was the service like?",
+            "answerEn": "The service was great.",
+            "answerAr": "الخدمة كانت رائعة."
+          },
+          {
+            "q": "6. Does Majid want to go back?",
+            "answerEn": "Yes! He says Walid can invite him anytime.",
+            "answerAr": "نعم، قال لوليد يمكنك دعوتي في أي وقت!"
           }
         ],
         "videos": [
@@ -3995,11 +6339,7 @@
             "youtubeId": "r6wRWsbgtQQ",
             "url": "https://www.youtube.com/watch?v=r6wRWsbgtQQ"
           }
-        ],
-        "bookPage": 52,
-        "audioUrl": "./assets/audio/u6_conversation.mp3",
-        "audioCdCode": "CD2 • Track 12",
-        "audioDuration": "00:58"
+        ]
       },
       "audioTracks": [
         {
@@ -4050,7 +6390,321 @@
           "titleEn": "8. Reading — Art of the Pen: Arabic Calligraphy",
           "url": "./assets/audio/u6_reading.mp3"
         }
-      ]
+      ],
+      "listenDiscuss": {
+        "titleAr": "الاستماع والمناقشة: دليل المتاحف والمعارض",
+        "titleEn": "1 Listen and Discuss — The 'What's On?' Museum Guide",
+        "bookPage": "48 - 49",
+        "audioUrl": "./assets/audio/u6_listen_discuss.mp3",
+        "audioCdCode": "CD2 21",
+        "audioDuration": "2:25",
+        "introAr": "تجوّل بين أربعة متاحف عالمية ومحتويات متحف العلوم ومحادثة الصديقين مع الصور الأصلية والتحديد المباشر.",
+        "spreadImages": [
+          "./assets/book_images/u6_ld_1.webp",
+          "./assets/book_images/u6_ld_2.webp"
+        ],
+        "scenes": [
+          {
+            "id": "u6_s1",
+            "titleAr": "متحف الفن المعاصر — عالم ميرو",
+            "titleEn": "Museum of Contemporary Art — The World of Miró",
+            "image": "./assets/book_images/u6_s1_art.webp",
+            "start": 4.4,
+            "end": 26.2,
+            "lines": [
+              {
+                "speaker": "Guide",
+                "speakerAr": "العنوان",
+                "en": "The \"What's On?\" Museum Guide.",
+                "ar": "دليل المتاحف: ماذا يُعرض الآن؟",
+                "start": 4.4,
+                "end": 7.2
+              },
+              {
+                "speaker": "Art Museum",
+                "speakerAr": "متحف الفن المعاصر",
+                "en": "Museum of Contemporary Art — The World of Miró. Temporary exhibit of works by the Spanish artist. May 3 – July 29, 10 a.m. – 6 p.m. Tickets: $5, Students free.",
+                "ar": "متحف الفن المعاصر: عالم ميرو — معرض مؤقت لأعمال الفنان الإسباني. من 3 مايو إلى 29 يوليو (10 ص – 6 م). التذاكر 5 دولارات، والطلاب مجاناً.",
+                "start": 7.2,
+                "end": 26.2
+              }
+            ]
+          },
+          {
+            "id": "u6_s2",
+            "titleAr": "متحف التاريخ الطبيعي — تجربة الديناصورات",
+            "titleEn": "Museum of Natural History — The Jurassic Experience",
+            "image": "./assets/book_images/u6_s2_dino.webp",
+            "start": 27.4,
+            "end": 48.2,
+            "lines": [
+              {
+                "speaker": "Natural History",
+                "speakerAr": "متحف التاريخ الطبيعي",
+                "en": "Museum of Natural History — The Jurassic Experience. Journey through time and come face-to-face with a giant Tyrannosaurus Rex. Hours: Open daily 10 a.m. – 5 p.m. Admission: $6, $8, $11.",
+                "ar": "متحف التاريخ الطبيعي: تجربة العصر الجوراسي — رحلة عبر الزمن وجهاً لوجه مع ديناصور تيرانوصور العملاق. مفتوح يومياً 10 ص – 5 م.",
+                "start": 27.4,
+                "end": 48.2
+              }
+            ]
+          },
+          {
+            "id": "u6_s3",
+            "titleAr": "متحف التراث الإسلامي — فن القلم (الخط العربي)",
+            "titleEn": "Islamic Heritage Museum — Art of the Pen",
+            "image": "./assets/book_images/u6_s3_islamic.webp",
+            "start": 49.5,
+            "end": 73.5,
+            "lines": [
+              {
+                "speaker": "Islamic Museum",
+                "speakerAr": "متحف التراث الإسلامي",
+                "en": "Islamic Heritage Museum — Art of the Pen: Arabic Calligraphy. Admire the beautiful art of Arabic calligraphy and Holy Qur'anic verse. June 1 – August 15, 9 a.m. – 6 p.m. Closed Sundays. Special discount for school groups.",
+                "ar": "متحف التراث الإسلامي: فن القلم (الخط العربي) — تأمّل جمال الخط العربي وآيات القرآن الكريم. من 1 يونيو إلى 15 أغسطس (9 ص – 6 م)، مغلق الأحد، وخصم خاص للمجموعات المدرسية.",
+                "start": 49.5,
+                "end": 73.5
+              }
+            ]
+          },
+          {
+            "id": "u6_s4",
+            "titleAr": "متحف العلوم والتقنية — السماء ليست الحد!",
+            "titleEn": "Museum of Science and Technology",
+            "image": "./assets/book_images/u6_s4_science.webp",
+            "start": 74.8,
+            "end": 134.0,
+            "lines": [
+              {
+                "speaker": "Science Museum",
+                "speakerAr": "متحف العلوم والتقنية",
+                "en": "Museum of Science and Technology — The Sky's Not the Limit. Discover technology: past, present, future. Go on a safari through space. Museum: 9 a.m. to 7 p.m. Planetarium shows: 6 p.m. and 7 p.m. Schools only: 11 a.m.",
+                "ar": "متحف العلوم والتقنية: السماء ليست الحد — اكتشف التقنية ماضياً وحاضراً ومستقبلاً وانطلق في رحلة عبر الفضاء (9 ص – 7 م).",
+                "start": 74.8,
+                "end": 100.0
+              },
+              {
+                "speaker": "Exhibits 1-3",
+                "speakerAr": "أقسام المتحف (1)",
+                "en": "Old and New Technology: Navigation (learn how navigators traveled the oceans) • Transportation (visit our vintage car and plane collection) • Aeronautics (see an original space shuttle).",
+                "ar": "التقنية القديمة والحديثة: الملاحة البحرية • المواصلات والسيارات والطائرات الكلاسيكية • الطيران ومكوك الفضاء الأصلي.",
+                "start": 100.8,
+                "end": 119.2
+              },
+              {
+                "speaker": "Exhibits 4-6",
+                "speakerAr": "أقسام المتحف (2)",
+                "en": "Electricity (discover how electric currents work) • Robotics (shake hands with a moving robot) • Planetarium (explore space with astronauts).",
+                "ar": "الكهرباء والتيارات الكهربائية • الروبوتات ومصافحة روبوت متحرك • القبة الفلكية واستكشاف الفضاء.",
+                "start": 119.5,
+                "end": 134.0
+              }
+            ]
+          },
+          {
+            "id": "u6_s5",
+            "titleAr": "محادثة الصديقين عن زيارة متحف العلوم",
+            "titleEn": "What Was It Like?",
+            "image": "./assets/book_images/u6_s5_boys.webp",
+            "start": 135.0,
+            "end": 144.0,
+            "lines": [
+              {
+                "speaker": "Boy 1",
+                "speakerAr": "الفتى 1",
+                "en": "What did you do on the weekend?",
+                "ar": "ماذا فعلت في عطلة نهاية الأسبوع؟",
+                "start": 135.0,
+                "end": 137.0
+              },
+              {
+                "speaker": "Boy 2",
+                "speakerAr": "الفتى 2",
+                "en": "I went to the Science Museum.",
+                "ar": "ذهبت إلى متحف العلوم.",
+                "start": 137.0,
+                "end": 139.2
+              },
+              {
+                "speaker": "Boy 1",
+                "speakerAr": "الفتى 1",
+                "en": "What was it like?",
+                "ar": "كيف كان؟",
+                "start": 139.2,
+                "end": 141.0
+              },
+              {
+                "speaker": "Boy 2",
+                "speakerAr": "الفتى 2",
+                "en": "It was amazing!",
+                "ar": "كان مذهلاً!",
+                "start": 141.0,
+                "end": 144.0
+              }
+            ]
+          }
+        ],
+        "quickCheck": [
+          {
+            "q": "1. Where can you see dinosaurs?",
+            "answerEn": "At the Museum of Natural History.",
+            "answerAr": "في متحف التاريخ الطبيعي."
+          },
+          {
+            "q": "2. Where can you learn about calligraphy?",
+            "answerEn": "At the Islamic Heritage Museum.",
+            "answerAr": "في متحف التراث الإسلامي."
+          },
+          {
+            "q": "3. Where did one of the boys go on the weekend?",
+            "answerEn": "He went to the Science Museum.",
+            "answerAr": "ذهب إلى متحف العلوم."
+          },
+          {
+            "q": "4. What was the Science Museum like?",
+            "answerEn": "It was amazing!",
+            "answerAr": "كان مذهلاً (It was amazing!)."
+          }
+        ]
+      },
+      "reading": {
+        "titleAr": "القراءة: فن القلم — الخط العربي",
+        "titleEn": "8 Reading — Art of the Pen: Arabic Calligraphy",
+        "bookPage": "53",
+        "audioUrl": "./assets/audio/u6_reading.mp3",
+        "audioCdCode": "CD2 26",
+        "audioDuration": "2:09",
+        "beforeReadingEn": "What do you know about calligraphy? Can you write calligraphy?",
+        "beforeReadingAr": "ماذا تعرف عن فن الخط العربي؟ وهل تستطيع الكتابة بالخط العربي؟",
+        "sections": [
+          {
+            "id": "u6_r1",
+            "headingEn": "Art of the Pen: Arabic Calligraphy",
+            "headingAr": "معرض فن القلم في متحف التراث الإسلامي",
+            "image": "./assets/book_images/u6_r1_pen.webp",
+            "imageCaptionAr": "الخطاط يكتب حروف الخط العربي بالقصب",
+            "start": 3.5,
+            "end": 27.6,
+            "sentences": [
+              {
+                "en": "Art of the Pen: Arabic Calligraphy",
+                "ar": "فن القلم: الخط العربي",
+                "start": 3.5,
+                "end": 7.6
+              },
+              {
+                "en": "This summer, the Islamic Heritage Museum is proud to present a special exhibit called Art of the Pen: Arabic Calligraphy.",
+                "ar": "هذا الصيف، يفخر متحف التراث الإسلامي بتقديم معرض خاص بعنوان «فن القلم: الخط العربي».",
+                "start": 8.0,
+                "end": 17.2
+              },
+              {
+                "en": "Admire the beautiful art of Arabic calligraphy and Holy Qur'anic verse. Learn about the history of calligraphy and its development.",
+                "ar": "تأمّل جمال فن الخط العربي وآيات القرآن الكريم، وتعرّف على تاريخ الخط العربي وتطوره.",
+                "start": 17.2,
+                "end": 27.6
+              }
+            ]
+          },
+          {
+            "id": "u6_r2",
+            "headingEn": "Calligraphy and the Holy Qur'an",
+            "headingAr": "الخط العربي والقرآن الكريم",
+            "image": "./assets/book_images/u6_r2_quran.webp",
+            "imageCaptionAr": "مخطوطة قديمة للقرآن الكريم بالخط العربي الأصيل",
+            "start": 28.0,
+            "end": 65.0,
+            "sentences": [
+              {
+                "en": "Calligraphy and the Holy Qur'an: The word calligraphy means \"beautiful writing.\" Arabic calligraphy has beautiful lines and shapes.",
+                "ar": "الخط العربي والقرآن الكريم: تعني كلمة calligraphy «الكتابة الجميلة»، ويتميز الخط العربي بخطوطه وأشكاله الجميلة.",
+                "start": 28.0,
+                "end": 37.0
+              },
+              {
+                "en": "But the true beauty of calligraphy is that it is used to write the holy words of the Qur'an. That is how and why the art of Arabic calligraphy started.",
+                "ar": "لكن الجمال الحقيقي للخط هو استخدامه في كتابة كلمات القرآن الكريم؛ وهكذا ولأجل ذلك بدأ فن الخط العربي.",
+                "start": 37.0,
+                "end": 46.0
+              },
+              {
+                "en": "The first Arabic system of writing (script) was very simple. Then, with the spread of Islam, there was a need for a more expressive form of writing to communicate Allah's words in the Holy Qur'an.",
+                "ar": "كان أول نظام كتابة عربي بسيطاً جداً، ثم مع انتشار الإسلام ظهرت الحاجة لأسلوب أكثر تعبيراً لكتابة كلام الله في القرآن الكريم.",
+                "start": 46.0,
+                "end": 58.6
+              },
+              {
+                "en": "It was important to have a clear script that all the people of Islam could easily read and understand.",
+                "ar": "وكان من المهم وجود خط واضح يستطيع جميع المسلمين قراءته وفهمه بسهولة.",
+                "start": 58.6,
+                "end": 65.0
+              }
+            ]
+          },
+          {
+            "id": "u6_r3",
+            "headingEn": "Styles of Arabic Calligraphy",
+            "headingAr": "الخطوط الستة الرئيسية للخط العربي",
+            "image": "./assets/book_images/u6_r3_manuscripts.webp",
+            "imageCaptionAr": "مخطوطات عربية تاريخية بأنواع الخطوط المختلفة",
+            "start": 65.2,
+            "end": 128.0,
+            "sentences": [
+              {
+                "en": "Styles: Today, there are six main styles of Arabic calligraphy. One of the oldest styles is Kufic script.",
+                "ar": "الأنواع: توجد اليوم ستة أنواع رئيسية للخط العربي، ومن أقدمها الخط الكوفي.",
+                "start": 65.2,
+                "end": 74.6
+              },
+              {
+                "en": "It has straight, geometric letters that make it easy to cut into wood or stone. This is the script calligraphers used to write the first copies of the Holy Qur'an.",
+                "ar": "له حروف مستقيمة وهندسية تسهل نقشه على الخشب والحجر، وهو الخط الذي كتب به الخطاطون أوائل المصاحف.",
+                "start": 74.6,
+                "end": 86.8
+              },
+              {
+                "en": "The other main styles are cursive and have connecting letters. Thuluth is a long and elegant script that is often used to write the headings of surahs, Holy Qur'anic chapters. It is also the script of the Saudi Arabian flag.",
+                "ar": "الأنواع الأخرى متصلة الحروف؛ فخط الثلث طويل وأنيق يُستخدم لعناوين سور القرآن وهو أيضاً خط العلم السعودي.",
+                "start": 86.8,
+                "end": 103.5
+              },
+              {
+                "en": "Naskh and Ruq'ah are popular scripts that are common in printing and handwriting. They are generally smaller and easier to read and write.",
+                "ar": "وخطّا النسخ والرقعة شائعان في الطباعة والكتابة اليدوية لأنهما أصغر وأسهل في القراءة والكتابة.",
+                "start": 103.5,
+                "end": 114.0
+              },
+              {
+                "en": "Farsi or Ta'liq, which means \"hanging,\" is an old script that is sometimes used in literature. Diwani is a very decorative style that is often seen on greeting cards.",
+                "ar": "والخط الفارسي أو التعليق خط قديم يُستخدم أحياناً في الأدب، بينما الخط الديواني زخرفي جميل يُرى كثيراً في بطاقات التهنئة.",
+                "start": 114.0,
+                "end": 128.0
+              }
+            ]
+          }
+        ],
+        "afterReading": [
+          {
+            "q": "1. What is so beautiful about calligraphy?",
+            "answerEn": "Its beautiful lines and shapes, and especially that it is used to write the Holy Qur'an.",
+            "answerAr": "خطوطه وأشكاله الجميلة، والأهم أنه يُستخدم في كتابة كلمات القرآن الكريم."
+          },
+          {
+            "q": "2. Why was there a need for a clear system of writing?",
+            "answerEn": "So that all the people of Islam could easily read and understand Allah's words in the Holy Qur'an.",
+            "answerAr": "لكي يتمكن جميع المسلمين من قراءة وفهم كلام الله في القرآن الكريم بسهولة."
+          },
+          {
+            "q": "3. How is Kufic script different from cursive scripts?",
+            "answerEn": "Kufic has straight, geometric letters, while cursive scripts have connecting letters.",
+            "answerAr": "الخط الكوفي حروفه مستقيمة وهندسية، بينما الخطوط الأخرى متصلة الحروف."
+          },
+          {
+            "q": "4. Where can you see examples of Thuluth script?",
+            "answerEn": "On the headings of surahs in the Holy Qur'an and on the Saudi Arabian flag.",
+            "answerAr": "في عناوين سور القرآن الكريم وعلى علم المملكة العربية السعودية."
+          }
+        ]
+      }
     }
   ],
   "defaultPdfPageOffset": 6

@@ -4,7 +4,7 @@
  */
 
 const STORAGE_KEY = 'en_review_g8_progress_v1';
-const DATA_URL = './units_data.json?v=17';
+const DATA_URL = './units_data.json?v=18';
 
 const SpeechRecognitionAPI =
   window.SpeechRecognition || window.webkitSpeechRecognition || null;
@@ -26,6 +26,14 @@ const state = {
   progress: loadProgress(),
   currentUnitId: null,
   currentTab: 'vocab',
+  convSubTab: 'listen_discuss',
+  showArabicInSync: true,
+  autoScrollSync: true,
+  roleplayMode: false,
+  pickedEndings: {},
+  lineMicFeedback: {},
+  activeLineMicKey: null,
+  syncSliceStopAt: null,
   vocabFilter: 'all',
   vocabPosFilter: 'all',
   vocabSearch: '',
@@ -1155,7 +1163,9 @@ function openUnit(unitId, tab = 'vocab') {
   el.tabCountVocab.textContent = String((unit.vocabulary || []).length);
   el.tabCountGrammar.textContent = String((unit.grammar || []).length);
   if (el.tabCountConversation) {
-    el.tabCountConversation.textContent = String((unit.conversation?.videos || []).length);
+    const lessonCount =
+      (unit.listenDiscuss ? 1 : 0) + (unit.conversation ? 1 : 0) + (unit.reading ? 1 : 0);
+    el.tabCountConversation.textContent = String(lessonCount || (unit.conversation?.videos || []).length);
   }
   el.tabCountQuiz.textContent = String((unit.quiz || []).length);
 
@@ -1236,13 +1246,42 @@ function renderVocabList() {
 
   if (el.vocabBookAudioBox && state.renderedVocabAudioUnitId !== unit.id) {
     state.renderedVocabAudioUnitId = unit.id;
-    const vocabTracks = getUnitAudioTracks(unit, ['listen_discuss', 'pronunciation']);
-    el.vocabBookAudioBox.innerHTML = renderBookAudioSectionHtml(
-      vocabTracks,
-      '🎧 الصوتيات الأصلية للكتاب — الاستماع والنطق',
-      'تسجيلات كتاب Super Goal 2 الرسمية (مع خيار الإبطاء 0.75x و 0.6x)'
-    );
+    const vocabTracks = getUnitAudioTracks(unit, ['pronunciation', 'listen_discuss']);
+    const interactiveCta = unit.listenDiscuss
+      ? `
+        <div class="vocab-interactive-cta">
+          <div class="vocab-interactive-cta-text">
+            <strong>✨ الاستماع والمناقشة والمحادثة والقراءة بالصور والتحديد المباشر</strong>
+            <span>تابع نص الكتاب وصور الشخصيات والمشاهد مع التحديد التلقائي المتزامن مع الصوت الأصلي</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" id="jumpToInteractiveLdBtn">🎧 افتح الاستماع بالصور</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="jumpToInteractiveConvBtn">💬 المحادثة</button>
+            <button type="button" class="btn btn-outline btn-sm" id="jumpToInteractiveReadBtn">📖 القراءة</button>
+          </div>
+        </div>
+      `
+      : '';
+    el.vocabBookAudioBox.innerHTML =
+      interactiveCta +
+      renderBookAudioSectionHtml(
+        vocabTracks,
+        '🎧 الصوتيات الأصلية للكتاب — الاستماع والنطق',
+        'تسجيلات كتاب Super Goal 2 الرسمية (مع خيار الإبطاء 0.75x و 0.6x)'
+      );
     bindBookAudioPlayers(el.vocabBookAudioBox);
+    document.getElementById('jumpToInteractiveLdBtn')?.addEventListener('click', () => {
+      state.convSubTab = 'listen_discuss';
+      switchUnitTab('conversation');
+    });
+    document.getElementById('jumpToInteractiveConvBtn')?.addEventListener('click', () => {
+      state.convSubTab = 'conversation';
+      switchUnitTab('conversation');
+    });
+    document.getElementById('jumpToInteractiveReadBtn')?.addEventListener('click', () => {
+      state.convSubTab = 'reading';
+      switchUnitTab('conversation');
+    });
   }
 
   const vocab = unit.vocabulary || [];
@@ -2069,197 +2108,1068 @@ async function playDialogueSequence(lines, speakers, speedChoice = state.dialogu
   document.querySelectorAll('.dialogue-line.is-active').forEach((elLine) => elLine.classList.remove('is-active'));
 }
 
-function renderConversationSection() {
-  const unit = getCurrentUnit();
-  if (!unit || !el.conversationContainer) return;
+function formatClockSec(sec) {
+  const s = Math.max(0, Math.floor(Number(sec) || 0));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${m}:${String(r).padStart(2, '0')}`;
+}
 
-  const conv = unit.conversation;
-  if (!conv) {
-    el.conversationContainer.innerHTML = `
-      <div class="empty-template-card">
-        <h3>هيكل المحادثة جاهز لـ ${escapeHtml(unit.number)}</h3>
-        <p>أضف حوار الوحدة وفيديوهات المحادثة في الحقل <code>conversation</code> داخل ملف <code>units_data.json</code> لتظهر هنا تلقائياً.</p>
-      </div>
-    `;
+function openImageLightbox(src, caption = '') {
+  const lb = document.getElementById('imageLightbox');
+  const img = document.getElementById('lightboxImg');
+  const cap = document.getElementById('lightboxCaption');
+  if (!lb || !img) return;
+  img.src = src;
+  img.alt = caption || 'صورة من كتاب Super Goal 2';
+  if (cap) cap.textContent = caption || '';
+  lb.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeImageLightbox() {
+  const lb = document.getElementById('imageLightbox');
+  const img = document.getElementById('lightboxImg');
+  if (!lb) return;
+  lb.classList.add('hidden');
+  if (img) img.src = '';
+  document.body.style.overflow = '';
+}
+
+function scoreSentenceMatch(targetText, heardText) {
+  const clean = (t) =>
+    String(t || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9\s']/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  const targetWords = clean(targetText).split(' ').filter((w) => w.length > 1);
+  const heardWords = new Set(clean(heardText).split(' ').filter(Boolean));
+  if (!targetWords.length) return 0;
+  let hits = 0;
+  for (const w of targetWords) {
+    if (heardWords.has(w)) hits += 1;
+  }
+  return Math.round((hits / targetWords.length) * 100);
+}
+
+function startSyncLineMicPractice(lineKey, targetText, feedbackContainerEl, micBtnEl) {
+  if (!SpeechRecognitionAPI) {
+    showToast('متصفحك لا يدعم التعرف على الصوت. استخدم Google Chrome أو Safari.');
+    return;
+  }
+  if (state.activeLineMicKey === lineKey) {
+    stopListening();
+    state.activeLineMicKey = null;
+    if (micBtnEl) micBtnEl.classList.remove('is-active-tool');
+    if (feedbackContainerEl) feedbackContainerEl.innerHTML = '';
     return;
   }
 
+  stopListening();
+  stopAllPlayback();
+
+  const recognition = new SpeechRecognitionAPI();
+  recognition.lang = state.accent === 'uk' ? 'en-GB' : 'en-US';
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 3;
+  recognition.continuous = false;
+
+  state.activeRecognition = recognition;
+  state.activeLineMicKey = lineKey;
+  if (micBtnEl) micBtnEl.classList.add('is-active-tool');
+  if (feedbackContainerEl) {
+    feedbackContainerEl.innerHTML = `<div class="sync-line-mic-feedback listening">🎙️ جاري الاستماع... اقرأ الجملة بصوت واضح الآن.</div>`;
+  }
+
+  recognition.onresult = (event) => {
+    const alts = [];
+    const list = event.results?.[0];
+    if (list) {
+      for (let i = 0; i < list.length; i += 1) alts.push(list[i].transcript);
+    }
+    const bestHeard = (alts[0] || '').trim();
+    const bestScore = Math.max(0, ...alts.map((a) => scoreSentenceMatch(targetText, a)));
+
+    state.activeRecognition = null;
+    state.activeLineMicKey = null;
+    if (micBtnEl) micBtnEl.classList.remove('is-active-tool');
+
+    if (feedbackContainerEl) {
+      if (bestScore >= 65) {
+        feedbackContainerEl.innerHTML = `
+          <div class="sync-line-mic-feedback correct">
+            ✓ رائع! تطابق نطقك بنسبة ${bestScore}% — سمعت: <span class="ltr" dir="ltr">"${escapeHtml(bestHeard)}"</span>
+          </div>
+        `;
+      } else {
+        feedbackContainerEl.innerHTML = `
+          <div class="sync-line-mic-feedback mismatch">
+            محاولة جيدة (${bestScore}%) — ما سمعه الميكروفون: <span class="ltr" dir="ltr">"${escapeHtml(bestHeard || '—')}"</span>. اضغط 🔁 للاستماع ثم حاول مجدداً!
+          </div>
+        `;
+      }
+    }
+  };
+
+  recognition.onerror = (event) => {
+    state.activeRecognition = null;
+    state.activeLineMicKey = null;
+    if (micBtnEl) micBtnEl.classList.remove('is-active-tool');
+    let msg = 'تعذر التقاط الصوت. حاول مرة أخرى.';
+    if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+      msg = 'تم رفض إذن الميكروفون. فعّل الإذن من إعدادات المتصفح.';
+    } else if (event.error === 'no-speech') {
+      msg = 'لم يُسمع صوت واضح. اقترب من الميكروفون وجرّب مجدداً.';
+    }
+    if (feedbackContainerEl) {
+      feedbackContainerEl.innerHTML = `<div class="sync-line-mic-feedback mismatch">${escapeHtml(msg)}</div>`;
+    }
+  };
+
+  recognition.onend = () => {
+    if (state.activeLineMicKey === lineKey) {
+      state.activeRecognition = null;
+      state.activeLineMicKey = null;
+      if (micBtnEl) micBtnEl.classList.remove('is-active-tool');
+    }
+  };
+
+  try {
+    recognition.start();
+  } catch {
+    state.activeRecognition = null;
+    state.activeLineMicKey = null;
+    if (micBtnEl) micBtnEl.classList.remove('is-active-tool');
+  }
+}
+
+function renderSyncAudioBarHtml({ titleAr, titleEn, bookPage, audioUrl, audioCdCode, audioDuration, showRoleplay }) {
+  return `
+    <div class="sync-audio-bar" data-sync-audio-bar>
+      <div class="sync-audio-top">
+        <div class="sync-audio-heading">
+          <h3>${escapeHtml(titleAr)}</h3>
+          <p class="ltr" dir="ltr" style="text-align:right;">${escapeHtml(titleEn)}${audioCdCode ? ` • ${escapeHtml(audioCdCode)}` : ''}${audioDuration ? ` (${escapeHtml(audioDuration)})` : ''}</p>
+        </div>
+        ${
+          bookPage
+            ? `<button type="button" class="btn btn-secondary btn-sm" data-sync-open-page="${escapeHtml(bookPage)}">📖 ص ${escapeHtml(bookPage)}</button>`
+            : ''
+        }
+      </div>
+
+      <div class="sync-audio-controls-row">
+        <button type="button" class="btn btn-primary sync-main-play-btn" id="syncMainPlayBtn">▶ تشغيل مع التحديد</button>
+        <div class="dialogue-speed-bar" role="group" aria-label="سرعة الصوت">
+          <button type="button" class="speed-pill${state.dialogueRate === 1 ? ' active' : ''}" data-sync-speed="1">1.0x</button>
+          <button type="button" class="speed-pill${state.dialogueRate === 0.75 ? ' active' : ''}" data-sync-speed="0.75">0.75x بطيء</button>
+          <button type="button" class="speed-pill${state.dialogueRate === 0.6 ? ' active' : ''}" data-sync-speed="0.6">0.6x</button>
+        </div>
+        <span class="sync-now-status" id="syncNowStatus">
+          <span class="sync-now-dot" aria-hidden="true"></span>
+          <span id="syncNowText">اضغط تشغيل أو أي جملة</span>
+        </span>
+      </div>
+
+      <audio
+        id="syncReaderAudio"
+        class="book-audio-player sync-audio-element"
+        controls
+        preload="metadata"
+        src="${escapeHtml(audioUrl)}"
+      ></audio>
+
+      <div class="sync-study-toggles">
+        <button type="button" class="sync-toggle-pill${state.showArabicInSync ? ' active' : ''}" id="toggleArabicSyncBtn">
+          ${state.showArabicInSync ? '👁️ إخفاء الترجمة' : '👁️ إظهار الترجمة'}
+        </button>
+        <button type="button" class="sync-toggle-pill${state.autoScrollSync ? ' active' : ''}" id="toggleAutoScrollBtn">
+          📍 تتبع تلقائي: ${state.autoScrollSync ? 'مفعّل' : 'متوقف'}
+        </button>
+        ${
+          showRoleplay
+            ? `<button type="button" class="sync-toggle-pill${state.roleplayMode ? ' roleplay-on' : ''}" id="toggleRoleplayBtn">
+                🎭 وضع التمثيل: ${state.roleplayMode ? 'مفعّل' : 'إيقاف'}
+              </button>`
+            : ''
+        }
+      </div>
+    </div>
+  `;
+}
+
+function renderQaRevealCardHtml(titleAr, items) {
+  if (!items || !items.length) return '';
+  return `
+    <article class="interactive-extra-card">
+      <h4 class="interactive-extra-title">${escapeHtml(titleAr)}</h4>
+      <div class="qa-reveal-list">
+        ${items
+          .map(
+            (item, idx) => `
+              <div class="qa-reveal-item">
+                <button type="button" class="qa-reveal-btn" data-qa-toggle="${idx}" aria-expanded="false">
+                  <span class="ltr" dir="ltr">${escapeHtml(item.q)}</span>
+                  <span class="qa-reveal-pill">إظهار الإجابة</span>
+                </button>
+                <div class="qa-answer-box hidden" id="qaAnswer_${idx}">
+                  <div class="ltr" dir="ltr">${escapeHtml(item.answerEn)}</div>
+                  <div>${escapeHtml(item.answerAr)}</div>
+                </div>
+              </div>
+            `
+          )
+          .join('')}
+      </div>
+    </article>
+  `;
+}
+
+function renderListenDiscussViewHtml(ld) {
+  const spreadsHtml =
+    ld.spreadImages && ld.spreadImages.length
+      ? `
+        <details class="book-spread-details">
+          <summary>
+            <span>🖼️ عرض صفحتي الكتاب كاملتين (ص ${escapeHtml(ld.bookPage)}) — اضغط للتكبير</span>
+            <span>▾</span>
+          </summary>
+          <div class="book-spread-grid">
+            ${ld.spreadImages
+              .map(
+                (img, idx) => `
+                  <img
+                    src="${escapeHtml(img)}"
+                    alt="صفحة الكتاب ${idx + 1}"
+                    class="book-spread-thumb"
+                    loading="lazy"
+                    data-lightbox-src="${escapeHtml(img)}"
+                    data-lightbox-caption="${escapeHtml(ld.titleAr)} — صفحة ${idx + 1}"
+                  />
+                `
+              )
+              .join('')}
+          </div>
+        </details>
+      `
+      : '';
+
+  let globalLineIndex = 0;
+  const scenesHtml = (ld.scenes || [])
+    .map((scene, sIdx) => {
+      const linesHtml = (scene.lines || [])
+        .map((ln, lIdx) => {
+          const idx = globalLineIndex++;
+          const isSecond = lIdx % 2 === 1;
+          return `
+            <div
+              class="sync-line ${isSecond ? 'speaker-b' : 'speaker-a'}"
+              data-sync-item
+              data-sync-idx="${idx}"
+              data-scene-idx="${sIdx}"
+              data-start="${ln.start}"
+              data-end="${ln.end}"
+              data-en="${escapeHtml(ln.en)}"
+              tabindex="0"
+              role="button"
+              aria-label="القفز إلى هذه الجملة وتشغيلها"
+            >
+              <div class="sync-line-body">
+                <div class="sync-line-head">
+                  <span class="sync-speaker-tag">
+                    <span class="ltr" dir="ltr">${escapeHtml(ln.speaker)}</span>
+                    ${ln.speakerAr ? `<span>• ${escapeHtml(ln.speakerAr)}</span>` : ''}
+                  </span>
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <span class="sync-reading-badge">🔊 يقرأ الآن</span>
+                    <span class="sync-time-chip ltr" dir="ltr">${formatClockSec(ln.start)}</span>
+                  </div>
+                </div>
+                <p class="sync-text-en ltr" dir="ltr">${escapeHtml(ln.en)}</p>
+                <p class="sync-text-ar">${escapeHtml(ln.ar)}</p>
+                <div data-mic-fb-slot="${idx}"></div>
+              </div>
+              <div class="sync-line-tools">
+                <button type="button" class="sync-mini-btn" data-repeat-slice="${idx}" title="كرر هذه الجملة فقط" aria-label="كرر هذه الجملة">🔁</button>
+                <button type="button" class="sync-mini-btn" data-mic-line="${idx}" title="جرّب نطق هذه الجملة" aria-label="جرّب نطق هذه الجملة">🎤</button>
+              </div>
+              <div class="sync-line-progress" data-line-progress></div>
+            </div>
+          `;
+        })
+        .join('');
+
+      return `
+        <article class="sync-scene-card" data-scene-card="${sIdx}" data-scene-start="${scene.start}" data-scene-end="${scene.end}">
+          <div class="sync-scene-badge-bar">
+            <div class="sync-scene-title-wrap">
+              <h4 class="sync-scene-title-ar">${escapeHtml(scene.titleAr)}</h4>
+              <p class="sync-scene-title-en ltr" dir="ltr">${escapeHtml(scene.titleEn)}</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="scene-live-pill">🔊 المشهد الحالي</span>
+              <button type="button" class="scene-jump-btn" data-jump-sec="${scene.start}">▶ استمع للمشهد</button>
+            </div>
+          </div>
+          ${
+            scene.image
+              ? `
+                <div class="sync-scene-media-wrap">
+                  <img
+                    src="${escapeHtml(scene.image)}"
+                    alt="${escapeHtml(scene.titleAr)}"
+                    class="sync-scene-img"
+                    loading="lazy"
+                    data-lightbox-src="${escapeHtml(scene.image)}"
+                    data-lightbox-caption="${escapeHtml(scene.titleAr)}"
+                  />
+                  <span class="conv-zoom-hint">🔍 اضغط للتكبير</span>
+                </div>
+              `
+              : ''
+          }
+          <div class="sync-lines-stack">${linesHtml}</div>
+        </article>
+      `;
+    })
+    .join('');
+
+  return `
+    ${renderSyncAudioBarHtml({
+      titleAr: ld.titleAr,
+      titleEn: ld.titleEn,
+      bookPage: ld.bookPage,
+      audioUrl: ld.audioUrl,
+      audioCdCode: ld.audioCdCode,
+      audioDuration: ld.audioDuration,
+      showRoleplay: false
+    })}
+    ${ld.introAr ? `<p class="grammar-explanation" style="margin:0;">${escapeHtml(ld.introAr)}</p>` : ''}
+    ${spreadsHtml}
+    <div class="sync-scenes-list">${scenesHtml}</div>
+    ${renderQaRevealCardHtml('✅ تحقق سريع من الفهم (Quick Check — اضغط لإظهار الإجابة)', ld.quickCheck)}
+  `;
+}
+
+function renderConversationViewHtml(unit, conv) {
   const dialogue = conv.dialogue || [];
   const videos = conv.videos || [];
+  const avatars = conv.avatars || {};
   const speakers = [...new Set(dialogue.map((d) => d.speaker))];
+  const speakerArMap = {};
+  dialogue.forEach((d) => {
+    if (!speakerArMap[d.speaker] && d.speakerAr) speakerArMap[d.speaker] = d.speakerAr;
+  });
 
-  const dialogueHtml = dialogue
-    .map((line, idx) => {
-      const slot = speakers.indexOf(line.speaker) % 2;
+  const heroCardHtml = `
+    <article class="conv-hero-card">
+      ${
+        conv.sceneImage
+          ? `
+            <div class="conv-hero-img-wrap">
+              <img
+                src="${escapeHtml(conv.sceneImage)}"
+                alt="${escapeHtml(conv.titleAr)}"
+                class="conv-hero-img"
+                data-lightbox-src="${escapeHtml(conv.sceneImage)}"
+                data-lightbox-caption="${escapeHtml(conv.titleAr)}"
+              />
+              <span class="conv-zoom-hint">🔍 اضغط لتكبير مشهد المحادثة</span>
+            </div>
+          `
+          : ''
+      }
+      <div class="conv-speakers-strip">
+        ${speakers
+          .map((sp, sIdx) => {
+            const av = avatars[sp] || '';
+            const isB = sIdx === 1;
+            return `
+              <div class="conv-speaker-pill${isB ? ' speaker-b' : ''}" data-speaker-badge="${escapeHtml(sp)}">
+                ${av ? `<img src="${escapeHtml(av)}" alt="${escapeHtml(sp)}" class="conv-speaker-avatar-sm" />` : ''}
+                <div class="conv-speaker-meta">
+                  <strong class="ltr" dir="ltr">${escapeHtml(sp)}</strong>
+                  <span>${escapeHtml(speakerArMap[sp] || (isB ? 'المتحدث 2' : 'المتحدث 1'))}</span>
+                </div>
+              </div>
+            `;
+          })
+          .join('')}
+      </div>
+    </article>
+  `;
+
+  const linesHtml = dialogue
+    .map((ln, idx) => {
+      const slot = speakers.indexOf(ln.speaker) % 2;
       const isSecond = slot === 1;
+      const av = avatars[ln.speaker] || '';
       return `
-        <div class="dialogue-line${isSecond ? ' speaker-b' : ''}" id="dialogueLine_${idx}">
-          <div class="grammar-example-text">
-            <span class="dialogue-speaker ltr" dir="ltr">${escapeHtml(line.speaker)} (${isSecond ? 'Voice 2' : 'Voice 1'})</span>
-            <p class="example-en ltr" dir="ltr">${escapeHtml(line.en)}</p>
-            <p class="example-ar">${escapeHtml(line.ar)}</p>
+        <div
+          class="sync-line ${isSecond ? 'speaker-b' : 'speaker-a'}"
+          data-sync-item
+          data-sync-idx="${idx}"
+          data-speaker-name="${escapeHtml(ln.speaker)}"
+          data-start="${ln.start}"
+          data-end="${ln.end}"
+          data-en="${escapeHtml(ln.en)}"
+          tabindex="0"
+          role="button"
+          aria-label="القفز إلى هذه الجملة"
+        >
+          ${av ? `<img src="${escapeHtml(av)}" alt="${escapeHtml(ln.speaker)}" class="sync-line-avatar" loading="lazy" />` : ''}
+          <div class="sync-line-body">
+            <div class="sync-line-head">
+              <span class="sync-speaker-tag">
+                <span class="ltr" dir="ltr">${escapeHtml(ln.speaker)}</span>
+                ${ln.speakerAr ? `<span>• ${escapeHtml(ln.speakerAr)}</span>` : ''}
+              </span>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span class="sync-reading-badge">🔊 يتحدث الآن</span>
+                <span class="sync-time-chip ltr" dir="ltr">${formatClockSec(ln.start)}</span>
+              </div>
+            </div>
+            ${isSecond ? `<span class="roleplay-mask-hint">🎭 دورك في التمثيل — انطقها ثم اضغط للإظهار</span>` : ''}
+            <p class="sync-text-en ltr" dir="ltr">${escapeHtml(ln.en)}</p>
+            <p class="sync-text-ar">${escapeHtml(ln.ar)}</p>
+            <div data-mic-fb-slot="${idx}"></div>
           </div>
-          <div class="dialogue-line-actions">
-            <button type="button" class="icon-btn" data-conv-speak="${idx}" data-conv-rate="current" aria-label="استماع للجملة بالسرعة المختارة" title="استماع">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
-              </svg>
-            </button>
-            <button type="button" class="icon-btn" data-conv-speak="${idx}" data-conv-rate="0.6" aria-label="استماع بطيء جداً 0.6x" title="بطيء جداً 0.6x" style="font-size:0.68rem;font-weight:800;">
-              0.6x
-            </button>
+          <div class="sync-line-tools">
+            <button type="button" class="sync-mini-btn" data-repeat-slice="${idx}" title="كرر هذه الجملة فقط" aria-label="كرر هذه الجملة">🔁</button>
+            <button type="button" class="sync-mini-btn" data-mic-line="${idx}" title="جرّب نطق هذه الجملة" aria-label="جرّب نطق هذه الجملة">🎤</button>
           </div>
+          <div class="sync-line-progress" data-line-progress></div>
         </div>
       `;
     })
     .join('');
 
-  const videosHtml = videos
-    .map(
-      (v, vIdx) => `
-        <div class="video-card">
-          <button
-            type="button"
-            class="video-thumb-btn"
-            data-play-conv-video="${vIdx}"
-            aria-label="تشغيل فيديو المحادثة: ${escapeHtml(v.title)}"
-          >
-            <img src="https://i.ytimg.com/vi/${escapeHtml(v.youtubeId)}/hqdefault.jpg" alt="" loading="lazy" />
-            <span class="video-play-badge">
-              <span class="video-play-circle">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <polygon points="6 4 20 12 6 20 6 4"/>
-                </svg>
-              </span>
-            </span>
-          </button>
-          <div class="video-card-body">
-            ${v.accent ? `<span class="video-accent-pill">${escapeHtml(v.accent)}</span>` : ''}
-            <h4 class="video-card-title ltr" dir="ltr" style="text-align:right;">${escapeHtml(v.title)}</h4>
-            <div class="video-card-channel">${escapeHtml(v.channel || '')}</div>
-            <div class="video-card-actions">
-              <button type="button" class="btn btn-primary btn-sm" data-play-conv-video="${vIdx}">▶ تشغيل هنا</button>
-              <a class="btn btn-outline btn-sm" href="${escapeHtml(v.url)}" target="_blank" rel="noopener noreferrer">يوتيوب ↗</a>
+  let yourEndingHtml = '';
+  if (conv.yourEnding && conv.yourEnding.options?.length) {
+    const pickedNum = state.pickedEndings[unit.id] || 0;
+    yourEndingHtml = `
+      <article class="interactive-extra-card">
+        <h4 class="interactive-extra-title">🎯 اختر النهاية (Your Ending)</h4>
+        <p class="grammar-explanation" style="margin:0;">
+          <strong class="ltr" dir="ltr" style="display:block;color:var(--ink-primary);">${escapeHtml(conv.yourEnding.promptEn)}</strong>
+          ${escapeHtml(conv.yourEnding.promptAr)}
+        </p>
+        <div class="ending-options-list">
+          ${conv.yourEnding.options
+            .map(
+              (opt, oIdx) => `
+                <div
+                  class="ending-option-card${pickedNum === opt.num ? ' is-picked' : ''}"
+                  data-sync-item
+                  data-sync-idx="end_${oIdx}"
+                  data-start="${opt.start}"
+                  data-end="${opt.end}"
+                  data-pick-ending="${opt.num}"
+                  role="button"
+                  tabindex="0"
+                >
+                  <span class="ending-num-badge">${opt.num}</span>
+                  <div style="flex:1;min-width:0;">
+                    <p class="sync-text-en ltr" dir="ltr" style="font-size:0.9rem;">${escapeHtml(opt.en)}</p>
+                    <p class="sync-text-ar" style="font-size:0.8rem;">${escapeHtml(opt.ar)}</p>
+                  </div>
+                  <span class="qa-reveal-pill">${pickedNum === opt.num ? '✓ اختيارك' : '▶ استمع'}</span>
+                  <div class="sync-line-progress" data-line-progress></div>
+                </div>
+              `
+            )
+            .join('')}
+        </div>
+      </article>
+    `;
+  }
+
+  const realTalkHtml =
+    conv.realTalk && conv.realTalk.length
+      ? `
+        <article class="interactive-extra-card">
+          <h4 class="interactive-extra-title">💬 تعبيرات شائعة في المحادثة (Real Talk)</h4>
+          <div class="realtalk-grid">
+            ${conv.realTalk
+              .map(
+                (rt) => `
+                  <div class="realtalk-item">
+                    <div style="min-width:0;flex:1;">
+                      <div class="realtalk-expr ltr" dir="ltr">${escapeHtml(rt.expr)}</div>
+                      <p class="realtalk-meaning-en ltr" dir="ltr">${escapeHtml(rt.meaningEn)}</p>
+                      <p class="realtalk-meaning-ar">${escapeHtml(rt.meaningAr)}</p>
+                    </div>
+                    <button type="button" class="sync-mini-btn" data-realtalk-speak="${escapeHtml(rt.expr)}" title="استماع للنطق" aria-label="استماع للتعبير">🔊</button>
+                  </div>
+                `
+              )
+              .join('')}
+          </div>
+        </article>
+      `
+      : '';
+
+  const videosHtml = videos.length
+    ? `
+      <article class="dialogue-card">
+        <h3 class="grammar-title-ar" style="margin-bottom:6px;">🎬 فيديوهات محادثة إضافية بصوت ناطقين أصليين</h3>
+        <p class="grammar-explanation" style="margin-bottom:14px;">اختر أي فيديو إضافي للاستماع والتدريب على الترديد:</p>
+        <div class="videos-grid">
+          ${videos
+            .map(
+              (v, vIdx) => `
+                <div class="video-card">
+                  <button type="button" class="video-thumb-btn" data-play-conv-video="${vIdx}" aria-label="تشغيل فيديو: ${escapeHtml(v.title)}">
+                    <img src="https://i.ytimg.com/vi/${escapeHtml(v.youtubeId)}/hqdefault.jpg" alt="" loading="lazy" />
+                    <span class="video-play-badge">
+                      <span class="video-play-circle">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                      </span>
+                    </span>
+                  </button>
+                  <div class="video-card-body">
+                    ${v.accent ? `<span class="video-accent-pill">${escapeHtml(v.accent)}</span>` : ''}
+                    <h4 class="video-card-title ltr" dir="ltr" style="text-align:right;">${escapeHtml(v.title)}</h4>
+                    <div class="video-card-channel">${escapeHtml(v.channel || '')}</div>
+                    <div class="video-card-actions">
+                      <button type="button" class="btn btn-primary btn-sm" data-play-conv-video="${vIdx}">▶ تشغيل هنا</button>
+                      <a class="btn btn-outline btn-sm" href="${escapeHtml(v.url)}" target="_blank" rel="noopener noreferrer">يوتيوب ↗</a>
+                    </div>
+                  </div>
+                </div>
+              `
+            )
+            .join('')}
+        </div>
+      </article>
+    `
+    : '';
+
+  return `
+    ${renderSyncAudioBarHtml({
+      titleAr: conv.titleAr,
+      titleEn: conv.titleEn,
+      bookPage: conv.bookPage,
+      audioUrl: conv.audioUrl,
+      audioCdCode: conv.audioCdCode,
+      audioDuration: conv.audioDuration,
+      showRoleplay: true
+    })}
+    ${heroCardHtml}
+    <article class="dialogue-card" style="padding:12px;">
+      <div class="sync-lines-stack" style="padding:0;">${linesHtml}</div>
+    </article>
+    ${yourEndingHtml}
+    ${realTalkHtml}
+    ${renderQaRevealCardHtml('❓ أسئلة حول المحادثة (About the Conversation — اضغط للإجابة)', conv.aboutQuestions)}
+    ${videosHtml}
+  `;
+}
+
+function renderReadingViewHtml(reading) {
+  let sentIdx = 0;
+  const sectionsHtml = (reading.sections || [])
+    .map((sec, sIdx) => {
+      const hasTwo = Boolean(sec.image && sec.secondaryImage);
+      const mediaHtml = sec.image
+        ? `
+          <div class="sync-scene-media-wrap">
+            <div class="sync-scene-photo-grid${hasTwo ? ' has-two' : ''}">
+              <img
+                src="${escapeHtml(sec.image)}"
+                alt="${escapeHtml(sec.headingAr)}"
+                class="sync-scene-img"
+                loading="lazy"
+                data-lightbox-src="${escapeHtml(sec.image)}"
+                data-lightbox-caption="${escapeHtml(sec.imageCaptionAr || sec.headingAr)}"
+              />
+              ${
+                sec.secondaryImage
+                  ? `<img
+                      src="${escapeHtml(sec.secondaryImage)}"
+                      alt="${escapeHtml(sec.headingAr)}"
+                      class="sync-scene-img"
+                      loading="lazy"
+                      data-lightbox-src="${escapeHtml(sec.secondaryImage)}"
+                      data-lightbox-caption="${escapeHtml(sec.imageCaptionAr || sec.headingAr)}"
+                    />`
+                  : ''
+              }
+            </div>
+            <span class="conv-zoom-hint">🔍 اضغط لتكبير الصورة</span>
+          </div>
+        `
+        : '';
+
+      const sentsHtml = (sec.sentences || [])
+        .map((st, idxInSec) => {
+          const idx = sentIdx++;
+          return `
+            <div
+              class="sync-line speaker-a"
+              data-sync-item
+              data-sync-idx="${idx}"
+              data-scene-idx="${sIdx}"
+              data-start="${st.start}"
+              data-end="${st.end}"
+              data-en="${escapeHtml(st.en)}"
+              tabindex="0"
+              role="button"
+              aria-label="القفز إلى هذه الجملة وتشغيلها"
+            >
+              <div class="sync-line-body">
+                <div class="sync-line-head">
+                  <span class="sync-speaker-tag">جملة ${idxInSec + 1}</span>
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <span class="sync-reading-badge">🔊 يقرأ الآن</span>
+                    <span class="sync-time-chip ltr" dir="ltr">${formatClockSec(st.start)}</span>
+                  </div>
+                </div>
+                <p class="sync-text-en ltr" dir="ltr">${escapeHtml(st.en)}</p>
+                <p class="sync-text-ar">${escapeHtml(st.ar)}</p>
+                <div data-mic-fb-slot="${idx}"></div>
+              </div>
+              <div class="sync-line-tools">
+                <button type="button" class="sync-mini-btn" data-repeat-slice="${idx}" title="كرر هذه الجملة فقط" aria-label="كرر هذه الجملة">🔁</button>
+                <button type="button" class="sync-mini-btn" data-mic-line="${idx}" title="جرّب قراءة الجملة" aria-label="جرّب قراءة الجملة">🎤</button>
+              </div>
+              <div class="sync-line-progress" data-line-progress></div>
+            </div>
+          `;
+        })
+        .join('');
+
+      return `
+        <article class="sync-scene-card" data-scene-card="${sIdx}" data-scene-start="${sec.start}" data-scene-end="${sec.end}">
+          <div class="sync-scene-badge-bar">
+            <div class="sync-scene-title-wrap">
+              <h4 class="sync-scene-title-ar">${escapeHtml(sec.headingAr)}</h4>
+              <p class="sync-scene-title-en ltr" dir="ltr">${escapeHtml(sec.headingEn)}</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="scene-live-pill">🔊 الفقرة الحالية</span>
+              <button type="button" class="scene-jump-btn" data-jump-sec="${sec.start}">▶ استمع للفقرة</button>
             </div>
           </div>
-        </div>
-      `
-    )
+          ${mediaHtml}
+          <div class="sync-lines-stack">${sentsHtml}</div>
+        </article>
+      `;
+    })
     .join('');
 
-  const convTracks = getUnitAudioTracks(unit, ['conversation']);
-  const readingTracks = getUnitAudioTracks(unit, ['reading']);
-
-  el.conversationContainer.innerHTML = `
-    <article class="dialogue-card">
-      <div class="dialogue-header">
-        <div>
-          <h3 class="grammar-title-ar">${escapeHtml(conv.titleAr)}</h3>
-          <p class="grammar-title-en ltr" dir="ltr">${escapeHtml(conv.titleEn)}</p>
-        </div>
-        <div class="dialogue-controls">
-          ${
-            conv.bookPage
-              ? `<button type="button" class="btn btn-secondary btn-sm" id="openConvBookPageBtn">صفحة الكتاب: ص ${escapeHtml(conv.bookPage)}</button>`
-              : ''
-          }
-          <button type="button" class="btn btn-primary btn-sm" id="playFullDialogueBtn">▶ تشغيل المحادثة (بصوتين)</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="stopDialogueBtn">إيقاف</button>
-        </div>
-      </div>
-
-      ${renderBookAudioSectionHtml(
-        convTracks,
-        '🎧 التسجيل الصوتي الأصلي للمحادثة من كتاب Super Goal 2',
-        'استمع للنطق الأصلي للكتاب بسرعة عادية أو بطيئة (0.75x / 0.6x)',
-        true
-      )}
-
-      <div class="dialogue-voices-note">
-        ${speakers[0] ? `<span class="voice-chip">🎙️ صوت 1: <span class="ltr" dir="ltr">${escapeHtml(speakers[0])}</span></span>` : ''}
-        ${speakers[1] ? `<span class="voice-chip speaker-2">🎙️ صوت 2: <span class="ltr" dir="ltr">${escapeHtml(speakers[1])}</span></span>` : ''}
-        <div class="dialogue-speed-bar" role="group" aria-label="سرعة نطق المحادثة">
-          <button type="button" class="speed-pill${state.dialogueRate === 1 ? ' active' : ''}" data-dialogue-speed="1">1.0x عادي</button>
-          <button type="button" class="speed-pill${state.dialogueRate === 0.75 ? ' active' : ''}" data-dialogue-speed="0.75">0.75x بطيء</button>
-          <button type="button" class="speed-pill${state.dialogueRate === 0.6 ? ' active' : ''}" data-dialogue-speed="0.6">0.60x بطيء جداً</button>
-        </div>
-      </div>
-
-      <p class="grammar-explanation">${escapeHtml(conv.situationAr || '')}</p>
-      <div class="dialogue-lines">${dialogueHtml}</div>
-    </article>
-
-    ${renderBookAudioSectionHtml(
-      readingTracks,
-      '📖 التسجيل الصوتي الأصلي لدرس القراءة (Reading)',
-      'استمع لقراءة الوحدة الأصلية من كتاب الطالب مع خيار الإبطاء'
-    )}
-
+  return `
+    ${renderSyncAudioBarHtml({
+      titleAr: reading.titleAr,
+      titleEn: reading.titleEn,
+      bookPage: reading.bookPage,
+      audioUrl: reading.audioUrl,
+      audioCdCode: reading.audioCdCode,
+      audioDuration: reading.audioDuration,
+      showRoleplay: false
+    })}
     ${
-      videos.length
+      reading.beforeReadingEn
         ? `
-          <article class="dialogue-card">
-            <h3 class="grammar-title-ar" style="margin-bottom:6px;">فيديوهات محادثة حقيقية بصوت ناطقين أصليين (Native Speakers)</h3>
-            <p class="grammar-explanation" style="margin-bottom:14px;">اختر أي محادثة للاستماع للنطق الواضح والتدريب على الترديد (Shadowing):</p>
-            <div class="videos-grid">${videosHtml}</div>
-          </article>
+          <div class="before-reading-box">
+            <strong>💡 قبل القراءة (Before Reading)</strong>
+            <div class="ltr" dir="ltr">${escapeHtml(reading.beforeReadingEn)}</div>
+            <p>${escapeHtml(reading.beforeReadingAr || '')}</p>
+          </div>
         `
         : ''
     }
+    <div class="sync-scenes-list">${sectionsHtml}</div>
+    ${renderQaRevealCardHtml('📝 أسئلة ما بعد القراءة (After Reading — اضغط لإظهار الإجابة)', reading.afterReading)}
   `;
+}
 
-  bindBookAudioPlayers(el.conversationContainer);
+function bindInteractiveSyncReader(container, unit) {
+  const shell = container.querySelector('.sync-reader-shell');
+  const audioEl = container.querySelector('#syncReaderAudio');
+  const mainPlayBtn = container.querySelector('#syncMainPlayBtn');
+  const nowStatus = container.querySelector('#syncNowStatus');
+  const nowText = container.querySelector('#syncNowText');
+  const syncItems = [...container.querySelectorAll('[data-sync-item]')];
+  const sceneCards = [...container.querySelectorAll('[data-scene-card]')];
+  const speakerBadges = [...container.querySelectorAll('[data-speaker-badge]')];
 
-  document.getElementById('openConvBookPageBtn')?.addEventListener('click', () => {
-    openBookAtPage(conv.bookPage);
-  });
+  let lastHighlightedEl = null;
+  state.syncSliceStopAt = null;
 
-  document.getElementById('playFullDialogueBtn')?.addEventListener('click', () => {
-    playDialogueSequence(dialogue, speakers, state.dialogueRate);
-  });
+  const applyRate = (rate) => {
+    state.dialogueRate = rate;
+    try {
+      localStorage.setItem('en_review_g8_dialogue_rate_v1', String(rate));
+    } catch {
+      // ignore
+    }
+    if (audioEl) {
+      audioEl.playbackRate = rate;
+      if ('preservesPitch' in audioEl) audioEl.preservesPitch = true;
+      if ('webkitPreservesPitch' in audioEl) audioEl.webkitPreservesPitch = true;
+    }
+    container.querySelectorAll('[data-sync-speed]').forEach((b) => {
+      b.classList.toggle('active', Number(b.dataset.syncSpeed) === rate);
+    });
+  };
 
-  document.getElementById('stopDialogueBtn')?.addEventListener('click', () => {
-    stopAllPlayback();
-    document.querySelectorAll('.dialogue-line.is-active').forEach((l) => l.classList.remove('is-active'));
-  });
+  if (audioEl) {
+    applyRate(state.dialogueRate);
 
-  el.conversationContainer.querySelectorAll('[data-dialogue-speed]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const rate = Number(btn.dataset.dialogueSpeed);
-      state.dialogueRate = rate;
-      try {
-        localStorage.setItem('en_review_g8_dialogue_rate_v1', String(rate));
-      } catch {
-        // ignore
+    const highlightByTime = (t) => {
+      let activeItem = null;
+      for (const item of syncItems) {
+        const start = Number(item.dataset.start);
+        const end = Number(item.dataset.end);
+        const bar = item.querySelector('[data-line-progress]');
+        if (t >= start && t < end) {
+          activeItem = item;
+          item.classList.add('is-reading');
+          if (bar && end > start) {
+            const pct = Math.min(100, Math.max(0, ((t - start) / (end - start)) * 100));
+            bar.style.width = `${pct.toFixed(1)}%`;
+          }
+        } else {
+          item.classList.remove('is-reading');
+          if (bar) bar.style.width = '0%';
+        }
       }
-      el.conversationContainer.querySelectorAll('[data-dialogue-speed]').forEach((p) => {
-        p.classList.toggle('active', Number(p.dataset.dialogueSpeed) === rate);
+
+      const activeSceneIdx = activeItem?.dataset.sceneIdx;
+      sceneCards.forEach((card) => {
+        const sStart = Number(card.dataset.sceneStart);
+        const sEnd = Number(card.dataset.sceneEnd);
+        const isAct =
+          (activeSceneIdx !== undefined && card.dataset.sceneCard === activeSceneIdx) ||
+          (t >= sStart && t < sEnd);
+        card.classList.toggle('is-active-scene', isAct);
       });
-      const label = rate === 0.6 ? 'بطيء جداً (0.60x)' : rate === 0.75 ? 'بطيء (0.75x)' : 'عادي (1.0x)';
-      showToast(`سرعة المحادثة: ${label}`);
+
+      const activeSpeaker = activeItem?.dataset.speakerName || '';
+      speakerBadges.forEach((badge) => {
+        badge.classList.toggle('is-speaking-speaker', Boolean(activeSpeaker) && badge.dataset.speakerBadge === activeSpeaker);
+      });
+
+      return activeItem;
+    };
+
+    const updateHighlight = () => {
+      const t = audioEl.currentTime || 0;
+
+      // إيقاف تلقائي عند انتهاء تكرار جملة واحدة فقط
+      if (state.syncSliceStopAt !== null && t >= state.syncSliceStopAt) {
+        audioEl.pause();
+        state.syncSliceStopAt = null;
+      }
+
+      const activeItem = highlightByTime(t);
+
+      if (activeItem && activeItem !== lastHighlightedEl) {
+        lastHighlightedEl = activeItem;
+        if (state.autoScrollSync && !audioEl.paused) {
+          activeItem.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+
+      if (nowText) {
+        if (!audioEl.paused) {
+          nowText.textContent = activeItem
+            ? `جاري القراءة • ${formatClockSec(t)}`
+            : `جاري التشغيل • ${formatClockSec(t)}`;
+        }
+      }
+    };
+
+    const jumpAndPlay = (startSec, stopAtSec = null) => {
+      stopListening();
+      stopAllPlayback(audioEl);
+      state.syncSliceStopAt = stopAtSec;
+      audioEl.playbackRate = state.dialogueRate;
+      const targetSec = Math.max(0, Number(startSec) || 0);
+      // تفعيل التحديد فوراً لحظة الضغط حتى قبل اكتمال تحميل الصوت
+      highlightByTime(targetSec + 0.05);
+      if (nowText) nowText.textContent = `جاري التشغيل • ${formatClockSec(targetSec)}`;
+      const doSeekAndPlay = () => {
+        try {
+          audioEl.currentTime = targetSec;
+        } catch {
+          // ignore
+        }
+        audioEl.play().catch(() => {});
+        highlightByTime(targetSec + 0.05);
+      };
+      if (audioEl.readyState >= 1) {
+        doSeekAndPlay();
+      } else {
+        audioEl.addEventListener('loadedmetadata', doSeekAndPlay, { once: true });
+        audioEl.load();
+      }
+    };
+
+    audioEl.addEventListener('play', () => {
+      stopListening();
+      stopAllPlayback(audioEl);
+      audioEl.playbackRate = state.dialogueRate;
+      if (mainPlayBtn) {
+        mainPlayBtn.classList.add('is-playing');
+        mainPlayBtn.textContent = '⏸ إيقاف مؤقت';
+      }
+      if (nowStatus) nowStatus.classList.add('is-live');
+      updateHighlight();
+    });
+
+    audioEl.addEventListener('pause', () => {
+      if (mainPlayBtn) {
+        mainPlayBtn.classList.remove('is-playing');
+        mainPlayBtn.textContent = '▶ متابعة مع التحديد';
+      }
+      if (nowStatus) nowStatus.classList.remove('is-live');
+      if (nowText) nowText.textContent = `متوقف • ${formatClockSec(audioEl.currentTime)}`;
+    });
+
+    audioEl.addEventListener('ended', () => {
+      state.syncSliceStopAt = null;
+      lastHighlightedEl = null;
+      if (mainPlayBtn) {
+        mainPlayBtn.classList.remove('is-playing');
+        mainPlayBtn.textContent = '▶ إعادة التشغيل';
+      }
+      if (nowStatus) nowStatus.classList.remove('is-live');
+      if (nowText) nowText.textContent = 'انتهى التسجيل ✓';
+      syncItems.forEach((it) => {
+        it.classList.remove('is-reading');
+        const bar = it.querySelector('[data-line-progress]');
+        if (bar) bar.style.width = '0%';
+      });
+      sceneCards.forEach((c) => c.classList.remove('is-active-scene'));
+      speakerBadges.forEach((b) => b.classList.remove('is-speaking-speaker'));
+    });
+
+    audioEl.addEventListener('timeupdate', updateHighlight);
+    audioEl.addEventListener('seeked', updateHighlight);
+
+    mainPlayBtn?.addEventListener('click', () => {
+      state.syncSliceStopAt = null;
+      if (audioEl.paused) {
+        stopListening();
+        stopAllPlayback(audioEl);
+        audioEl.playbackRate = state.dialogueRate;
+        audioEl.play().catch(() => showToast('تعذر تشغيل الصوت، اضغط على زر التشغيل في المشغل.'));
+      } else {
+        audioEl.pause();
+      }
+    });
+
+    container.querySelectorAll('[data-jump-sec]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        jumpAndPlay(Number(btn.dataset.jumpSec), null);
+      });
+    });
+
+    syncItems.forEach((item) => {
+      const triggerJump = () => {
+        if (state.roleplayMode && item.classList.contains('speaker-b') && !item.classList.contains('roleplay-revealed')) {
+          item.classList.add('roleplay-revealed');
+        }
+        if (item.dataset.pickEnding) {
+          const num = Number(item.dataset.pickEnding);
+          state.pickedEndings[unit.id] = num;
+          container.querySelectorAll('[data-pick-ending]').forEach((c) => {
+            const isPicked = Number(c.dataset.pickEnding) === num;
+            c.classList.toggle('is-picked', isPicked);
+            const pill = c.querySelector('.qa-reveal-pill');
+            if (pill) pill.textContent = isPicked ? '✓ اختيارك' : '▶ استمع';
+          });
+        }
+        jumpAndPlay(Number(item.dataset.start), null);
+      };
+
+      item.addEventListener('click', (e) => {
+        if (e.target.closest('button')) return;
+        triggerJump();
+      });
+      item.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          triggerJump();
+        }
+      });
+    });
+
+    container.querySelectorAll('[data-repeat-slice]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const item = btn.closest('[data-sync-item]');
+        if (!item) return;
+        const start = Number(item.dataset.start);
+        const end = Number(item.dataset.end);
+        jumpAndPlay(start, end);
+        showToast('🔁 تكرار هذه الجملة فقط');
+      });
+    });
+
+    container.querySelectorAll('[data-mic-line]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const item = btn.closest('[data-sync-item]');
+        if (!item) return;
+        const idx = btn.dataset.micLine;
+        const slot = item.querySelector(`[data-mic-fb-slot="${idx}"]`);
+        const key = `${unit.id}_${state.convSubTab}_${idx}`;
+        startSyncLineMicPractice(key, item.dataset.en || '', slot, btn);
+      });
+    });
+  }
+
+  container.querySelectorAll('[data-sync-speed]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const rate = Number(btn.dataset.syncSpeed);
+      applyRate(rate);
+      const label = rate === 0.6 ? 'بطيء جداً (0.6x)' : rate === 0.75 ? 'بطيء (0.75x)' : 'عادي (1.0x)';
+      showToast(`سرعة الصوت: ${label}`);
     });
   });
 
-  el.conversationContainer.querySelectorAll('[data-conv-speak]').forEach((btn) => {
+  container.querySelector('#toggleArabicSyncBtn')?.addEventListener('click', (e) => {
+    state.showArabicInSync = !state.showArabicInSync;
+    shell?.classList.toggle('hide-ar', !state.showArabicInSync);
+    e.currentTarget.classList.toggle('active', state.showArabicInSync);
+    e.currentTarget.textContent = state.showArabicInSync ? '👁️ إخفاء الترجمة' : '👁️ إظهار الترجمة';
+  });
+
+  container.querySelector('#toggleAutoScrollBtn')?.addEventListener('click', (e) => {
+    state.autoScrollSync = !state.autoScrollSync;
+    e.currentTarget.classList.toggle('active', state.autoScrollSync);
+    e.currentTarget.textContent = `📍 تتبع تلقائي: ${state.autoScrollSync ? 'مفعّل' : 'متوقف'}`;
+  });
+
+  container.querySelector('#toggleRoleplayBtn')?.addEventListener('click', (e) => {
+    state.roleplayMode = !state.roleplayMode;
+    shell?.classList.toggle('roleplay-mode', state.roleplayMode);
+    if (!state.roleplayMode) {
+      container.querySelectorAll('.roleplay-revealed').forEach((n) => n.classList.remove('roleplay-revealed'));
+    }
+    e.currentTarget.classList.toggle('roleplay-on', state.roleplayMode);
+    e.currentTarget.textContent = `🎭 وضع التمثيل: ${state.roleplayMode ? 'مفعّل' : 'إيقاف'}`;
+    showToast(state.roleplayMode ? '🎭 وضع التمثيل مفعّل: انطق دور المتحدث الثاني ثم اضغط لإظهاره!' : 'تم إيقاف وضع التمثيل');
+  });
+
+  container.querySelectorAll('[data-sync-open-page]').forEach((btn) => {
+    btn.addEventListener('click', () => openBookAtPage(btn.dataset.syncOpenPage));
+  });
+
+  container.querySelectorAll('[data-lightbox-src]').forEach((imgEl) => {
+    imgEl.addEventListener('click', () => {
+      openImageLightbox(imgEl.dataset.lightboxSrc, imgEl.dataset.lightboxCaption || '');
+    });
+  });
+
+  container.querySelectorAll('[data-realtalk-speak]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const idx = Number(btn.dataset.convSpeak);
-      const rawRate = btn.dataset.convRate;
-      const rate = rawRate === 'current' ? state.dialogueRate : Number(rawRate || '1');
-      if (!dialogue[idx]) return;
       stopListening();
       stopAllPlayback();
-      const token = state.playbackToken;
-      const slot = speakers.indexOf(dialogue[idx].speaker) % 2;
-      speakDialogueLine(dialogue[idx].en, slot, rate, token, btn);
+      speakWithTTS(btn.dataset.realtalkSpeak, 0.9, btn);
     });
   });
 
-  el.conversationContainer.querySelectorAll('[data-play-conv-video]').forEach((btn) => {
+  container.querySelectorAll('[data-qa-toggle]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const video = videos[Number(btn.dataset.playConvVideo)];
+      const idx = btn.dataset.qaToggle;
+      const box = container.querySelector(`#qaAnswer_${idx}`);
+      if (!box) return;
+      const isHidden = box.classList.toggle('hidden');
+      btn.setAttribute('aria-expanded', String(!isHidden));
+      const pill = btn.querySelector('.qa-reveal-pill');
+      if (pill) pill.textContent = isHidden ? 'إظهار الإجابة' : 'إخفاء الإجابة';
+    });
+  });
+
+  container.querySelectorAll('[data-play-conv-video]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const video = unit.conversation?.videos?.[Number(btn.dataset.playConvVideo)];
       if (video) openVideoModal(video);
     });
   });
+}
+
+function renderConversationSection() {
+  const unit = getCurrentUnit();
+  if (!unit || !el.conversationContainer) return;
+
+  const hasLd = Boolean(unit.listenDiscuss);
+  const hasConv = Boolean(unit.conversation);
+  const hasRead = Boolean(unit.reading);
+
+  if (!hasLd && !hasConv && !hasRead) {
+    el.conversationContainer.innerHTML = `
+      <div class="empty-template-card">
+        <h3>هيكل الاستماع والمحادثة جاهز لـ ${escapeHtml(unit.number)}</h3>
+        <p>أضف محتوى الوحدة في <code>units_data.json</code> ليظهر هنا تلقائياً.</p>
+      </div>
+    `;
+    return;
+  }
+
+  if (state.convSubTab === 'listen_discuss' && !hasLd) state.convSubTab = 'conversation';
+  if (state.convSubTab === 'reading' && !hasRead) state.convSubTab = 'conversation';
+  if (state.convSubTab === 'conversation' && !hasConv) state.convSubTab = 'listen_discuss';
+
+  const switcherHtml = `
+    <div class="subtab-switcher" role="tablist" aria-label="أقسام الاستماع والمحادثة والقراءة">
+      <button type="button" role="tab" class="subtab-btn${state.convSubTab === 'listen_discuss' ? ' active' : ''}" data-conv-subtab="listen_discuss" aria-selected="${state.convSubTab === 'listen_discuss'}">
+        <span>🎧 1. الاستماع والمناقشة</span>
+        <span class="subtab-en ltr" dir="ltr">Listen &amp; Discuss</span>
+      </button>
+      <button type="button" role="tab" class="subtab-btn${state.convSubTab === 'conversation' ? ' active' : ''}" data-conv-subtab="conversation" aria-selected="${state.convSubTab === 'conversation'}">
+        <span>💬 6. المحادثة</span>
+        <span class="subtab-en ltr" dir="ltr">Conversation</span>
+      </button>
+      <button type="button" role="tab" class="subtab-btn${state.convSubTab === 'reading' ? ' active' : ''}" data-conv-subtab="reading" aria-selected="${state.convSubTab === 'reading'}">
+        <span>📖 8. القراءة</span>
+        <span class="subtab-en ltr" dir="ltr">Reading</span>
+      </button>
+    </div>
+  `;
+
+  let bodyHtml = '';
+  if (state.convSubTab === 'listen_discuss' && unit.listenDiscuss) {
+    bodyHtml = renderListenDiscussViewHtml(unit.listenDiscuss);
+  } else if (state.convSubTab === 'reading' && unit.reading) {
+    bodyHtml = renderReadingViewHtml(unit.reading);
+  } else if (unit.conversation) {
+    bodyHtml = renderConversationViewHtml(unit, unit.conversation);
+  }
+
+  const shellClasses = [
+    'sync-reader-shell',
+    !state.showArabicInSync ? 'hide-ar' : '',
+    state.roleplayMode && state.convSubTab === 'conversation' ? 'roleplay-mode' : ''
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  el.conversationContainer.innerHTML = `
+    ${switcherHtml}
+    <div class="${shellClasses}">
+      ${bodyHtml}
+    </div>
+  `;
+
+  el.conversationContainer.querySelectorAll('[data-conv-subtab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = btn.dataset.convSubtab;
+      if (next === state.convSubTab) return;
+      stopListening();
+      stopAllPlayback();
+      state.convSubTab = next;
+      renderConversationSection();
+    });
+  });
+
+  bindInteractiveSyncReader(el.conversationContainer, unit);
 }
 
 /* ==========================================================================
@@ -3883,6 +4793,17 @@ function bindGlobalEvents() {
       return;
     }
     testSelectedArabicVoice();
+  });
+
+  document.getElementById('closeLightboxBtn')?.addEventListener('click', closeImageLightbox);
+  document.getElementById('imageLightbox')?.addEventListener('click', (e) => {
+    if (e.target.id === 'imageLightbox') closeImageLightbox();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      const lb = document.getElementById('imageLightbox');
+      if (lb && !lb.classList.contains('hidden')) closeImageLightbox();
+    }
   });
 
   // تحميل أصوات المتصفح مسبقاً عند توفرها
