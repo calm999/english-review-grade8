@@ -4,7 +4,7 @@
  */
 
 const STORAGE_KEY = 'en_review_g8_progress_v1';
-const DATA_URL = './units_data.json?v=18';
+const DATA_URL = './units_data.json?v=19';
 
 const SpeechRecognitionAPI =
   window.SpeechRecognition || window.webkitSpeechRecognition || null;
@@ -4530,6 +4530,7 @@ async function loadAppData() {
     }
     if (data.meta?.editionBadgeAr && el.brandEditionBadge) {
       el.brandEditionBadge.textContent = data.meta.editionBadgeAr;
+      el.brandEditionBadge.classList.toggle('is-stable', data.meta.channel === 'stable');
     }
     if (data.meta?.gradeAr) el.brandGrade.textContent = data.meta.gradeAr;
     if (data.meta?.subtitleAr) el.heroSubtitle.textContent = data.meta.subtitleAr;

@@ -176,6 +176,22 @@ code {
   white-space: nowrap;
 }
 
+.beta-badge.is-stable {
+  background: var(--bg-emerald-soft);
+  color: #0E562A;
+  border: 1px solid rgba(21, 122, 61, 0.22);
+}
+
+.dev-env-ribbon {
+  background: linear-gradient(90deg, #B45309, #D97706);
+  color: #FFFFFF;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-align: center;
+  padding: 6px 12px;
+  line-height: 1.4;
+}
+
 .brand-subtitle {
   font-size: 0.76rem;
   color: var(--ink-secondary);
