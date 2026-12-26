@@ -4,7 +4,7 @@
  */
 
 const STORAGE_KEY = 'en_review_g8_progress_v1';
-const DATA_URL = './units_data.json?v=15';
+const DATA_URL = './units_data.json?v=16';
 
 const SpeechRecognitionAPI =
   window.SpeechRecognition || window.webkitSpeechRecognition || null;
@@ -3029,37 +3029,49 @@ function isSupabaseConfigured() {
   return Boolean(url && anonKey);
 }
 
+function buildSupabaseHeaders(apiKey, extra = {}) {
+  const headers = {
+    apikey: apiKey,
+    'Content-Type': 'application/json',
+    ...extra
+  };
+  // المفاتيح الجديدة (sb_publishable_...) تُرسل في apikey فقط، بينما المفاتيح القديمة (JWT) تحتاج Authorization
+  if (apiKey.startsWith('eyJ')) {
+    headers.Authorization = `Bearer ${apiKey}`;
+  }
+  return headers;
+}
+
 async function supabaseInsert(table, row) {
   const { url, anonKey } = getSupabaseConfig();
   if (!url || !anonKey) return false;
-  const res = await fetch(`${url}/rest/v1/${encodeURIComponent(table)}`, {
-    method: 'POST',
-    headers: {
-      apikey: anonKey,
-      Authorization: `Bearer ${anonKey}`,
-      'Content-Type': 'application/json',
-      Prefer: 'return=minimal'
-    },
-    body: JSON.stringify(row)
-  });
-  // 201 Created أو 409 Conflict (مثلاً إيميل مشترك مسبقاً) تُعامل بنجاح
-  return res.ok || res.status === 409;
+  try {
+    const res = await fetch(`${url}/rest/v1/${encodeURIComponent(table)}`, {
+      method: 'POST',
+      headers: buildSupabaseHeaders(anonKey, { Prefer: 'return=minimal' }),
+      body: JSON.stringify(row)
+    });
+    // 201 Created أو 409 Conflict (مثلاً إيميل مشترك مسبقاً) تُعامل بنجاح
+    return res.ok || res.status === 409;
+  } catch {
+    return false;
+  }
 }
 
 async function supabaseRpc(fnName, payload = {}) {
   const { url, anonKey } = getSupabaseConfig();
   if (!url || !anonKey) return null;
-  const res = await fetch(`${url}/rest/v1/rpc/${encodeURIComponent(fnName)}`, {
-    method: 'POST',
-    headers: {
-      apikey: anonKey,
-      Authorization: `Bearer ${anonKey}`,
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify(payload)
-  });
-  if (!res.ok) return null;
-  return res.json();
+  try {
+    const res = await fetch(`${url}/rest/v1/rpc/${encodeURIComponent(fnName)}`, {
+      method: 'POST',
+      headers: buildSupabaseHeaders(anonKey),
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) return null;
+    return res.json();
+  } catch {
+    return null;
+  }
 }
 
 async function sendPrivateToOwnerInbox(subject, fields) {
