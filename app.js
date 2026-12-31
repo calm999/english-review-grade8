@@ -4,7 +4,18 @@
  */
 
 const STORAGE_KEY = 'en_review_g8_progress_v1';
-const DATA_URL = './units_data.json?v=26';
+const DATA_URL = './units_data.json?v=28';
+const OFFLINE_CORE_CACHE = 'en-review-g8-v28';
+const OFFLINE_MEDIA_CACHE = 'en-review-g8-media-v1';
+const OFFLINE_CORE_ASSETS = [
+  './',
+  './index.html',
+  './styles.css?v=28',
+  './app.js?v=28',
+  './units_data.json?v=28',
+  './manifest.json',
+  './icon.svg'
+];
 
 /* مجموعة أيقونات SVG أحادية اللون موحّدة (بديل نظيف للرموز التعبيرية المتباينة) */
 function uiIcon(name, cls = 'ui-ico ui-ico-sm') {
@@ -38,9 +49,17 @@ function uiIcon(name, cls = 'ui-ico ui-ico-sm') {
 
 /* عزل الكلمات والعبارات الإنجليزية داخل النص العربي لمنع انقلاب النقاط وعلامات الترقيم */
 function escapeBiDiHtml(text) {
-  const escaped = escapeHtml(text || '');
-  return escaped
-    .replace(/([A-Za-z][A-Za-z0-9\s/'\-&?]{1,})/g, (m) => `<span class="ltr" dir="ltr">${m.trim()}</span>${m.endsWith(' ') ? ' ' : ''}`)
+  const raw = String(text || '');
+  return raw
+    .split(/([A-Za-z][A-Za-z0-9\s/'\-&?]*[A-Za-z0-9]|[A-Za-z]{2,})/g)
+    .map((part, idx) => {
+      if (!part) return '';
+      if (idx % 2 === 1) {
+        return `<span class="ltr" dir="ltr">${escapeHtml(part.trim())}</span>${part.endsWith(' ') ? ' ' : ''}`;
+      }
+      return escapeHtml(part);
+    })
+    .join('')
     .replace(/<\/span>([:؛.!؟])/g, '</span>\u200F$1');
 }
 
@@ -147,7 +166,19 @@ const state = {
   selectedRole: 'طالب',
   ownerBadgeTaps: 0,
   ownerBadgeTapTimer: null,
-  renderedVocabAudioUnitId: null
+  renderedVocabAudioUnitId: null,
+  quizHistoryByUnit: {},
+  quizAttemptCountByUnit: {},
+  micSessionId: 0,
+  micWatchdogTimer: null,
+  offline: {
+    supported: typeof window !== 'undefined' && 'caches' in window && /^https?:$/i.test(window.location.protocol),
+    urls: [],
+    total: 0,
+    cached: 0,
+    downloading: false,
+    abortController: null
+  }
 };
 
 // عناصر DOM الرئيسية
@@ -385,7 +416,8 @@ function escapeHtml(str) {
 function normalizeEnglish(text) {
   return String(text || '')
     .toLowerCase()
-    .replace(/[^a-z\s'-]/g, ' ')
+    .replace(/[-–—]/g, ' ')
+    .replace(/[^a-z0-9\s']/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -908,28 +940,164 @@ async function playWordAudio(vocabItem, rate = 1.0, triggerBtn = null) {
    ========================================================================== */
 
 function stopListening() {
+  state.micSessionId += 1;
+  if (state.micWatchdogTimer) {
+    clearTimeout(state.micWatchdogTimer);
+    state.micWatchdogTimer = null;
+  }
   if (state.activeRecognition) {
+    const rec = state.activeRecognition;
+    state.activeRecognition = null;
     try {
-      state.activeRecognition.abort();
+      rec.onstart = null;
+      rec.onaudiostart = null;
+      rec.onspeechstart = null;
+      rec.onresult = null;
+      rec.onerror = null;
+      rec.onend = null;
+      rec.abort();
     } catch {
       // ignore
     }
-    state.activeRecognition = null;
   }
   state.listeningWordId = null;
+  state.activeLineMicKey = null;
+}
+
+const ENGLISH_HOMOPHONE_GROUPS = [
+  ['one', 'won', '1'],
+  ['two', 'to', 'too', '2'],
+  ['four', 'for', 'fore', '4'],
+  ['eight', 'ate', '8'],
+  ['sea', 'see'],
+  ['meat', 'meet'],
+  ['steak', 'stake'],
+  ['wait', 'weight'],
+  ['flour', 'flower'],
+  ['mail', 'male'],
+  ['plain', 'plane'],
+  ['buy', 'by', 'bye'],
+  ['write', 'right'],
+  ['here', 'hear'],
+  ['know', 'no'],
+  ['new', 'knew'],
+  ['read', 'red'],
+  ['peace', 'piece'],
+  ['sail', 'sale'],
+  ['pair', 'pear'],
+  ['week', 'weak'],
+  ['hour', 'our'],
+  ['son', 'sun'],
+  ['scene', 'seen'],
+  ['role', 'roll'],
+  ['break', 'brake'],
+  ['sweet', 'suite'],
+  ['chili', 'chilly'],
+  ['berry', 'bury'],
+  ['night', 'knight'],
+  ['wear', 'where'],
+  ['whole', 'hole'],
+  ['weather', 'whether'],
+  ['fair', 'fare'],
+  ['stair', 'stare'],
+  ['tail', 'tale'],
+  ['steal', 'steel'],
+  ['blue', 'blew'],
+  ['wood', 'would'],
+  ['gym', 'jim'],
+  ['chef', 'shef', 'sheff'],
+  ['fries', 'frys'],
+  ['check', 'cheque'],
+  ['guest', 'guessed'],
+  ['main', 'mane'],
+  ['hostel', 'hostile']
+];
+
+const HOMOPHONE_LOOKUP = (() => {
+  const map = new Map();
+  for (const group of ENGLISH_HOMOPHONE_GROUPS) {
+    const set = new Set(group);
+    for (const w of group) map.set(w, set);
+  }
+  return map;
+})();
+
+function levenshteinDistance(a, b) {
+  if (a === b) return 0;
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+  const prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  const curr = new Array(b.length + 1);
+  for (let i = 1; i <= a.length; i += 1) {
+    curr[0] = i;
+    for (let j = 1; j <= b.length; j += 1) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      curr[j] = Math.min(curr[j - 1] + 1, prev[j] + 1, prev[j - 1] + cost);
+    }
+    for (let j = 0; j <= b.length; j += 1) prev[j] = curr[j];
+  }
+  return prev[b.length];
+}
+
+function isTokenEquivalent(targetToken, heardToken) {
+  if (!targetToken || !heardToken) return false;
+  if (targetToken === heardToken) return true;
+  const hGroup = HOMOPHONE_LOOKUP.get(targetToken);
+  if (hGroup && hGroup.has(heardToken)) return true;
+  // قبول اختلاف بسيط في صيغة الجمع (s/es) عند النطق المنفرد
+  if (`${targetToken}s` === heardToken || `${heardToken}s` === targetToken) return true;
+  if (`${targetToken}es` === heardToken || `${heardToken}es` === targetToken) return true;
+  // تسامح طفيف (حرف واحد) للكلمات الطويلة >= 5 أحرف لتعويض فروق التهجئة الآلية
+  if (targetToken.length >= 5 && heardToken.length >= 5 && levenshteinDistance(targetToken, heardToken) <= 1) {
+    return true;
+  }
+  return false;
+}
+
+function matchPronunciation(targetWord, alternatives) {
+  const target = normalizeEnglish(targetWord);
+  const targetCompact = target.replace(/\s+/g, '');
+  const targetParts = target.split(' ').filter(Boolean);
+
+  for (const rawAlt of alternatives) {
+    const heard = normalizeEnglish(rawAlt);
+    if (!heard) continue;
+    const heardCompact = heard.replace(/\s+/g, '');
+
+    if (heard === target || heardCompact === targetCompact) {
+      return { matched: true, matchedText: rawAlt.trim() || targetWord };
+    }
+
+    // عبارة متعددة الكلمات (مثل on vacation أو check in)
+    if (targetParts.length > 1) {
+      if (heard.includes(target) || heardCompact.includes(targetCompact)) {
+        return { matched: true, matchedText: rawAlt.trim() || targetWord };
+      }
+      const heardTokens = heard.split(' ').filter(Boolean);
+      const allFound = targetParts.every((tp) => heardTokens.some((ht) => isTokenEquivalent(tp, ht)));
+      if (allFound) {
+        return { matched: true, matchedText: rawAlt.trim() || targetWord };
+      }
+    } else {
+      // كلمة مفردة: فحص جميع الكلمات التي التقطها الميكروفون
+      const heardTokens = heard.split(' ').filter(Boolean);
+      if (heardTokens.some((ht) => isTokenEquivalent(target, ht))) {
+        return { matched: true, matchedText: rawAlt.trim() || targetWord };
+      }
+    }
+  }
+  return { matched: false, matchedText: (alternatives[0] || '').trim() };
 }
 
 function isPronunciationMatch(targetWord, alternatives) {
-  const target = normalizeEnglish(targetWord);
-  for (const alt of alternatives) {
-    const heard = normalizeEnglish(alt);
-    if (!heard) continue;
-    if (heard === target) return true;
-    // قبول الكلمة إذا جاءت ضمن جملة قصيرة قالها الطالب
-    const tokens = heard.split(' ');
-    if (tokens.includes(target)) return true;
-  }
-  return false;
+  return matchPronunciation(targetWord, alternatives).matched;
+}
+
+function updateLiveMicDom(wordId, titleText, bodyText) {
+  const titleEl = document.querySelector(`[data-mic-live-title="${CSS.escape(String(wordId))}"]`);
+  const msgEl = document.querySelector(`[data-mic-live-msg="${CSS.escape(String(wordId))}"]`);
+  if (titleEl && titleText) titleEl.textContent = titleText;
+  if (msgEl && bodyText) msgEl.textContent = bodyText;
 }
 
 function startPronunciationCheck(vocabItem) {
@@ -943,8 +1111,16 @@ function startPronunciationCheck(vocabItem) {
     return;
   }
 
-  // إذا كان يستمع لنفس الكلمة، نوقف الاستماع
+  // إذا كان يستمع لنفس الكلمة، نوقف التسجيل بلطف (ونقيّم ما التُقط إن وُجد)
   if (state.listeningWordId === vocabItem.id) {
+    if (state.activeRecognition && state.activeRecognition._hasInterimSpeech) {
+      try {
+        state.activeRecognition.stop();
+        return;
+      } catch {
+        // fallback to cancel
+      }
+    }
     stopListening();
     delete state.pronunciationFeedback[vocabItem.id];
     renderVocabList();
@@ -954,50 +1130,76 @@ function startPronunciationCheck(vocabItem) {
   stopAllPlayback();
   stopListening();
 
+  const sessionId = ++state.micSessionId;
   const recognition = new SpeechRecognitionAPI();
-  recognition.lang = 'en-US';
-  recognition.interimResults = false;
-  recognition.maxAlternatives = 5;
+  recognition.lang = state.accent === 'uk' ? 'en-GB' : 'en-US';
+  recognition.interimResults = true;
+  recognition.maxAlternatives = 6;
   recognition.continuous = false;
 
-  state.activeRecognition = recognition;
-  state.listeningWordId = vocabItem.id;
-  state.pronunciationFeedback[vocabItem.id] = {
-    status: 'listening',
-    message: `جاري الاستماع... انطق كلمة "${vocabItem.word}" بوضوح الآن.`
-  };
-  renderVocabList();
+  let settled = false;
+  let interimAlts = [];
+  let earlyStopTimer = null;
 
-  recognition.onresult = (event) => {
-    const resultList = event.results?.[0];
-    const alternatives = [];
-    if (resultList) {
-      for (let i = 0; i < resultList.length; i += 1) {
-        alternatives.push(resultList[i].transcript);
-      }
+  const clearTimers = () => {
+    if (earlyStopTimer) {
+      clearTimeout(earlyStopTimer);
+      earlyStopTimer = null;
     }
-    const topHeard = (alternatives[0] || '').trim();
-    const matched = isPronunciationMatch(vocabItem.word, alternatives);
+    if (state.micWatchdogTimer) {
+      clearTimeout(state.micWatchdogTimer);
+      state.micWatchdogTimer = null;
+    }
+  };
 
-    state.activeRecognition = null;
-    state.listeningWordId = null;
+  const finalizeWithAlternatives = (alternatives) => {
+    if (settled || sessionId !== state.micSessionId) return;
+    settled = true;
+    clearTimers();
 
-    if (matched) {
+    const cleaned = Array.from(
+      new Set(
+        (alternatives || [])
+          .map((t) => String(t || '').trim())
+          .filter(Boolean)
+      )
+    );
+
+    if (state.activeRecognition === recognition) {
+      state.activeRecognition = null;
+    }
+    if (state.listeningWordId === vocabItem.id) {
+      state.listeningWordId = null;
+    }
+
+    if (!cleaned.length) {
+      state.pronunciationFeedback[vocabItem.id] = {
+        status: 'info',
+        message: 'انتهى وقت الاستماع دون التقاط صوت واضح. تأكد من السماح للميكروفون وانطق الكلمة بعد ظهور «الميكروفون مفتوح الآن».'
+      };
+      renderVocabList();
+      return;
+    }
+
+    const result = matchPronunciation(vocabItem.word, cleaned);
+    const displayHeard = result.matchedText || cleaned[0] || vocabItem.word;
+
+    if (result.matched) {
       state.progress.pronouncedWords[vocabItem.id] = {
-        transcript: topHeard || vocabItem.word,
+        transcript: displayHeard,
         updatedAt: Date.now()
       };
       saveProgress();
       state.pronunciationFeedback[vocabItem.id] = {
         status: 'correct',
-        heard: topHeard || vocabItem.word,
+        heard: displayHeard,
         message: 'صحيح ✓ نطق واضح وممتاز! تم تسجيل الكلمة ضمن الكلمات المتقن نطقها.'
       };
       updateHomeStats();
     } else {
       state.pronunciationFeedback[vocabItem.id] = {
         status: 'mismatch',
-        heard: topHeard || '—',
+        heard: displayHeard || '—',
         message: 'قريب! قارن بين ما سمعه الميكروفون والكلمة الصحيحة، ثم ركّز على المقاطع الصوتية وحاول مجدداً.'
       };
     }
@@ -1005,19 +1207,106 @@ function startPronunciationCheck(vocabItem) {
     renderVocabList();
   };
 
+  state.activeRecognition = recognition;
+  state.listeningWordId = vocabItem.id;
+  state.pronunciationFeedback[vocabItem.id] = {
+    status: 'listening',
+    title: '🎙️ جاري فتح الميكروفون...',
+    message: `انتظر لحظة حتى يفتح الميكروفون ثم انطق كلمة "${vocabItem.word}".`
+  };
+  renderVocabList();
+
+  const markMicReady = () => {
+    if (settled || sessionId !== state.micSessionId) return;
+    const title = '🎙️ الميكروفون مفتوح الآن — تكلّم!';
+    const msg = `انطق كلمة "${vocabItem.word}" بصوت واضح الآن.`;
+    state.pronunciationFeedback[vocabItem.id] = { status: 'listening', title, message: msg };
+    updateLiveMicDom(vocabItem.id, title, msg);
+  };
+
+  recognition.onstart = markMicReady;
+  recognition.onaudiostart = markMicReady;
+
+  recognition.onspeechstart = () => {
+    if (settled || sessionId !== state.micSessionId) return;
+    const title = '🎙️ أسمع صوتك الآن...';
+    const msg = `استمر في نطق "${vocabItem.word}" بوضوح.`;
+    state.pronunciationFeedback[vocabItem.id] = { status: 'listening', title, message: msg };
+    updateLiveMicDom(vocabItem.id, title, msg);
+  };
+
+  recognition.onresult = (event) => {
+    if (settled || sessionId !== state.micSessionId) return;
+    const finalAlts = [];
+    const currentInterim = [];
+    let hasFinal = false;
+
+    for (let i = 0; i < (event.results?.length || 0); i += 1) {
+      const resList = event.results[i];
+      if (!resList) continue;
+      for (let j = 0; j < resList.length; j += 1) {
+        const transcript = (resList[j]?.transcript || '').trim();
+        if (!transcript) continue;
+        if (resList.isFinal) {
+          hasFinal = true;
+          finalAlts.push(transcript);
+        } else {
+          currentInterim.push(transcript);
+        }
+      }
+    }
+
+    if (currentInterim.length) {
+      interimAlts = [...currentInterim, ...interimAlts].slice(0, 12);
+      recognition._hasInterimSpeech = true;
+      const preview = currentInterim[0];
+      const title = '🎙️ جاري التقاط النطق...';
+      const msg = `أسمعك: "${preview}"`;
+      state.pronunciationFeedback[vocabItem.id] = { status: 'listening', title, message: msg };
+      updateLiveMicDom(vocabItem.id, title, msg);
+    }
+
+    if (hasFinal && finalAlts.length) {
+      finalizeWithAlternatives([...finalAlts, ...interimAlts]);
+      return;
+    }
+
+    // إذا تطابق النطق الفوري مبكراً مع الكلمة المستهدفة، ننهي التسجيل بلطف بعد مهلة قصيرة لسرعة الاستجابة
+    if (currentInterim.length && matchPronunciation(vocabItem.word, currentInterim).matched && !earlyStopTimer) {
+      earlyStopTimer = setTimeout(() => {
+        if (!settled && sessionId === state.micSessionId) {
+          try {
+            recognition.stop();
+          } catch {
+            finalizeWithAlternatives(interimAlts);
+          }
+        }
+      }, 550);
+    }
+  };
+
   recognition.onerror = (event) => {
-    state.activeRecognition = null;
-    state.listeningWordId = null;
+    if (settled || sessionId !== state.micSessionId) return;
+    // إذا كان الميكروفون التقط نطقاً فورياً قبل حدوث no-speech أو aborted، نقيّمه بدلاً من إهداره
+    if ((event.error === 'no-speech' || event.error === 'aborted') && interimAlts.length) {
+      finalizeWithAlternatives(interimAlts);
+      return;
+    }
+
+    settled = true;
+    clearTimers();
+    if (state.activeRecognition === recognition) state.activeRecognition = null;
+    if (state.listeningWordId === vocabItem.id) state.listeningWordId = null;
 
     let msg = 'حدث خطأ أثناء الاستماع. حاول مرة أخرى.';
     if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
       msg = 'تم رفض إذن الميكروفون. يرجى السماح بالوصول للميكروفون من إعدادات المتصفح ثم المحاولة مجدداً.';
     } else if (event.error === 'no-speech') {
-      msg = 'لم يتم التقاط صوت واضح. اقترب من الميكروفون وانطق الكلمة بوضوح.';
+      msg = 'لم يتم التقاط صوت واضح. انتظر ظهور «الميكروفون مفتوح الآن» ثم اقترب من الميكروفون وانطق الكلمة بوضوح.';
     } else if (event.error === 'audio-capture') {
-      msg = 'لم يتم العثور على ميكروفون متصل بهذا الجهاز.';
+      msg = 'لم يتم العثور على ميكروفون متصل أو أن تطبيقاً آخر يستخدم الميكروفون حالياً.';
     } else if (event.error === 'network') {
-      msg = 'يتطلب التعرف على الصوت اتصالاً مستقراً بالإنترنت في هذا المتصفح.';
+      msg = 'يتطلب التعرف على النطق بالميكروفون اتصالاً مستقراً بالإنترنت في هذا المتصفح.';
     }
 
     state.pronunciationFeedback[vocabItem.id] = {
@@ -1028,24 +1317,43 @@ function startPronunciationCheck(vocabItem) {
   };
 
   recognition.onend = () => {
-    if (state.listeningWordId === vocabItem.id) {
-      state.activeRecognition = null;
-      state.listeningWordId = null;
-      if (state.pronunciationFeedback[vocabItem.id]?.status === 'listening') {
-        state.pronunciationFeedback[vocabItem.id] = {
-          status: 'info',
-          message: 'انتهى وقت الاستماع دون التقاط الكلمة. اضغط "جرّب نطقها" للمحاولة مجدداً.'
-        };
-      }
-      renderVocabList();
+    if (settled || sessionId !== state.micSessionId) return;
+    // إن انتهت الجلسة بعد التقاط كلام فوري بدون نتيجة نهائية، نقيّم ما التُقط مباشرة
+    if (interimAlts.length) {
+      finalizeWithAlternatives(interimAlts);
+      return;
     }
+    settled = true;
+    clearTimers();
+    if (state.activeRecognition === recognition) state.activeRecognition = null;
+    if (state.listeningWordId === vocabItem.id) state.listeningWordId = null;
+    if (state.pronunciationFeedback[vocabItem.id]?.status === 'listening') {
+      state.pronunciationFeedback[vocabItem.id] = {
+        status: 'info',
+        message: 'انتهى وقت الاستماع دون التقاط الكلمة. اضغط "جرّب نطقها" وتحدث بعد ظهور «الميكروفون مفتوح الآن».'
+      };
+    }
+    renderVocabList();
   };
+
+  // مؤقت أمان لإنهاء الجلسة بلطف (stop وليس abort) حتى لا يضيع الصوت الملتقط
+  state.micWatchdogTimer = setTimeout(() => {
+    if (!settled && sessionId === state.micSessionId) {
+      try {
+        recognition.stop();
+      } catch {
+        finalizeWithAlternatives(interimAlts);
+      }
+    }
+  }, 9000);
 
   try {
     recognition.start();
   } catch {
-    state.activeRecognition = null;
-    state.listeningWordId = null;
+    settled = true;
+    clearTimers();
+    if (state.activeRecognition === recognition) state.activeRecognition = null;
+    if (state.listeningWordId === vocabItem.id) state.listeningWordId = null;
     state.pronunciationFeedback[vocabItem.id] = {
       status: 'info',
       message: 'تعذر تشغيل الميكروفون الآن. أعد المحاولة بعد لحظة.'
@@ -1289,7 +1597,8 @@ function openUnit(unitId, tab = 'conversation') {
   if (el.tabCountExtras) {
     el.tabCountExtras.textContent = String(countUnitExtraResources(unit));
   }
-  el.tabCountQuiz.textContent = String((unit.quiz || []).length);
+  const hasQuizPool = (unit.quiz || []).length > 0 || (unit.vocabulary || []).length >= 4;
+  el.tabCountQuiz.textContent = String(hasQuizPool ? 8 : 0);
 
   if (!SpeechRecognitionAPI) {
     el.speechUnsupportedBanner.classList.remove('hidden');
@@ -1442,8 +1751,8 @@ function renderVocabList() {
         if (fb.status === 'listening') {
           feedbackHtml = `
             <div class="pronunciation-feedback listening" role="status">
-              <div class="feedback-header"><span>🎙️ جاري الاستماع...</span></div>
-              <div>${escapeHtml(fb.message)}</div>
+              <div class="feedback-header"><span data-mic-live-title="${item.id}">${escapeHtml(fb.title || '🎙️ جاري الاستماع...')}</span></div>
+              <div data-mic-live-msg="${item.id}">${escapeHtml(fb.message)}</div>
             </div>
           `;
         } else if (fb.status === 'correct') {
@@ -2184,8 +2493,15 @@ function startSyncLineMicPractice(lineKey, targetText, feedbackContainerEl, micB
     return;
   }
   if (state.activeLineMicKey === lineKey) {
+    if (state.activeRecognition && state.activeRecognition._hasInterimSpeech) {
+      try {
+        state.activeRecognition.stop();
+        return;
+      } catch {
+        // fallback to cancel
+      }
+    }
     stopListening();
-    state.activeLineMicKey = null;
     if (micBtnEl) micBtnEl.classList.remove('is-active-tool');
     if (feedbackContainerEl) feedbackContainerEl.innerHTML = '';
     return;
@@ -2194,31 +2510,57 @@ function startSyncLineMicPractice(lineKey, targetText, feedbackContainerEl, micB
   stopListening();
   stopAllPlayback();
 
+  const sessionId = ++state.micSessionId;
   const recognition = new SpeechRecognitionAPI();
   recognition.lang = state.accent === 'uk' ? 'en-GB' : 'en-US';
-  recognition.interimResults = false;
-  recognition.maxAlternatives = 3;
+  recognition.interimResults = true;
+  recognition.maxAlternatives = 5;
   recognition.continuous = false;
 
-  state.activeRecognition = recognition;
-  state.activeLineMicKey = lineKey;
-  if (micBtnEl) micBtnEl.classList.add('is-active-tool');
-  if (feedbackContainerEl) {
-    feedbackContainerEl.innerHTML = `<div class="sync-line-mic-feedback listening">🎙️ جاري الاستماع... اقرأ الجملة بصوت واضح الآن.</div>`;
-  }
+  let settled = false;
+  let interimAlts = [];
 
-  recognition.onresult = (event) => {
-    const alts = [];
-    const list = event.results?.[0];
-    if (list) {
-      for (let i = 0; i < list.length; i += 1) alts.push(list[i].transcript);
+  const clearWatchdog = () => {
+    if (state.micWatchdogTimer) {
+      clearTimeout(state.micWatchdogTimer);
+      state.micWatchdogTimer = null;
     }
-    const bestHeard = (alts[0] || '').trim();
-    const bestScore = Math.max(0, ...alts.map((a) => scoreSentenceMatch(targetText, a)));
+  };
 
-    state.activeRecognition = null;
-    state.activeLineMicKey = null;
+  const finalizeLineMic = (alts) => {
+    if (settled || sessionId !== state.micSessionId) return;
+    settled = true;
+    clearWatchdog();
+
+    const cleaned = Array.from(
+      new Set(
+        (alts || [])
+          .map((t) => String(t || '').trim())
+          .filter(Boolean)
+      )
+    );
+
+    if (state.activeRecognition === recognition) state.activeRecognition = null;
+    if (state.activeLineMicKey === lineKey) state.activeLineMicKey = null;
     if (micBtnEl) micBtnEl.classList.remove('is-active-tool');
+
+    if (!cleaned.length) {
+      if (feedbackContainerEl) {
+        feedbackContainerEl.innerHTML = `<div class="sync-line-mic-feedback mismatch">لم يُلتقط صوت واضح. انتظر ظهور «الميكروفون مفتوح الآن» ثم اقرأ الجملة بصوت واضح.</div>`;
+      }
+      return;
+    }
+
+    let bestHeard = cleaned[0];
+    let bestScore = -1;
+    for (const a of cleaned) {
+      const sc = scoreSentenceMatch(targetText, a);
+      if (sc > bestScore) {
+        bestScore = sc;
+        bestHeard = a;
+      }
+    }
+    bestScore = Math.max(0, bestScore);
 
     if (feedbackContainerEl) {
       if (bestScore >= 65) {
@@ -2230,22 +2572,91 @@ function startSyncLineMicPractice(lineKey, targetText, feedbackContainerEl, micB
       } else {
         feedbackContainerEl.innerHTML = `
           <div class="sync-line-mic-feedback mismatch">
-            محاولة جيدة (${bestScore}%) — ما سمعه الميكروفون: <span class="ltr" dir="ltr">"${escapeHtml(bestHeard || '—')}"</span>. اضغط 🔁 للاستماع ثم حاول مجدداً!
+            محاولة جيدة (${bestScore}%) — ما سمعه الميكروفون: <span class="ltr" dir="ltr">"${escapeHtml(bestHeard || '—')}"</span>. اضغط على زر الاستماع ثم حاول مجدداً!
           </div>
         `;
       }
     }
   };
 
+  state.activeRecognition = recognition;
+  state.activeLineMicKey = lineKey;
+  if (micBtnEl) micBtnEl.classList.add('is-active-tool');
+  if (feedbackContainerEl) {
+    feedbackContainerEl.innerHTML = `<div class="sync-line-mic-feedback listening">🎙️ جاري فتح الميكروفون... انتظر لحظة.</div>`;
+  }
+
+  const markLineMicReady = () => {
+    if (settled || sessionId !== state.micSessionId) return;
+    if (feedbackContainerEl) {
+      feedbackContainerEl.innerHTML = `<div class="sync-line-mic-feedback listening">🎙️ الميكروفون مفتوح الآن — اقرأ الجملة بصوت واضح!</div>`;
+    }
+  };
+
+  recognition.onstart = markLineMicReady;
+  recognition.onaudiostart = markLineMicReady;
+
+  recognition.onspeechstart = () => {
+    if (settled || sessionId !== state.micSessionId) return;
+    if (feedbackContainerEl) {
+      feedbackContainerEl.innerHTML = `<div class="sync-line-mic-feedback listening">🎙️ أسمع صوتك الآن... أكمل قراءة الجملة.</div>`;
+    }
+  };
+
+  recognition.onresult = (event) => {
+    if (settled || sessionId !== state.micSessionId) return;
+    const finalAlts = [];
+    const currentInterim = [];
+    let hasFinal = false;
+
+    for (let i = 0; i < (event.results?.length || 0); i += 1) {
+      const list = event.results[i];
+      if (!list) continue;
+      for (let j = 0; j < list.length; j += 1) {
+        const t = (list[j]?.transcript || '').trim();
+        if (!t) continue;
+        if (list.isFinal) {
+          hasFinal = true;
+          finalAlts.push(t);
+        } else {
+          currentInterim.push(t);
+        }
+      }
+    }
+
+    if (currentInterim.length) {
+      interimAlts = [...currentInterim, ...interimAlts].slice(0, 12);
+      recognition._hasInterimSpeech = true;
+      if (feedbackContainerEl) {
+        feedbackContainerEl.innerHTML = `<div class="sync-line-mic-feedback listening">🎙️ أسمعك: <span class="ltr" dir="ltr">"${escapeHtml(currentInterim[0])}"</span></div>`;
+      }
+    }
+
+    if (hasFinal && finalAlts.length) {
+      finalizeLineMic([...finalAlts, ...interimAlts]);
+    }
+  };
+
   recognition.onerror = (event) => {
-    state.activeRecognition = null;
-    state.activeLineMicKey = null;
+    if (settled || sessionId !== state.micSessionId) return;
+    if ((event.error === 'no-speech' || event.error === 'aborted') && interimAlts.length) {
+      finalizeLineMic(interimAlts);
+      return;
+    }
+
+    settled = true;
+    clearWatchdog();
+    if (state.activeRecognition === recognition) state.activeRecognition = null;
+    if (state.activeLineMicKey === lineKey) state.activeLineMicKey = null;
     if (micBtnEl) micBtnEl.classList.remove('is-active-tool');
+
     let msg = 'تعذر التقاط الصوت. حاول مرة أخرى.';
     if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
       msg = 'تم رفض إذن الميكروفون. فعّل الإذن من إعدادات المتصفح.';
     } else if (event.error === 'no-speech') {
-      msg = 'لم يُسمع صوت واضح. اقترب من الميكروفون وجرّب مجدداً.';
+      msg = 'لم يُسمع صوت واضح. انتظر ظهور «الميكروفون مفتوح الآن» وجرّب مجدداً.';
+    } else if (event.error === 'network') {
+      msg = 'يتطلب التعرف على النطق اتصالاً بالإنترنت في هذا المتصفح.';
     }
     if (feedbackContainerEl) {
       feedbackContainerEl.innerHTML = `<div class="sync-line-mic-feedback mismatch">${escapeHtml(msg)}</div>`;
@@ -2253,18 +2664,38 @@ function startSyncLineMicPractice(lineKey, targetText, feedbackContainerEl, micB
   };
 
   recognition.onend = () => {
-    if (state.activeLineMicKey === lineKey) {
-      state.activeRecognition = null;
-      state.activeLineMicKey = null;
-      if (micBtnEl) micBtnEl.classList.remove('is-active-tool');
+    if (settled || sessionId !== state.micSessionId) return;
+    if (interimAlts.length) {
+      finalizeLineMic(interimAlts);
+      return;
+    }
+    settled = true;
+    clearWatchdog();
+    if (state.activeRecognition === recognition) state.activeRecognition = null;
+    if (state.activeLineMicKey === lineKey) state.activeLineMicKey = null;
+    if (micBtnEl) micBtnEl.classList.remove('is-active-tool');
+    if (feedbackContainerEl) {
+      feedbackContainerEl.innerHTML = `<div class="sync-line-mic-feedback mismatch">انتهى وقت الاستماع دون التقاط صوت واضح. اضغط الميكروفون وحاول مجدداً.</div>`;
     }
   };
+
+  state.micWatchdogTimer = setTimeout(() => {
+    if (!settled && sessionId === state.micSessionId) {
+      try {
+        recognition.stop();
+      } catch {
+        finalizeLineMic(interimAlts);
+      }
+    }
+  }, 12000);
 
   try {
     recognition.start();
   } catch {
-    state.activeRecognition = null;
-    state.activeLineMicKey = null;
+    settled = true;
+    clearWatchdog();
+    if (state.activeRecognition === recognition) state.activeRecognition = null;
+    if (state.activeLineMicKey === lineKey) state.activeLineMicKey = null;
     if (micBtnEl) micBtnEl.classList.remove('is-active-tool');
   }
 }
@@ -3938,10 +4369,343 @@ function shuffleArray(items) {
   return arr;
 }
 
+const DYNAMIC_QUIZ_SIZE = 8;
+
+function shuffleMcqOptions(q) {
+  const opts = Array.isArray(q.options) ? q.options : [];
+  if (opts.length < 2) return { ...q };
+  const tagged = opts.map((text, idx) => ({ text, isCorrect: idx === q.correctIndex }));
+  const shuffled = shuffleArray(tagged);
+  return {
+    ...q,
+    options: shuffled.map((o) => o.text),
+    correctIndex: shuffled.findIndex((o) => o.isCorrect)
+  };
+}
+
+function pickPrioritizingUnseen(items, count, getKey, recentSet) {
+  if (!items.length || count <= 0) return [];
+  const fresh = shuffleArray(items.filter((x) => !recentSet.has(getKey(x))));
+  const seen = shuffleArray(items.filter((x) => recentSet.has(getKey(x))));
+  return [...fresh, ...seen].slice(0, count);
+}
+
+function generateWrongSyllables(trueSyllables) {
+  const raw = String(trueSyllables || '').trim();
+  const clean = raw.replace(/-/g, '');
+  if (!raw.includes('-') || clean.length < 4) return [];
+
+  const parts = raw.split('-').filter(Boolean);
+  const splitIndices = [];
+  let acc = 0;
+  for (let i = 0; i < parts.length - 1; i += 1) {
+    acc += parts[i].length;
+    splitIndices.push(acc);
+  }
+
+  const formatWithSplits = (indices) => {
+    const uniq = Array.from(new Set(indices))
+      .filter((n) => n >= 1 && n < clean.length)
+      .sort((a, b) => a - b);
+    if (!uniq.length) return '';
+    let out = '';
+    let prev = 0;
+    for (const pos of uniq) {
+      out += clean.slice(prev, pos) + '-';
+      prev = pos;
+    }
+    out += clean.slice(prev);
+    return out;
+  };
+
+  const candidates = new Set();
+  const tryAdd = (s) => {
+    if (s && s.toLowerCase() !== raw.toLowerCase() && s.includes('-')) {
+      candidates.add(s);
+    }
+  };
+
+  // 1) إزاحة أحد الفواصل بمقدار حرف يميناً أو يساراً
+  for (let i = 0; i < splitIndices.length; i += 1) {
+    for (const delta of [-1, 1]) {
+      const shifted = [...splitIndices];
+      shifted[i] += delta;
+      tryAdd(formatWithSplits(shifted));
+    }
+  }
+
+  // 2) دمج مقطعين متجاورين أو إضافة فاصل مختلف
+  if (splitIndices.length >= 2) {
+    for (let i = 0; i < splitIndices.length; i += 1) {
+      const removed = splitIndices.filter((_, idx) => idx !== i);
+      tryAdd(formatWithSplits(removed));
+    }
+  }
+  for (let p = 1; p < clean.length; p += 1) {
+    if (!splitIndices.includes(p)) {
+      tryAdd(formatWithSplits([...splitIndices, p]));
+    }
+  }
+  // 3) تقسيم ثنائي عشوائي احتياطي عند الحاجة
+  for (let p = 2; p < clean.length - 1; p += 1) {
+    tryAdd(formatWithSplits([p]));
+  }
+
+  return shuffleArray(Array.from(candidates)).slice(0, 3);
+}
+
+function buildContextBlankQuestion(vocabItem, unitVocab, attemptId) {
+  const word = String(vocabItem.word || '').trim();
+  const exEn = String(vocabItem.exampleEn || '').trim();
+  if (!word || !exEn) return null;
+
+  const escWord = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const rx = new RegExp(`(?<![A-Za-z])${escWord}(?![A-Za-z])`, 'i');
+  if (!rx.test(exEn)) return null;
+
+  const blanked = exEn.replace(rx, '______');
+  const samePos = unitVocab.filter(
+    (v) => v.id !== vocabItem.id && v.pos === vocabItem.pos && v.word.toLowerCase() !== word.toLowerCase()
+  );
+  const otherPos = unitVocab.filter(
+    (v) => v.id !== vocabItem.id && v.pos !== vocabItem.pos && v.word.toLowerCase() !== word.toLowerCase()
+  );
+
+  const distractorPool = [...shuffleArray(samePos), ...shuffleArray(otherPos)];
+  const distractors = [];
+  const usedLower = new Set([word.toLowerCase()]);
+  for (const d of distractorPool) {
+    const w = String(d.word || '').trim();
+    if (!w || usedLower.has(w.toLowerCase())) continue;
+    usedLower.add(w.toLowerCase());
+    distractors.push(w);
+    if (distractors.length === 3) break;
+  }
+  if (distractors.length < 3) return null;
+
+  return shuffleMcqOptions({
+    id: `dyn-ctx-${vocabItem.id}-${attemptId}`,
+    sig: `ctx:${vocabItem.id}`,
+    type: 'mcq',
+    category: 'vocabulary',
+    questionAr: 'أكمل الجملة التالية بالكلمة الصحيحة من مفردات الوحدة:',
+    promptEn: blanked,
+    contextHintAr: vocabItem.exampleAr || '',
+    options: [word, ...distractors],
+    correctIndex: 0,
+    explanationAr: `الكلمة الصحيحة هي "${word}" وتعني (${vocabItem.arabic}).`
+  });
+}
+
+function buildDynamicUnitQuiz(unit) {
+  const uid = unit.id;
+  const vocab = Array.isArray(unit.vocabulary) ? unit.vocabulary : [];
+  const curated = Array.isArray(unit.quiz) ? unit.quiz : [];
+
+  const attemptNum = (state.quizAttemptCountByUnit[uid] || 0) + 1;
+  state.quizAttemptCountByUnit[uid] = attemptNum;
+
+  const historyArr = state.quizHistoryByUnit[uid] || [];
+  const recentSet = new Set(historyArr);
+  const usedVocabIds = new Set();
+  const pickedSigs = [];
+  const coreQuestions = [];
+
+  // 1) سؤال معنى كلمة (إنجليزي ← عربي)
+  const enToArPick = pickPrioritizingUnseen(
+    vocab.filter((v) => v.word && v.arabic),
+    1,
+    (v) => `v-en:${v.id}`,
+    recentSet
+  )[0];
+  if (enToArPick) {
+    const distractors = [];
+    const seenAr = new Set([enToArPick.arabic.trim()]);
+    for (const other of shuffleArray(vocab.filter((v) => v.id !== enToArPick.id))) {
+      const ar = (other.arabic || '').trim();
+      if (!ar || seenAr.has(ar)) continue;
+      seenAr.add(ar);
+      distractors.push(ar);
+      if (distractors.length === 3) break;
+    }
+    if (distractors.length === 3) {
+      usedVocabIds.add(enToArPick.id);
+      const sig = `v-en:${enToArPick.id}`;
+      pickedSigs.push(sig);
+      coreQuestions.push(
+        shuffleMcqOptions({
+          id: `dyn-ven-${enToArPick.id}-${attemptNum}`,
+          sig,
+          type: 'mcq',
+          category: 'vocabulary',
+          questionAr: `ما معنى كلمة "${enToArPick.word}"؟`,
+          promptEn: enToArPick.word,
+          options: [enToArPick.arabic, ...distractors],
+          correctIndex: 0,
+          explanationAr: `كلمة "${enToArPick.word}" تعني: ${enToArPick.arabic}.`
+        })
+      );
+    }
+  }
+
+  // 2) سؤال عكسي (عربي ← إنجليزي)
+  const arToEnPick = pickPrioritizingUnseen(
+    vocab.filter((v) => v.word && v.arabic && !usedVocabIds.has(v.id)),
+    1,
+    (v) => `v-ar:${v.id}`,
+    recentSet
+  )[0];
+  if (arToEnPick) {
+    const distractors = [];
+    const seenEn = new Set([arToEnPick.word.trim().toLowerCase()]);
+    for (const other of shuffleArray(vocab.filter((v) => v.id !== arToEnPick.id))) {
+      const en = (other.word || '').trim();
+      if (!en || seenEn.has(en.toLowerCase())) continue;
+      seenEn.add(en.toLowerCase());
+      distractors.push(en);
+      if (distractors.length === 3) break;
+    }
+    if (distractors.length === 3) {
+      usedVocabIds.add(arToEnPick.id);
+      const sig = `v-ar:${arToEnPick.id}`;
+      pickedSigs.push(sig);
+      coreQuestions.push(
+        shuffleMcqOptions({
+          id: `dyn-var-${arToEnPick.id}-${attemptNum}`,
+          sig,
+          type: 'mcq',
+          category: 'vocabulary',
+          questionAr: `اختر الكلمة الإنجليزية التي تعني «${arToEnPick.arabic}»:`,
+          options: [arToEnPick.word, ...distractors],
+          correctIndex: 0,
+          explanationAr: `المعنى «${arToEnPick.arabic}» يقابله بالإنجليزية "${arToEnPick.word}".`
+        })
+      );
+    }
+  }
+
+  // 3) سؤال إكمال جملة من سياق الأمثلة
+  const ctxPool = vocab.filter((v) => !usedVocabIds.has(v.id) && v.exampleEn && v.word);
+  const ctxOrdered = pickPrioritizingUnseen(ctxPool, ctxPool.length, (v) => `ctx:${v.id}`, recentSet);
+  for (const cand of ctxOrdered) {
+    const ctxQ = buildContextBlankQuestion(cand, vocab, attemptNum);
+    if (ctxQ) {
+      usedVocabIds.add(cand.id);
+      pickedSigs.push(ctxQ.sig);
+      coreQuestions.push(ctxQ);
+      break;
+    }
+  }
+
+  // 4) سؤال تقسيم المقاطع الصوتية (Syllables)
+  const sylPool = vocab.filter(
+    (v) => !usedVocabIds.has(v.id) && v.syllables && v.syllables.includes('-') && !v.word.includes(' ')
+  );
+  const sylOrdered = pickPrioritizingUnseen(sylPool, sylPool.length, (v) => `syl:${v.id}`, recentSet);
+  for (const cand of sylOrdered) {
+    const wrongs = generateWrongSyllables(cand.syllables);
+    if (wrongs.length === 3) {
+      usedVocabIds.add(cand.id);
+      const sig = `syl:${cand.id}`;
+      pickedSigs.push(sig);
+      coreQuestions.push(
+        shuffleMcqOptions({
+          id: `dyn-syl-${cand.id}-${attemptNum}`,
+          sig,
+          type: 'mcq',
+          category: 'syllables',
+          questionAr: `ما التقسيم الصحيح للمقاطع الصوتية لكلمة "${cand.word}"؟`,
+          promptEn: cand.word,
+          options: [cand.syllables, ...wrongs],
+          correctIndex: 0,
+          explanationAr: `تُقسّم كلمة "${cand.word}" صوتياً إلى: ${cand.syllables}.`
+        })
+      );
+      break;
+    }
+  }
+
+  // 5) 3 أسئلة قواعد متجددة من بنك قواعد الوحدة مع خلط الخيارات
+  const grammarBank = curated.filter((q) => q.type !== 'matching' && q.category === 'grammar');
+  const pickedGrammar = pickPrioritizingUnseen(
+    grammarBank,
+    3,
+    (q) => `g:${q.id || q.promptEn}`,
+    recentSet
+  );
+  for (const gq of pickedGrammar) {
+    const sig = `g:${gq.id || gq.promptEn}`;
+    pickedSigs.push(sig);
+    coreQuestions.push(shuffleMcqOptions({ ...gq, id: `${gq.id || 'g'}-${attemptNum}`, sig }));
+  }
+
+  // استكمال العدد حتى 7 أسئلة MCQ إذا كان أحد التصنيفات أقل من المتوقع
+  if (coreQuestions.length < DYNAMIC_QUIZ_SIZE - 1) {
+    const fallbackCurated = curated.filter(
+      (q) => q.type !== 'matching' && !pickedSigs.includes(`g:${q.id || q.promptEn}`)
+    );
+    for (const fq of shuffleArray(fallbackCurated)) {
+      if (coreQuestions.length >= DYNAMIC_QUIZ_SIZE - 1) break;
+      coreQuestions.push(shuffleMcqOptions({ ...fq, id: `${fq.id || 'fb'}-${attemptNum}` }));
+    }
+  }
+
+  // خلط ترتيب الأسئلة الـ 7 الأولى حتى لا يتكرر نفس الترتيب
+  const finalQuestions = shuffleArray(coreQuestions);
+
+  // 6) سؤال توصيل سريع متجدد من 4 كلمات مختلفة لم تُختبر في الأسئلة السابقة
+  const matchCandidates = pickPrioritizingUnseen(
+    vocab.filter((v) => v.word && v.arabic && !usedVocabIds.has(v.id)),
+    vocab.length,
+    (v) => `m:${v.id}`,
+    recentSet
+  );
+  const matchPairs = [];
+  const usedMatchAr = new Set();
+  const usedMatchEn = new Set();
+  for (const item of [...matchCandidates, ...shuffleArray(vocab)]) {
+    const en = (item.word || '').trim();
+    const ar = (item.arabic || '').trim();
+    if (!en || !ar || usedMatchEn.has(en.toLowerCase()) || usedMatchAr.has(ar)) continue;
+    usedMatchEn.add(en.toLowerCase());
+    usedMatchAr.add(ar);
+    matchPairs.push({ en, ar });
+    pickedSigs.push(`m:${item.id}`);
+    if (matchPairs.length === 4) break;
+  }
+
+  if (matchPairs.length === 4) {
+    finalQuestions.push({
+      id: `dyn-match-${uid}-${attemptNum}`,
+      type: 'matching',
+      category: 'vocabulary',
+      questionAr: 'وصّل كل كلمة إنجليزية بمعناها الصحيح بالعربية:',
+      pairs: matchPairs,
+      explanationAr: 'أحسنت! تم توصيل كلمات هذه المجموعة بنجاح.'
+    });
+  } else {
+    const fallbackMatch = curated.find((q) => q.type === 'matching');
+    if (fallbackMatch) {
+      finalQuestions.push({ ...fallbackMatch, id: `match-${uid}-${attemptNum}` });
+    }
+  }
+
+  // حفظ آخر 20 توقيعاً لتجنب تكرار نفس الأسئلة في المحاولات المتتالية
+  const nextHistory = [...historyArr, ...pickedSigs].slice(-20);
+  state.quizHistoryByUnit[uid] = nextHistory;
+
+  return {
+    attemptNumber: attemptNum,
+    questions: finalQuestions
+  };
+}
+
 function initQuizState(unit) {
+  const generated = buildDynamicUnitQuiz(unit);
   state.quizState = {
     unitId: unit.id,
-    questions: unit.quiz || [],
+    attemptNumber: generated.attemptNumber,
+    questions: generated.questions,
     currentIndex: 0,
     score: 0,
     answered: false,
@@ -3963,9 +4727,9 @@ function getCategoryLabel(category) {
 function renderQuizSection() {
   const unit = getCurrentUnit();
   if (!unit) return;
-  const questions = unit.quiz || [];
+  const hasPool = (unit.quiz || []).length > 0 || (unit.vocabulary || []).length >= 4;
 
-  if (!questions.length) {
+  if (!hasPool) {
     el.quizContainer.innerHTML = `
       <div class="empty-template-card">
         <h3>هيكل الاختبار جاهز لـ ${escapeHtml(unit.number)}</h3>
@@ -3984,7 +4748,7 @@ function renderQuizSection() {
   if (qs.finished) {
     const total = qs.questions.length;
     const percent = Math.round((qs.score / total) * 100);
-    let praise = 'محاولة جيدة! راجع الكلمات والقواعد ثم أعد الاختبار لرفع درجتك.';
+    let praise = 'محاولة جيدة! راجع الكلمات والقواعد ثم جرّب نموذجاً جديداً لرفع درجتك.';
     if (percent >= 90) praise = 'ممتاز جداً! إتقان رائع لمفردات وقواعد هذه الوحدة.';
     else if (percent >= 70) praise = 'عمل رائع! مستواك متقدم جداً في هذه الوحدة.';
 
@@ -3994,10 +4758,10 @@ function renderQuizSection() {
           <span class="score-percent">${percent}%</span>
           <span class="score-fraction">${qs.score} / ${total}</span>
         </div>
-        <h2>انتهى الاختبار السريع!</h2>
+        <h2>انتهى الاختبار السريع! (نموذج #${qs.attemptNumber})</h2>
         <p>${praise}</p>
         <div class="feedback-actions" style="justify-content: center;">
-          <button type="button" class="btn btn-primary" id="retakeQuizBtn">إعادة الاختبار</button>
+          <button type="button" class="btn btn-primary" id="retakeQuizBtn">اختبار جديد بأسئلة مختلفة</button>
           <button type="button" class="btn btn-outline" id="backToVocabBtn">مراجعة المفردات</button>
         </div>
       </div>
@@ -4024,6 +4788,7 @@ function renderQuizSection() {
 }
 
 function renderMcqQuestion(q, qs, progressPercent) {
+  const unit = getCurrentUnit();
   const isLast = qs.currentIndex === qs.questions.length - 1;
   const optionsHtml = (q.options || [])
     .map((opt, idx) => {
@@ -4038,7 +4803,7 @@ function renderMcqQuestion(q, qs, progressPercent) {
           badge = '<span>✕</span>';
         }
       }
-      const isLatin = /^[A-Za-z0-9\s\-']+$/.test(opt);
+      const isLatin = /^[A-Za-z0-9\s\-'.?!,]+$/.test(opt);
       return `
         <button
           type="button"
@@ -4059,8 +4824,17 @@ function renderMcqQuestion(q, qs, progressPercent) {
   el.quizContainer.innerHTML = `
     <div class="quiz-card">
       <div class="quiz-top-bar">
-        <span>السؤال ${qs.currentIndex + 1} من ${qs.questions.length}</span>
-        <span class="quiz-category-pill">${escapeHtml(getCategoryLabel(q.category))}</span>
+        <div class="quiz-top-meta">
+          <span>السؤال ${qs.currentIndex + 1} من ${qs.questions.length}</span>
+          <span class="quiz-variant-badge">نموذج متجدد #${qs.attemptNumber}</span>
+        </div>
+        <div class="quiz-top-actions">
+          <span class="quiz-category-pill">${escapeHtml(getCategoryLabel(q.category))}</span>
+          <button type="button" class="btn btn-ghost btn-sm quiz-reshuffle-btn" id="reshuffleQuizBtn" title="توليد اختبار جديد بأسئلة مختلفة">
+            ${uiIcon('repeat', 'ui-ico ui-ico-sm')}
+            <span>أسئلة جديدة</span>
+          </button>
+        </div>
       </div>
       <div class="progress-track" style="margin-bottom: 10px;">
         <div class="progress-fill" style="width: ${progressPercent}%"></div>
@@ -4068,6 +4842,7 @@ function renderMcqQuestion(q, qs, progressPercent) {
 
       <h3 class="quiz-question-ar">${escapeBiDiHtml(q.questionAr)}</h3>
       ${q.promptEn ? `<div class="quiz-prompt-en ltr" dir="ltr">${escapeHtml(q.promptEn)}</div>` : ''}
+      ${q.contextHintAr ? `<p class="quiz-context-hint">تلميح المعنى: ${escapeHtml(q.contextHintAr)}</p>` : ''}
 
       <div class="quiz-options">${optionsHtml}</div>
 
@@ -4076,7 +4851,7 @@ function renderMcqQuestion(q, qs, progressPercent) {
           ? `
             <div class="quiz-feedback-box ${isCorrect ? 'correct' : 'wrong'}" role="status">
               <strong>${isCorrect ? 'إجابة صحيحة ✓' : 'إجابة غير صحيحة'}</strong>
-              <div>${escapeHtml(q.explanationAr || '')}</div>
+              <div>${escapeBiDiHtml(q.explanationAr || '')}</div>
             </div>
             <div class="quiz-next-row">
               <button type="button" class="btn btn-primary" id="nextQuizBtn">
@@ -4102,14 +4877,22 @@ function renderMcqQuestion(q, qs, progressPercent) {
     });
   });
 
+  document.getElementById('reshuffleQuizBtn')?.addEventListener('click', () => {
+    if (!unit) return;
+    initQuizState(unit);
+    renderQuizSection();
+    showToast(`تم تجهيز نموذج اختبار جديد #${state.quizState.attemptNumber} بأسئلة مختلفة ✓`);
+  });
+
   document.getElementById('nextQuizBtn')?.addEventListener('click', advanceQuiz);
 }
 
 function renderMatchingQuestion(q, qs, progressPercent) {
+  const unit = getCurrentUnit();
   if (!qs.matching || qs.matching.questionId !== q.id) {
     qs.matching = {
       questionId: q.id,
-      enItems: (q.pairs || []).map((p, i) => ({ id: i, text: p.en })),
+      enItems: shuffleArray((q.pairs || []).map((p, i) => ({ id: i, text: p.en }))),
       arItems: shuffleArray((q.pairs || []).map((p, i) => ({ id: i, text: p.ar }))),
       selectedEn: null,
       selectedAr: null,
@@ -4164,8 +4947,17 @@ function renderMatchingQuestion(q, qs, progressPercent) {
   el.quizContainer.innerHTML = `
     <div class="quiz-card">
       <div class="quiz-top-bar">
-        <span>السؤال ${qs.currentIndex + 1} من ${qs.questions.length}</span>
-        <span class="quiz-category-pill">توصيل سريع</span>
+        <div class="quiz-top-meta">
+          <span>السؤال ${qs.currentIndex + 1} من ${qs.questions.length}</span>
+          <span class="quiz-variant-badge">نموذج متجدد #${qs.attemptNumber}</span>
+        </div>
+        <div class="quiz-top-actions">
+          <span class="quiz-category-pill">توصيل سريع</span>
+          <button type="button" class="btn btn-ghost btn-sm quiz-reshuffle-btn" id="reshuffleQuizBtn" title="توليد اختبار جديد بأسئلة مختلفة">
+            ${uiIcon('repeat', 'ui-ico ui-ico-sm')}
+            <span>أسئلة جديدة</span>
+          </button>
+        </div>
       </div>
       <div class="progress-track" style="margin-bottom: 10px;">
         <div class="progress-fill" style="width: ${progressPercent}%"></div>
@@ -4247,6 +5039,13 @@ function renderMatchingQuestion(q, qs, progressPercent) {
     });
   });
 
+  document.getElementById('reshuffleQuizBtn')?.addEventListener('click', () => {
+    if (!unit) return;
+    initQuizState(unit);
+    renderQuizSection();
+    showToast(`تم تجهيز نموذج اختبار جديد #${state.quizState.attemptNumber} بأسئلة مختلفة ✓`);
+  });
+
   document.getElementById('nextQuizBtn')?.addEventListener('click', advanceQuiz);
 }
 
@@ -4286,6 +5085,7 @@ async function openResourcesModal(focusUnitId = null) {
   if (!state.data) return;
   const targetUnitId = typeof focusUnitId === 'number' ? focusUnitId : null;
   el.modalBookTitle.textContent = state.data.bookTitle || 'كتاب اللغة الإنجليزية - الصف الثاني المتوسط';
+  refreshOfflineCacheStatus();
 
   const localRecord = await loadLocalBookPdf();
   state.localBookMeta = localRecord ? { name: localRecord.name, size: localRecord.size } : null;
@@ -5361,6 +6161,7 @@ async function loadAppData() {
     updateFooterRatingBadge();
     updateRegisterButtonLabels();
     trackVisitOncePerSession();
+    initOfflineMediaSupport();
 
     el.loadingState.classList.add('hidden');
     showHome();
@@ -5371,8 +6172,9 @@ async function loadAppData() {
   } catch (err) {
     el.loadingState.classList.add('hidden');
     el.errorState.classList.remove('hidden');
-    el.errorMessage.innerHTML =
-      'تعذر تحميل ملف <code>units_data.json</code>. يرجى فتح التطبيق عبر خادم محلي (مثل <code>python3 -m http.server</code> أو Live Server) وتحديث الصفحة.';
+    el.errorMessage.innerHTML = !navigator.onLine
+      ? 'لا يوجد اتصال بالإنترنت حالياً ولم يتم حفظ بيانات المنهج على هذا الجهاز بعد. يرجى فتح التطبيق مرة واحدة أثناء الاتصال بالإنترنت.'
+      : 'تعذر تحميل بيانات المنهج. تأكد من اتصالك بالإنترنت ثم اضغط على «إعادة المحاولة».';
     console.error('Failed to load units_data.json:', err);
   }
 }
@@ -5639,11 +6441,362 @@ function bindGlobalEvents() {
   }
 }
 
+/* ==========================================================================
+   إدارة العمل بدون اتصال (تحميل صور الكتاب والصوتيات الأصلية في Cache Storage)
+   ========================================================================== */
+
+function collectOfflineMediaUrls(data) {
+  if (!data) return [];
+  const rawJson = JSON.stringify(data);
+  const matches = rawJson.match(/(?:\.\/)?assets\/[^"'\s\\]+/g) || [];
+  const urlSet = new Set();
+  for (const m of matches) {
+    const normalized = m.startsWith('./') ? m : `./${m}`;
+    try {
+      const resolved = new URL(normalized, window.location.href);
+      urlSet.add(`${resolved.origin}${resolved.pathname}`);
+    } catch {
+      // ignore invalid path
+    }
+  }
+  return Array.from(urlSet).sort();
+}
+
+function updateOnlineStatusBanner() {
+  const banner = document.getElementById('offlineStatusBanner');
+  const textEl = document.getElementById('offlineStatusText');
+  const pillEl = document.getElementById('offlineStatusPill');
+  if (!banner || !textEl || !pillEl) return;
+
+  const isOffline = !navigator.onLine;
+  banner.classList.toggle('hidden', !isOffline);
+  if (!isOffline) return;
+
+  const { total, cached } = state.offline;
+  const allReady = total > 0 && cached >= total;
+  banner.classList.toggle('is-ready', allReady);
+
+  if (allReady) {
+    textEl.textContent = 'أنت تعمل الآن بدون اتصال — جميع الصور والصوتيات الأصلية والمفردات والقواعد جاهزة ✓';
+    pillEl.textContent = `جاهز بالكامل (${cached}/${total})`;
+  } else if (cached > 0) {
+    textEl.textContent = `أنت تعمل بدون اتصال — النصوص والاختبارات متاحة مع ${cached} ملفاً صوتياً وصوراً محفوظة.`;
+    pillEl.textContent = `محفوظ جزئياً (${cached}/${total})`;
+  } else {
+    textEl.textContent = 'أنت تعمل الآن بدون اتصال — النصوص والمفردات والقواعد والاختبارات متاحة بالكامل.';
+    pillEl.textContent = 'وضع عدم الاتصال';
+  }
+}
+
+function renderOfflineUi() {
+  const off = state.offline;
+  const pct = off.total > 0 ? Math.min(100, Math.round((off.cached / off.total) * 100)) : 0;
+  const isComplete = off.total > 0 && off.cached >= off.total;
+  const isPartial = off.cached > 0 && !isComplete;
+
+  // 1) شريط الصفحة الرئيسية
+  const heroBar = document.getElementById('heroOfflineBar');
+  const heroText = document.getElementById('heroOfflineText');
+  const heroBtn = document.getElementById('heroOfflineBtn');
+  const heroCancelBtn = document.getElementById('heroOfflineCancelBtn');
+  const heroProgWrap = document.getElementById('heroOfflineProgressWrap');
+  const heroProgFill = document.getElementById('heroOfflineProgressFill');
+  const heroProgText = document.getElementById('heroOfflineProgressText');
+  const heroProgPct = document.getElementById('heroOfflineProgressPct');
+
+  if (heroBar) {
+    heroBar.classList.toggle('hidden', !off.supported);
+    heroBar.classList.toggle('is-ready', isComplete && !off.downloading);
+  }
+  if (heroText) {
+    if (off.downloading) {
+      heroText.textContent = 'جاري حفظ صور الكتاب والصوتيات للاستخدام بدون اتصال...';
+    } else if (isComplete) {
+      heroText.textContent = `جاهز للعمل بدون اتصال ✓ (${off.cached}/${off.total} ملف)`;
+    } else if (isPartial) {
+      heroText.textContent = `العمل بدون اتصال: محفوظ ${off.cached} من ${off.total} ملفاً`;
+    } else {
+      heroText.textContent = 'العمل بدون اتصال: احفظ الصور والصوتيات (~19 MB)';
+    }
+  }
+  if (heroBtn) {
+    heroBtn.disabled = off.downloading;
+    heroBtn.classList.toggle('hidden', off.downloading);
+    if (isComplete) {
+      heroBtn.textContent = 'إدارة الملفات';
+      heroBtn.className = 'btn btn-outline btn-sm';
+    } else if (isPartial) {
+      heroBtn.textContent = 'استكمال التحميل';
+      heroBtn.className = 'btn btn-primary btn-sm';
+    } else {
+      heroBtn.textContent = 'تحميل بدون اتصال';
+      heroBtn.className = 'btn btn-outline btn-sm';
+    }
+  }
+  if (heroCancelBtn) {
+    heroCancelBtn.classList.toggle('hidden', !off.downloading);
+  }
+  if (heroProgWrap) {
+    heroProgWrap.classList.toggle('hidden', !off.downloading && !isPartial);
+  }
+  if (heroProgFill) heroProgFill.style.width = `${pct}%`;
+  if (heroProgText) heroProgText.textContent = `${off.cached} / ${off.total} ملف`;
+  if (heroProgPct) heroProgPct.textContent = `${pct}%`;
+
+  // 2) قسم نافذة الكتاب والصوتيات
+  const modalBlock = document.getElementById('offlineResourceBlock');
+  const modalBadge = document.getElementById('offlineModalBadge');
+  const totalCountEl = document.getElementById('offlineTotalCountText');
+  const modalProgWrap = document.getElementById('offlineModalProgressWrap');
+  const modalProgFill = document.getElementById('offlineModalProgressFill');
+  const modalProgText = document.getElementById('offlineModalProgressText');
+  const modalProgPct = document.getElementById('offlineModalProgressPct');
+  const downloadBtn = document.getElementById('offlineDownloadBtn');
+  const cancelBtn = document.getElementById('offlineCancelBtn');
+  const clearBtn = document.getElementById('offlineClearBtn');
+
+  if (modalBlock) modalBlock.classList.toggle('hidden', !off.supported);
+  if (totalCountEl && off.total > 0) totalCountEl.textContent = String(off.total);
+
+  if (modalBadge) {
+    modalBadge.classList.toggle('ready', isComplete && !off.downloading);
+    if (off.downloading) {
+      modalBadge.textContent = `جاري التحميل (${pct}%)`;
+    } else if (isComplete) {
+      modalBadge.textContent = 'جاهز بدون اتصال ✓';
+    } else if (isPartial) {
+      modalBadge.textContent = `محفوظ جزئياً (${off.cached}/${off.total})`;
+    } else {
+      modalBadge.textContent = 'غير محمّل بعد';
+    }
+  }
+  if (modalProgWrap) {
+    modalProgWrap.classList.toggle('hidden', !off.downloading && !isPartial && !isComplete);
+  }
+  if (modalProgFill) modalProgFill.style.width = `${pct}%`;
+  if (modalProgText) modalProgText.textContent = `${off.cached} / ${off.total} ملف`;
+  if (modalProgPct) modalProgPct.textContent = `${pct}%`;
+
+  if (downloadBtn) {
+    downloadBtn.disabled = off.downloading;
+    downloadBtn.classList.toggle('hidden', off.downloading);
+    if (isComplete) {
+      downloadBtn.textContent = 'التحقق من الملفات المحفوظة';
+      downloadBtn.className = 'btn btn-secondary btn-sm';
+    } else if (isPartial) {
+      downloadBtn.textContent = `استكمال التحميل (${off.total - off.cached} متبقي)`;
+      downloadBtn.className = 'btn btn-primary btn-sm';
+    } else {
+      downloadBtn.textContent = 'تحميل الكل للاستخدام بدون اتصال (~19 MB)';
+      downloadBtn.className = 'btn btn-primary btn-sm';
+    }
+  }
+  if (cancelBtn) cancelBtn.classList.toggle('hidden', !off.downloading);
+  if (clearBtn) clearBtn.classList.toggle('hidden', off.downloading || off.cached === 0);
+
+  updateOnlineStatusBanner();
+}
+
+async function refreshOfflineCacheStatus() {
+  if (!state.offline.supported || !state.data) {
+    renderOfflineUi();
+    return;
+  }
+  const urls = collectOfflineMediaUrls(state.data);
+  state.offline.urls = urls;
+  state.offline.total = urls.length;
+
+  try {
+    const cache = await caches.open(OFFLINE_MEDIA_CACHE);
+    const keys = await cache.keys();
+    const cachedSet = new Set(
+      keys.map((req) => {
+        try {
+          const u = new URL(req.url);
+          return `${u.origin}${u.pathname}`;
+        } catch {
+          return req.url;
+        }
+      })
+    );
+    let count = 0;
+    for (const u of urls) {
+      if (cachedSet.has(u)) count += 1;
+    }
+    state.offline.cached = count;
+  } catch {
+    state.offline.cached = 0;
+  }
+
+  renderOfflineUi();
+}
+
+async function startOfflineMediaDownload() {
+  if (!state.offline.supported) {
+    showToast('متصفحك الحالي لا يدعم الحفظ للعمل بدون اتصال.');
+    return;
+  }
+  if (state.offline.downloading) return;
+  if (!navigator.onLine) {
+    showToast('أنت غير متصل بالإنترنت حالياً. يرجى الاتصال أولاً لتحميل الملفات.');
+    return;
+  }
+
+  await refreshOfflineCacheStatus();
+  const urls = state.offline.urls;
+  if (!urls.length) return;
+
+  const abortController = new AbortController();
+  state.offline.downloading = true;
+  state.offline.abortController = abortController;
+  renderOfflineUi();
+
+  let failedCount = 0;
+  let wasAborted = false;
+
+  try {
+    // 1) التأكد من حفظ ملفات التطبيق الأساسية أولاً
+    const coreCache = await caches.open(OFFLINE_CORE_CACHE);
+    await Promise.all(
+      OFFLINE_CORE_ASSETS.map(async (assetPath) => {
+        try {
+          const existing = await coreCache.match(assetPath);
+          if (!existing) {
+            const resp = await fetch(assetPath, { signal: abortController.signal, cache: 'no-cache' });
+            if (resp && resp.status === 200) {
+              await coreCache.put(assetPath, resp);
+            }
+          }
+        } catch {
+          // تجاهل أي ملف أساسي تعذر حفظه مؤقتاً
+        }
+      })
+    );
+
+    // 2) تحديد الملفات غير المحفوظة بعد في مخزن الميديا
+    const mediaCache = await caches.open(OFFLINE_MEDIA_CACHE);
+    const existingKeys = await mediaCache.keys();
+    const cachedSet = new Set(
+      existingKeys.map((req) => {
+        try {
+          const u = new URL(req.url);
+          return `${u.origin}${u.pathname}`;
+        } catch {
+          return req.url;
+        }
+      })
+    );
+
+    const missing = urls.filter((u) => !cachedSet.has(u));
+    state.offline.cached = urls.length - missing.length;
+    renderOfflineUi();
+
+    // 3) تحميل الملفات المتبقية على دفعات متوازية (4 ملفات في وقت واحد)
+    let cursor = 0;
+    const workerCount = Math.min(4, Math.max(1, missing.length));
+
+    async function worker() {
+      while (cursor < missing.length) {
+        if (abortController.signal.aborted) {
+          wasAborted = true;
+          return;
+        }
+        const url = missing[cursor];
+        cursor += 1;
+        try {
+          const resp = await fetch(url, { signal: abortController.signal, cache: 'default' });
+          if (resp && resp.status === 200) {
+            await mediaCache.put(url, resp);
+            state.offline.cached += 1;
+          } else {
+            failedCount += 1;
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') {
+            wasAborted = true;
+            return;
+          }
+          failedCount += 1;
+        }
+        renderOfflineUi();
+      }
+    }
+
+    await Promise.all(Array.from({ length: workerCount }, () => worker()));
+  } finally {
+    state.offline.downloading = false;
+    state.offline.abortController = null;
+    await refreshOfflineCacheStatus();
+  }
+
+  if (wasAborted) {
+    showToast('تم إيقاف التحميل — يمكنك استكماله لاحقاً من نفس النقطة.');
+  } else if (failedCount === 0 && state.offline.cached >= state.offline.total) {
+    showToast(`تم حفظ جميع الصور والصوتيات (${state.offline.cached}/${state.offline.total}) — التطبيق جاهز بدون اتصال ✓`);
+  } else {
+    showToast(`تم حفظ ${state.offline.cached} من ${state.offline.total} ملفاً. يمكنك الضغط على «استكمال التحميل» لاحقاً.`);
+  }
+}
+
+function cancelOfflineMediaDownload() {
+  if (state.offline.abortController) {
+    state.offline.abortController.abort();
+  }
+}
+
+async function clearOfflineMediaCache() {
+  if (!state.offline.supported || state.offline.downloading) return;
+  const ok = window.confirm('هل تريد حذف صور الكتاب والملفات الصوتية المحفوظة على جهازك لتوفير المساحة؟ (يمكنك إعادة تحميلها في أي وقت)');
+  if (!ok) return;
+  try {
+    await caches.delete(OFFLINE_MEDIA_CACHE);
+    await refreshOfflineCacheStatus();
+    showToast('تم حذف الملفات الصوتية والصور المحفوظة بنجاح.');
+  } catch {
+    showToast('تعذر حذف الملفات المحفوظة حالياً.');
+  }
+}
+
+function initOfflineMediaSupport() {
+  refreshOfflineCacheStatus();
+  updateOnlineStatusBanner();
+}
+
+function bindOfflineEvents() {
+  document.getElementById('heroOfflineBtn')?.addEventListener('click', () => {
+    const off = state.offline;
+    if (off.total > 0 && off.cached >= off.total) {
+      openResourcesModal();
+      setTimeout(() => {
+        document.getElementById('offlineResourceBlock')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 80);
+    } else {
+      startOfflineMediaDownload();
+    }
+  });
+
+  document.getElementById('heroOfflineCancelBtn')?.addEventListener('click', cancelOfflineMediaDownload);
+  document.getElementById('offlineDownloadBtn')?.addEventListener('click', startOfflineMediaDownload);
+  document.getElementById('offlineCancelBtn')?.addEventListener('click', cancelOfflineMediaDownload);
+  document.getElementById('offlineClearBtn')?.addEventListener('click', clearOfflineMediaCache);
+
+  window.addEventListener('online', () => {
+    updateOnlineStatusBanner();
+    showToast('تمت استعادة الاتصال بالإنترنت ✓');
+  });
+
+  window.addEventListener('offline', () => {
+    if (state.offline.downloading) cancelOfflineMediaDownload();
+    refreshOfflineCacheStatus();
+  });
+}
+
 function registerServiceWorker() {
   if ('serviceWorker' in navigator && /^https?:$/i.test(window.location.protocol)) {
+    const hadController = Boolean(navigator.serviceWorker.controller);
     let refreshing = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (refreshing) return;
+      if (!hadController || refreshing) return;
       refreshing = true;
       window.location.reload();
     });
@@ -5660,6 +6813,7 @@ function registerServiceWorker() {
 
 document.addEventListener('DOMContentLoaded', () => {
   bindGlobalEvents();
+  bindOfflineEvents();
   registerServiceWorker();
   loadAppData();
 });
