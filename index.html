@@ -4,14 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0F6E6E" />
-  <meta name="description" content="تطبيق ويب تفاعلي لمراجعة كتاب اللغة الإنجليزية والنطق للصف الثاني المتوسط (الوحدات 1 إلى 6) مع تدريب صوتي واختبارات فورية." />
-  <title>Super Goal 2 (V1 Classic / التفاعلية — v1.12) • مراجعة الإنجليزية والنطق</title>
+  <meta name="description" content="النسخة المستقرة (V1 Classic والتفاعلية — v1.13) لتطبيق مراجعة كتاب اللغة الإنجليزية والنطق للصف الثاني المتوسط (Super Goal 2 — الوحدات 1 إلى 6)." />
+  <title>Super Goal 2 (V1 Classic / التفاعلية — v1.13) • مراجعة الإنجليزية والنطق</title>
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=36" />
+  <link rel="stylesheet" href="./styles.css?v=37" />
 </head>
 <body>
   <!-- الشريط العلوي -->
@@ -31,7 +31,7 @@
             <span class="brand-title" id="brandTitle">
               <span class="brand-book-name ltr" dir="ltr" id="brandBookName">Super Goal 2</span>
               <button type="button" class="beta-badge is-stable version-update-btn" id="brandEditionBadge" title="اضغط للتحقق من وجود تحديث جديد" aria-label="رقم الإصدار — اضغط للتحقق من وجود تحديث">
-                <span id="brandEditionText">(V1 Classic — v1.12)</span>
+                <span id="brandEditionText">(V1 Classic — v1.13)</span>
                 <svg class="version-refresh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
               </button>
             </span>
@@ -316,6 +316,7 @@
               <button type="button" class="filter-pill" data-filter="unlearned">تحتاج مراجعة</button>
               <button type="button" class="filter-pill" data-filter="saved">المحفوظة</button>
               <button type="button" class="filter-pill" data-filter="pronounced">المتقن نطقها</button>
+              <button type="button" class="filter-pill" id="toggleVocabArabicBtn" aria-pressed="false">إخفاء الترجمة</button>
             </div>
             <div class="vocab-mini-stats" id="vocabMiniStats"></div>
           </div>
@@ -807,7 +808,7 @@
         <span>تسجيل (اختياري)</span>
       </button>
     </div>
-    <p class="footer-meta-text" id="footerMetaText">Super Goal 2 (V1 Classic — v1.12) • الصف الثاني المتوسط • يُحفظ تقدمك تلقائياً على جهازك</p>
+    <p class="footer-meta-text" id="footerMetaText">Super Goal 2 (V1 Classic — v1.13) • الصف الثاني المتوسط • النسخة المستقرة</p>
     <div class="footer-brand-bar">
       <span>تطوير <strong class="footer-company-name ltr" dir="ltr" id="footerCompanyName">AMZ Labs</strong> © 2026</span>
       <a
@@ -1060,6 +1061,6 @@
   <section id="examPrintSheet" class="exam-print-root" aria-hidden="true"></section>
 
   <script src="./vendor/pdf.min.js" defer></script>
-  <script src="./app.js?v=36" defer></script>
+  <script src="./app.js?v=37" defer></script>
 </body>
 </html>
