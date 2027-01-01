@@ -1,12 +1,12 @@
-const CORE_CACHE = 'en-review-g8-v30';
+const CORE_CACHE = 'en-review-g8-v31';
 const MEDIA_CACHE = 'en-review-g8-media-v1';
 
 const CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=30',
-  './app.js?v=30',
-  './units_data.json?v=30',
+  './styles.css?v=31',
+  './app.js?v=31',
+  './units_data.json?v=31',
   './vendor/pdf.min.js',
   './vendor/pdf.worker.min.js',
   './manifest.json',
@@ -180,6 +180,9 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+  if (url.searchParams.has('_ts') || url.searchParams.has('_nocache') || url.searchParams.has('_updated')) {
+    return;
+  }
 
   if (url.pathname.includes('/assets/')) {
     event.respondWith(handleMediaRequest(event, url));
