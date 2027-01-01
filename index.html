@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0F6E6E" />
   <meta name="description" content="تطبيق ويب تفاعلي لمراجعة كتاب اللغة الإنجليزية والنطق للصف الثاني المتوسط (الوحدات 1 إلى 6) مع تدريب صوتي واختبارات فورية." />
-  <title>Super Goal 2 (المستقر — v1.9) • مراجعة الإنجليزية والنطق</title>
+  <title>Super Goal 2 (المستقر — v1.10) • مراجعة الإنجليزية والنطق</title>
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=32" />
+  <link rel="stylesheet" href="./styles.css?v=33" />
 </head>
 <body>
   <!-- الشريط العلوي -->
@@ -31,7 +31,7 @@
             <span class="brand-title" id="brandTitle">
               <span class="brand-book-name ltr" dir="ltr" id="brandBookName">Super Goal 2</span>
               <button type="button" class="beta-badge is-stable version-update-btn" id="brandEditionBadge" title="اضغط للتحقق من وجود تحديث جديد" aria-label="رقم الإصدار — اضغط للتحقق من وجود تحديث">
-                <span id="brandEditionText">(المستقر — v1.9)</span>
+                <span id="brandEditionText">(المستقر — v1.10)</span>
                 <svg class="version-refresh-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
               </button>
             </span>
@@ -157,23 +157,6 @@
         </div>
       </section>
 
-      <!-- خانة إنشاء اختبار شامل PDF قابل للطباعة -->
-      <section class="exam-builder-banner" aria-labelledby="examBuilderCardHeading">
-        <div class="exam-builder-banner-info">
-          <div class="exam-builder-icon-wrap" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
-          </div>
-          <div class="exam-builder-banner-text">
-            <h2 id="examBuilderCardHeading">منشئ الاختبار الشامل القابل للطباعة (PDF)</h2>
-            <p>اختر الوحدات، أنواع الأسئلة، وحدّد نسبة التركيز لكل وحدة بالتساوي أو بنسب مخصصة مع ورقة نموذج الإجابة.</p>
-          </div>
-        </div>
-        <button type="button" class="btn btn-primary" id="openExamBuilderBtn">
-          <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>
-          <span>إنشاء اختبار PDF</span>
-        </button>
-      </section>
-
       <!-- شبكة الوحدات -->
       <section class="units-section" aria-labelledby="unitsSectionHeading">
         <div class="section-heading-row">
@@ -181,6 +164,23 @@
           <span class="section-hint">اختر وحدة لبدء المراجعة والتدريب</span>
         </div>
         <div class="units-grid" id="unitsGrid"></div>
+      </section>
+
+      <!-- خانة إنشاء اختبار شامل PDF / MS Word قابل للطباعة (أسفل الوحدات) -->
+      <section class="exam-builder-banner" aria-labelledby="examBuilderCardHeading">
+        <div class="exam-builder-banner-info">
+          <div class="exam-builder-icon-wrap" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+          </div>
+          <div class="exam-builder-banner-text">
+            <h2 id="examBuilderCardHeading">منشئ الاختبار الشامل (PDF / MS Word)</h2>
+            <p>اختر الوحدات، أنواع الأسئلة، نسبة التركيز لكل وحدة، خيار إخفاء الترجمة، والتصدير كـ PDF أو Word قابل للتعديل.</p>
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" id="openExamBuilderBtn">
+          <svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>
+          <span>إنشاء اختبار شامل</span>
+        </button>
       </section>
     </section>
 
@@ -756,7 +756,7 @@
         <span>تسجيل (اختياري)</span>
       </button>
     </div>
-    <p class="footer-meta-text" id="footerMetaText">Super Goal 2 (المستقر — v1.9) • الصف الثاني المتوسط • يُحفظ تقدمك تلقائياً على جهازك</p>
+    <p class="footer-meta-text" id="footerMetaText">Super Goal 2 (المستقر — v1.10) • الصف الثاني المتوسط • يُحفظ تقدمك تلقائياً على جهازك</p>
     <div class="footer-brand-bar">
       <span>تطوير <strong class="footer-company-name ltr" dir="ltr" id="footerCompanyName">AMZ Labs</strong> © 2026</span>
       <a
@@ -922,11 +922,21 @@
           </div>
         </div>
 
-        <!-- 3) ترويسة الورقة وخيارات الطباعة -->
+        <!-- 3) ترويسة الورقة وصيغة الملف وخيارات الترجمة -->
         <div class="exam-config-block">
           <div class="exam-block-head">
-            <h3>3. ترويسة الورقة وخيارات الطباعة</h3>
+            <h3>3. صيغة الملف وخيارات الترجمة والترويسة</h3>
           </div>
+
+          <div class="exam-weight-mode-bar" role="group" aria-label="صيغة ملف الاختبار">
+            <button type="button" class="exam-mode-btn active" id="examFormatPdfBtn" data-exam-format="pdf">
+              🖨️ ملف PDF (طباعة / حفظ كـ PDF)
+            </button>
+            <button type="button" class="exam-mode-btn" id="examFormatWordBtn" data-exam-format="word">
+              📝 ملف MS Word (.doc قابل للتعديل)
+            </button>
+          </div>
+
           <div class="exam-meta-grid">
             <div class="field-group">
               <label for="examTitleInput" class="field-label">عنوان الاختبار:</label>
@@ -947,6 +957,10 @@
                 <option value="">بدون تسمية نموذج</option>
               </select>
             </div>
+            <label class="exam-inline-toggle">
+              <input type="checkbox" id="examHideArabic" />
+              <span>إخفاء الترجمة العربية (اختبار إنجليزي خالص بدون عربي)</span>
+            </label>
             <label class="exam-inline-toggle">
               <input type="checkbox" id="examIncludeAnswerKey" checked />
               <span>تضمين ورقة نموذج الإجابة في صفحة مستقلة</span>
@@ -970,18 +984,21 @@
           <div class="exam-preview-toolbar">
             <div class="exam-preview-summary" id="examPreviewSummary"></div>
             <div class="exam-preview-btns">
-              <button type="button" class="btn btn-primary btn-sm" id="printExamPdfBtn">
+              <button type="button" class="btn btn-primary btn-sm" id="exportExamPrimaryBtn">
                 🖨️ طباعة / حفظ كـ PDF
               </button>
-              <button type="button" class="btn btn-secondary btn-sm" id="regenerateExamBtn">
-                🔄 توليد أسئلة جديدة
+              <button type="button" class="btn btn-secondary btn-sm" id="downloadExamWordBtn">
+                📝 تنزيل MS Word (.doc)
               </button>
-              <button type="button" class="btn btn-outline btn-sm" id="downloadExamHtmlBtn">
-                ⬇️ تنزيل نسخة للطباعة
+              <button type="button" class="btn btn-outline btn-sm" id="printExamPdfBtn">
+                🖨️ PDF
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" id="regenerateExamBtn">
+                🔄 أسئلة جديدة
               </button>
             </div>
           </div>
-          <p class="exam-print-tip">💡 عند الضغط على <strong>«طباعة / حفظ كـ PDF»</strong> اختر من قائمة الطابعة خيار <strong>حفظ بتنسيق PDF (Save as PDF)</strong> بحجم ورقة <strong>A4</strong>.</p>
+          <p class="exam-print-tip" id="examExportTip">💡 عند اختيار <strong>PDF</strong> اضغط «طباعة / حفظ كـ PDF» ثم اختر <strong>Save as PDF</strong> بحجم A4 — أو اختر <strong>MS Word</strong> لتنزيل ملف <code>.doc</code> قابل للتعديل مباشرة في Microsoft Word.</p>
           <div class="exam-preview-paper" id="examPreviewSheet"></div>
         </div>
       </div>
@@ -992,6 +1009,6 @@
   <section id="examPrintSheet" class="exam-print-root" aria-hidden="true"></section>
 
   <script src="./vendor/pdf.min.js" defer></script>
-  <script src="./app.js?v=32" defer></script>
+  <script src="./app.js?v=33" defer></script>
 </body>
 </html>
